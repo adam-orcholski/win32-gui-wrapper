@@ -5,6 +5,8 @@
 ```cpp
 thToolbar * bar = new thToolbar(form, 0, 0);
 bar->Items.Add(L"Open");
+bar->Items.Add(L"-");
+bar->Items.Add(L"Save");
 bar->Items[0]->OnClick = [](thObject *, thEventParams_t) { return 0; };
 ```
 

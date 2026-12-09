@@ -3,9 +3,12 @@
 ![thListBox](../images/thListBox.svg)
 
 ```cpp
-thListBox * list = new thListBox(form, 10, 10);
+thListBox * list = new thListBox(form, 10, 10); // eSelectMode::single
 list->Items.Add(L"One");
+list->Items.SetItemIndex(0);
 list->OnSelectionChange = [](thObject *, thEventParams_t) { return 0; };
+
+thListBox * multi = new thListBox(form, 10, 120, thListBox::eSelectMode::extended);
 ```
 
 | You use | How |

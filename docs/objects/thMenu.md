@@ -7,7 +7,9 @@ Menu bar. Attach with `form->SetMenu(menu)`.
 ```cpp
 thMenu * menu = new thMenu();
 menu->Items.Add(L"&File");
+menu->Items.Add(L"&Help");
 menu->Items[0]->OnClick = [](thObject *, thEventParams_t) { return 0; };
+menu->Items[1]->SetEnabled(true);
 form->SetMenu(menu);
 ```
 

@@ -6,6 +6,10 @@ MDI client area inside a `thForm`. Parent MDI children to this.
 
 ```cpp
 thMDIClient * mdi = new thMDIClient(form, 0, 0);
+mdi->Width = form->Width;
+mdi->Height = form->Height;
+mdi->Anchors.Right = true;
+mdi->Anchors.Bottom = true;
 mdi->Cascade();
 ```
 

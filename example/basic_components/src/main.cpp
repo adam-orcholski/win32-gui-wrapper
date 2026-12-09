@@ -69,6 +69,7 @@ class SecondWindow
         std::unique_ptr< thRadioButton> m_radioButton1;
         std::unique_ptr< thCheckBox>    m_checkBox0;
         std::unique_ptr< thLabel>       m_label;
+        std::unique_ptr< thStatusBar>   m_statusBar;
         
     private:
         thResult_t Form_onClose( thObject * pOwner, thEventParams_t info);
@@ -429,6 +430,11 @@ SecondWindow::SecondWindow( MyApplication & a_myApp) : m_myApp{ a_myApp}
     m_label = std::make_unique< thLabel>( m_mainForm.get(), 5, m_radioButton0->Y * 4);
     m_label->Text = TEXT( "Some random text");
     m_label->Width = 200;
+
+    m_statusBar = std::make_unique< thStatusBar>( m_mainForm.get());
+    m_statusBar->SetParts( { 160, -1 });
+    m_statusBar->SetText( 0, TEXT( "Ready"));
+    m_statusBar->SetText( 1, TEXT( "Second Form"));
 }
 
 // Hide window instead of destroying
@@ -453,6 +459,7 @@ thResult_t SecondWindow::ToolbarButton_onClick( thObject * sender, thEventParams
             m_label->Text =  TEXT( "Button ");
             m_label->Text += NumToString( i);
             m_label->Text += TEXT( " pressed");
+            m_statusBar->SetText( 0, static_cast< thString>( m_label->Text));
             break;
         }
     }

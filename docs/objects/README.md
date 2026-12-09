@@ -1,6 +1,6 @@
 # Objects
 
-Picture plus the settings you actually use (caption, font, primary callback, items). Shared window fields: [common settings](../common-settings.md).
+Picture, a short sample, and the settings you actually use (caption, font, primary callback, items). Shared window fields: [common settings](../common-settings.md).
 
 | Class | Common use |
 |-------|------------|
@@ -18,6 +18,7 @@ Picture plus the settings you actually use (caption, font, primary callback, ite
 | [thListBox](thListBox.md) | `Items`, `OnSelectionChange` |
 | [thListView](thListView.md) | columns, items |
 | [thToolbar](thToolbar.md) | item text, `OnClick`, insert/remove |
+| [thStatusBar](thStatusBar.md) | parts, text, size grip |
 | [thMenu](thMenu.md) | item text, `OnClick`, enable/check |
 | [thPopupMenu](thPopupMenu.md) | item text, `OnClick` |
 | [thMDIClient](thMDIClient.md) | cascade / tile |

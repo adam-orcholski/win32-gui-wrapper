@@ -50,6 +50,7 @@
     <ClCompile Include="..\code\src\thRadioButton.cpp" />
     <ClCompile Include="..\code\src\thRichEdit.cpp" />
     <ClCompile Include="..\code\src\thString.cpp" />
+    <ClCompile Include="..\code\src\thStatusBar.cpp" />
     <ClCompile Include="..\code\src\thStringGrid.cpp" />
     <ClCompile Include="..\code\src\thText.cpp" />
     <ClCompile Include="..\code\src\thToolbar.cpp" />
@@ -94,6 +95,7 @@
     <ClInclude Include="..\code\inc\thRadioButton.h" />
     <ClInclude Include="..\code\inc\thResizable.h" />
     <ClInclude Include="..\code\inc\thRichEdit.h" />
+    <ClInclude Include="..\code\inc\thStatusBar.h" />
     <ClInclude Include="..\code\inc\thString.h" />
     <ClInclude Include="..\code\inc\thStringGrid.h" />
     <ClInclude Include="..\code\inc\thText.h" />

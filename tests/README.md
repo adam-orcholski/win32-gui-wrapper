@@ -41,6 +41,7 @@ Layer B (hidden `thForm`, `thTestPump::Drain`):
 | `src/test_thMenu.cpp` | items, `WM_COMMAND` click, enable/check/remove |
 | `src/test_thPopupMenu.cpp` | create, command routing |
 | `src/test_thToolbar.cpp` | items, click, insert/remove, separator, enable/check, image index |
+| `src/test_thStatusBar.cpp` | parts, text, bottom/right anchors |
 | `src/test_thImageList.cpp` | `AddIcon` / `AddBitmap`, attach to list-view and toolbar |
 | `src/test_thGroupBox.cpp` | caption; children parented to the form |
 | `src/test_thAnchors.cpp` | right stretch, top-unanchored Y |

@@ -9,6 +9,8 @@ thForm * form = new thForm();
 form->Text = L"My app";
 form->Width = 800;
 form->Height = 600;
+form->X = 50;
+form->Y = 50;
 form->SetMenu(menu);
 form->OnDestroy = [](thObject *, thEventParams_t) { return 1; };
 form->Show();

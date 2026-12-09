@@ -5,6 +5,7 @@
 ```cpp
 thCheckBox * box = new thCheckBox(form, 10, 10);
 box->Text = L"Enable";
+box->SetChecked(true);
 box->OnClick = [](thObject *, thEventParams_t) { return 0; };
 ```
 

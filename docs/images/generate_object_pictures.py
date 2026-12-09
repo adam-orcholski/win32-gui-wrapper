@@ -151,6 +151,16 @@ pictures["thListView"] = svg(380, 180, bevel_in(16, 12, 348, 156, WHITE)
     + text(160, 64, "128 KB")
     + text(260, 64, "Application"), "thListView")
 
+# thStatusBar
+pictures["thStatusBar"] = svg(420, 70,
+    bevel_in(12, 24, 396, 22, FACE)
+    + f'<line x1="140" y1="26" x2="140" y2="44" stroke="{GRAY}"/>'
+    + f'<line x1="280" y1="26" x2="280" y2="44" stroke="{GRAY}"/>'
+    + text(20, 40, "Ready")
+    + text(152, 40, "INS")
+    + text(292, 40, "Ln 1")
+    + bevel_out(388, 28, 16, 14, FACE2), "thStatusBar")
+
 # thToolbar
 pictures["thToolbar"] = svg(400, 80,
     bevel_out(12, 20, 376, 40, FACE)

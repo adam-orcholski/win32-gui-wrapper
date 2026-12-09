@@ -62,7 +62,7 @@ Most controls: `new thButton(parent, x, y)` then set `Width` / `Height` / `Text`
 
 | Project | Path |
 |---------|------|
-| Basic components (MDI, menus, list, combo, toolbar) | `example/basic_components` |
+| Basic components (MDI, menus, list, combo, toolbar, status bar) | `example/basic_components` |
 | Calculator | `example/calculator` |
 | Empty template built from sources (no Scintilla/grid) | `example/solution_template` |
 

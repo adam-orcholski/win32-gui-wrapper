@@ -7,9 +7,11 @@ Report (details) view.
 ```cpp
 thListView * view = new thListView(form, 10, 10);
 view->Columns.Add(L"Name");
+view->Columns.Add(L"Size");
 view->Items.Add(L"readme.txt");
 view->Items[0].SubItems[1].SetText(L"2 KB");
 view->SetView(thListView::eViewType_t::view_details);
+view->OnItemSelect = [](thObject *, thEventParams_t) { return 0; };
 ```
 
 | You use | How |

@@ -5,9 +5,17 @@
 Application message loop. Include `thWin32App.h`.
 
 ```cpp
-thWin32App app;
-form->Show();
-app.Run();
+#include "thWin32App.h"
+
+int main()
+{
+    thWin32App app;
+    thForm * form = new thForm();
+    form->Text = L"My app";
+    form->OnDestroy = [](thObject *, thEventParams_t) { return 1; };
+    form->Show();
+    return app.Run();
+}
 ```
 
 | You use | How |

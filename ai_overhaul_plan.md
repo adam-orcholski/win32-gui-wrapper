@@ -57,7 +57,7 @@ Win32 class names are the `CreateWindowEx` / common-control class, or the primar
 | Tree view | `SysTreeView32` | — | Missing | |
 | Header | `SysHeader32` | — | Missing | Used internally by list-view. |
 | Tab control | `SysTabControl32` | — | Missing | |
-| Status bar | `msctls_statusbar32` | — | Missing | |
+| Status bar | `msctls_statusbar32` | `thStatusBar` | Wrapped | Parts, text, size grip, bottom/right anchors. |
 | Progress bar | `msctls_progress32` | — | Missing | |
 | Trackbar / slider | `msctls_trackbar32` | — | Missing | |
 | Up-down / spin | `msctls_updown32` | — | Missing | |
@@ -153,6 +153,7 @@ thObject
 │   ├── thListBox
 │   ├── thListView
 │   ├── thToolbar
+│   ├── thStatusBar
 │   ├── thRichEdit          (Scintilla)
 │   └── thStringGrid        (SimpleGrid)
 ├── thMenuCommon
@@ -367,7 +368,7 @@ Work per control, each with a test from phase 1 extended in the same PR.
 
 Add in this order (each is a `thWindow` subclass, ICC bit, events, test, example row in `basic_components`):
 
-1. `thStatusBar` (`msctls_statusbar32`) — parts, text, size grip; auto-anchor bottom.
+1. `thStatusBar` (`msctls_statusbar32`) — parts, text, size grip; auto-anchor bottom. **Done**.
 2. `thTooltip` — `AddTool` for any `thWindow`.
 3. `thProgressBar` — range, position, marquee.
 4. `thTrackBar` — range, position, `OnChange`.

@@ -114,6 +114,9 @@
     <ClCompile Include="..\code\src\thString.cpp">
       <Filter>code\src</Filter>
     </ClCompile>
+    <ClCompile Include="..\code\src\thStatusBar.cpp">
+      <Filter>code\src</Filter>
+    </ClCompile>
     <ClCompile Include="..\code\src\thStringGrid.cpp">
       <Filter>code\src</Filter>
     </ClCompile>
@@ -201,6 +204,9 @@
       <Filter>code\inc</Filter>
     </ClInclude>
     <ClInclude Include="..\code\inc\thRichEdit.h">
+      <Filter>code\inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\code\inc\thStatusBar.h">
       <Filter>code\inc</Filter>
     </ClInclude>
     <ClInclude Include="..\code\inc\thString.h">

@@ -7,6 +7,7 @@ Context menu. Same items as [thMenu](thMenu.md).
 ```cpp
 thPopupMenu * popup = new thPopupMenu();
 popup->Items.Add(L"Copy");
+popup->Items.Add(L"Paste");
 popup->Items[0]->OnClick = [](thObject *, thEventParams_t) { return 0; };
 form->PopupMenu = popup;
 ```

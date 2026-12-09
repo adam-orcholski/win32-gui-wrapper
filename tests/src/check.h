@@ -43,6 +43,7 @@ void test_thListView();
 void test_thMenu();
 void test_thPopupMenu();
 void test_thToolbar();
+void test_thStatusBar();
 void test_thImageList();
 void test_thGroupBox();
 void test_thAnchors();

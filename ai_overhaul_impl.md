@@ -4,7 +4,7 @@ Working log for `feature/ai_overhaul`. Plan: [`ai_overhaul_plan.md`](ai_overhaul
 
 ## Current slice
 
-**Phase 2** existing wrappers are done (check/radio, edit/memo, combo, list-box, list-view, image list, toolbar, menu, group-box note). Next: Phase 3 missing controls, each with tests.
+**Phase 3** `thStatusBar` is in. Next: Tooltip, Progress, Trackbar, Tab, TreeView, each with tests.
 
 ## Decisions
 
@@ -54,6 +54,7 @@ Working log for `feature/ai_overhaul`. Plan: [`ai_overhaul_plan.md`](ai_overhaul
 | Phase 2 toolbar | done (insert/remove, `L"-"` separator, image index, enable/check, `TB_BUTTONSTRUCTSIZE` once) |
 | Phase 2 menu | done (enable, check, remove) |
 | Phase 2 group box | done (docs + test: children parented to the form) |
+| Phase 3 StatusBar | done (parts, text, size grip, bottom/right anchors) |
 
 ## Build
 
@@ -73,6 +74,6 @@ GitHub Actions `.github/workflows/ci.yml`: job `build` (Debug and Release x64 of
 
 ## Follow-ups
 
-- Phase 3: StatusBar, Tooltip, Progress, Trackbar, Tab, TreeView.
+- Phase 3: Tooltip, Progress, Trackbar, Tab, TreeView.
 - List-view `Remove` should `ListView_DeleteItem` / `DeleteColumn`.
 - `g_forms` / `g_pMDI_client` into `thWin32App` (M1, phase 5).
