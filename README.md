@@ -123,6 +123,11 @@ Located in **example\solution_template** is an empty, buildable from source temp
 ## External
 Program uses Scintilla as thRichEdit component and SimpleGrid as thStringGrid.
 
+## Documentation
+User-facing docs (getting started, architecture, per-object pictures and settable settings) are in **[docs/](docs/README.md)**.
+
+Coverage of Win32 GUI objects vs this wrapper: **[ai_overhaul_plan.md](ai_overhaul_plan.md)**.
+
 ## Architecture
 This is architecture overview just to have an idea what is going on.
 

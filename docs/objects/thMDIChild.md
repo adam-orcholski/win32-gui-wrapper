@@ -1,0 +1,17 @@
+# thMDIChild
+
+![thMDIChild](../images/thMDIChild.svg)
+
+Document window inside an [thMDIClient](thMDIClient.md).
+
+```cpp
+thMDIChild * child = new thMDIChild(mdiClient, 0, 0);
+child->Text = L"Untitled";
+child->OnClose = [](thObject *, thEventParams_t) { return 0; };
+```
+
+| You use | How |
+|---------|-----|
+| `Text` | Caption |
+| `Width` / `Height` | Client size |
+| `OnClose` | User closes the child |

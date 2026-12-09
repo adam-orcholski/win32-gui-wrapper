@@ -1,0 +1,16 @@
+# thMDIClient
+
+![thMDIClient](../images/thMDIClient.svg)
+
+MDI client area inside a `thForm`. Parent MDI children to this.
+
+```cpp
+thMDIClient * mdi = new thMDIClient(form, 0, 0);
+mdi->Cascade();
+```
+
+| You use | How |
+|---------|-----|
+| `Cascade()` / `TileHorizontal()` / `TileVertical()` | Arrange children |
+| `ArrangeIcons()` | Minimized icons |
+| size / `Anchors` | Fill the form |

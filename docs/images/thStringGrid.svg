@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="180" viewBox="0 0 360 180" role="img" aria-label="thStringGrid">
+  <rect width="360" height="180" fill="#f7f7f7"/>
+  
+  <rect x="16" y="12" width="328" height="156" fill="#ffffff"/>
+  <path d="M16 168 L16 12 L344 12" fill="none" stroke="#808080" stroke-width="1"/>
+  <path d="M17 167 L17 13 L343 13" fill="none" stroke="#404040" stroke-width="1"/>
+  <path d="M16 168 L344 168 L344 12" fill="none" stroke="#ffffff" stroke-width="1"/>
+<rect x="18" y="14" width="324" height="20" fill="#d4d0c8"/><text x="40" y="28" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" font-weight="normal" fill="#000000" text-anchor="start">1</text><text x="120" y="28" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" font-weight="normal" fill="#000000" text-anchor="start">2</text><text x="200" y="28" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" font-weight="normal" fill="#000000" text-anchor="start">3</text><text x="280" y="28" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" font-weight="normal" fill="#000000" text-anchor="start">4</text><line x1="18" y1="34" x2="342" y2="34" stroke="#808080"/><line x1="18" y1="56" x2="342" y2="56" stroke="#808080"/><line x1="18" y1="78" x2="342" y2="78" stroke="#808080"/><line x1="18" y1="100" x2="342" y2="100" stroke="#808080"/><line x1="18" y1="122" x2="342" y2="122" stroke="#808080"/><line x1="18" y1="144" x2="342" y2="144" stroke="#808080"/><line x1="18" y1="14" x2="18" y2="166" stroke="#808080"/><line x1="99" y1="14" x2="99" y2="166" stroke="#808080"/><line x1="180" y1="14" x2="180" y2="166" stroke="#808080"/><line x1="261" y1="14" x2="261" y2="166" stroke="#808080"/><line x1="342" y1="14" x2="342" y2="166" stroke="#808080"/><text x="28" y="50" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" font-weight="normal" fill="#000000" text-anchor="start">A1</text><text x="108" y="50" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" font-weight="normal" fill="#000000" text-anchor="start">B1</text>
+</svg>

@@ -1,0 +1,17 @@
+# thMemo
+
+![thMemo](../images/thMemo.svg)
+
+Multiline edit.
+
+```cpp
+thMemo * memo = new thMemo(form, 10, 10);
+memo->Text = L"line1\r\nline2";
+memo->ScrollDown();
+```
+
+| You use | How |
+|---------|-----|
+| `Text` | Full text |
+| `Font` | Inherited |
+| `ScrollDown()` | Jump to the bottom |

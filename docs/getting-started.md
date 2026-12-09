@@ -1,0 +1,73 @@
+# Getting started
+
+## Requirements
+
+- Windows, Visual Studio (solution `Win32_gui_wrapper.sln`) or CMake
+- C++17
+- Link: `Win32_gui.lib`, `Comctl32.lib`. For `thRichEdit` also `SciLexer.lib`. For `thStringGrid` also SimpleGrid sources / `uxtheme.lib`.
+
+Set an example project as Startup Project before F5. Log volume is `TH_DEBUG_LEVEL` in `thConfig.h` (`0` Windows subsystem, `1` console messages, `2` enter/leave traces).
+
+## Minimal window
+
+```cpp
+#include "thWin32App.h"
+
+int main()
+{
+    thWin32App app;
+
+    thForm * form = new thForm();
+    form->Width = 300;
+    form->Height = 200;
+    form->Text = TEXT("Application Example");
+
+    form->OnDestroy = [](thObject *, thEventParams_t)
+    {
+        return static_cast<thResult_t>(1); // quit the loop
+    };
+
+    form->Show();
+    int code = app.Run();
+
+    delete form;
+    return code; // today Run() always returns 0; see overhaul plan H7
+}
+```
+
+## Events
+
+Callbacks are `std::function<thResult_t(thObject * sender, thEventParams_t info)>`.
+
+```cpp
+button->OnClick = [](thObject * sender, thEventParams_t)
+{
+    // sender is the button
+    return 0;
+};
+```
+
+`thEventParams_t` still carries raw `msg`, `wParam`, `lParam`. Returning non-zero from `thForm::OnDestroy` posts `WM_QUIT`.
+
+## Parent, position, size
+
+Most controls: `new thButton(parent, x, y)` then set `Width` / `Height` / `Text`.
+
+- `thForm` and `thMDIChild` `Width` / `Height` are **client** size.
+- Child controls `Width` / `Height` are **outer** window size.
+
+`Anchors` keep a child stuck to parent edges on resize (`Left`/`Top` default true; `Right`/`Bottom` default false).
+
+## Examples
+
+| Project | Path |
+|---------|------|
+| Basic components (MDI, menus, list, combo, toolbar) | `example/basic_components` |
+| Calculator | `example/calculator` |
+| Empty template built from sources (no Scintilla/grid) | `example/solution_template` |
+
+## Next
+
+- [Common settings](common-settings.md) on every window
+- [Object catalog](objects/README.md)
+- [Architecture](architecture.md)

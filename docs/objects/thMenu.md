@@ -1,0 +1,19 @@
+# thMenu
+
+![thMenu](../images/thMenu.svg)
+
+Menu bar. Attach with `form->SetMenu(menu)`.
+
+```cpp
+thMenu * menu = new thMenu();
+menu->Items.Add(L"&File");
+menu->Items[0]->OnClick = [](thObject *, thEventParams_t) { return 0; };
+form->SetMenu(menu);
+```
+
+| You use | How |
+|---------|-----|
+| `Items.Add(text)` | Item caption; `L"-"` is a separator |
+| `item->Text` | Change caption |
+| `item->SubMenu = otherMenu` | Nested menu |
+| `item->OnClick` | Menu pick |

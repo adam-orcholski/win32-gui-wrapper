@@ -1,0 +1,17 @@
+# thButton
+
+![thButton](../images/thButton.svg)
+
+Push button.
+
+```cpp
+thButton * button = new thButton(form, 10, 10);
+button->Text = L"OK";
+button->OnClick = [](thObject *, thEventParams_t) { return 0; };
+```
+
+| You use | How |
+|---------|-----|
+| `Text` | Caption |
+| `Font` | Inherited |
+| `OnClick` | Button press (`BN_CLICKED`) |

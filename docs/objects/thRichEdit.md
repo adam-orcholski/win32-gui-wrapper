@@ -1,0 +1,15 @@
+# thRichEdit
+
+![thRichEdit](../images/thRichEdit.svg)
+
+Scintilla editor (not native Rich Edit). C++ lexer is applied in the constructor.
+
+```cpp
+thRichEdit * edit = new thRichEdit(form, 0, 0);
+edit->Text = L"int main() {}";
+```
+
+| You use | How |
+|---------|-----|
+| `Text` | Buffer |
+| `Font` | Inherited (Scintilla styles may override) |
