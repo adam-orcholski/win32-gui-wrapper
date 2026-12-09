@@ -32,8 +32,8 @@ Win32 class names are the `CreateWindowEx` / common-control class, or the primar
 | Win32 object | Win32 class / API | Wrapper | Status | Notes |
 |--------------|-------------------|---------|--------|-------|
 | Push button | `BUTTON` + `BS_PUSHBUTTON` | `thButton` | Wrapped | Click and BN_* events. `DefaultPushStyle`. Extra BS_* styles compiled out. |
-| Check box | `BUTTON` + `BS_AUTOCHECKBOX` | `thCheckBox` | Partial | Create + click events. No Checked get/set (`BM_GETCHECK` / `BM_SETCHECK`). |
-| Radio button | `BUTTON` + `BS_AUTORADIOBUTTON` | `thRadioButton` | Partial | Create + click events. No group (`WS_GROUP`) helper, no Checked. |
+| Check box | `BUTTON` + `BS_AUTOCHECKBOX` | `thCheckBox` | Wrapped | `GetChecked` / `SetChecked`, `OnClick`. |
+| Radio button | `BUTTON` + `BS_AUTORADIOBUTTON` | `thRadioButton` | Partial | `GetChecked` / `SetChecked`, `OnClick`. No `WS_GROUP` helper. |
 | Group box | `BUTTON` + `BS_GROUPBOX` | `thGroupBox` | Wrapped | Create + caption. Visual frame only; children are parented to the form. |
 | Command link | `BUTTON` + `BS_COMMANDLINK` | — | Missing | Vista+. |
 | Split button | `BUTTON` + `BS_SPLITBUTTON` | — | Missing | |
@@ -41,11 +41,11 @@ Win32 class names are the `CreateWindowEx` / common-control class, or the primar
 | Label / static text | `STATIC` | `thLabel` | Wrapped | Click/enable events. No SS_ICON, SS_BITMAP, SS_ETCHEDFRAME, or SS_NOTIFY-only variants as types. |
 | Icon static | `STATIC` + `SS_ICON` | — | Missing | |
 | Picture static | `STATIC` + `SS_BITMAP` / `SS_ENHMETAFILE` | — | Missing | |
-| Single-line edit | `EDIT` | `thEditBox` | Partial | Caret position, `OnKeyDown`. No password, number, read-only, max length, selection, or cue banner. |
-| Multiline edit | `EDIT` + `ES_MULTILINE` | `thMemo` | Partial | `ScrollDown`. No load/save, selection, or read-only. |
-| Combo box | `COMBOBOX` | `thComboBox` | Partial | Items add/remove/index; dropdown-list only (`CBS_DROPDOWNLIST`). Command events wrapped. No editable combo, images, or autocomplete. |
+| Single-line edit | `EDIT` | `thEditBox` | Wrapped | `Text`, caret, `OnKeyDown` (`thKeyEvent`), read-only, password, max length, selection. No number style or cue banner. |
+| Multiline edit | `EDIT` + `ES_MULTILINE` | `thMemo` | Wrapped | `Text`, `ScrollDown`, read-only, max length, selection, `OnKeyDown`. No load/save file helpers. |
+| Combo box | `COMBOBOX` | `thComboBox` | Wrapped | Items add/remove/index; `eStyle` list / dropdown / simple at create (default list). No images or autocomplete. |
 | Extended combo box | `ComboBoxEx32` | — | Missing | |
-| List box | `LISTBOX` | `thListBox` | Partial | Items add/remove/index and selection events. No multi-select, owner-draw, or horizontal extent. |
+| List box | `LISTBOX` | `thListBox` | Wrapped | Items, selection events, `eSelectMode` single / multiple / extended. No owner-draw or horizontal extent. |
 | Scroll bar | `SCROLLBAR` | — | Missing | Window scroll styles on some children only. |
 
 ## Common controls (`commctrl.h`)
@@ -85,10 +85,10 @@ Win32 class names are the `CreateWindowEx` / common-control class, or the primar
 
 | Win32 object | Win32 class / API | Wrapper | Status | Notes |
 |--------------|-------------------|---------|--------|-------|
-| Menu bar | `CreateMenu` / `SetMenu` | `thMenu` | Partial | Items add/remove, text, submenu, `OnClick`, enable, check. `thForm::SetMenu`. No insert or bitmaps. |
-| Popup / context menu | `CreatePopupMenu` / `TrackPopupMenu` | `thPopupMenu` | Partial | Show at point; `thWindow::PopupMenu`. Same item API as menu bar. |
-| Menu item | `AppendMenu` / `MENUITEMINFO` | `thMenuItem` | Partial | Text, submenu, click, enable, check. Bitmap code compiled out. |
-| Accelerator table | `CreateAcceleratorTable` / `TranslateAccelerator` | — | Missing | Called out in README. |
+| Menu bar | `CreateMenu` / `SetMenu` | `thMenu` | Wrapped | Items add/remove, text, submenu, `OnClick`, enable, check. `thForm::SetMenu`. No insert or bitmaps. |
+| Popup / context menu | `CreatePopupMenu` / `TrackPopupMenu` | `thPopupMenu` | Wrapped | Show at point; `thWindow::PopupMenu`. Same item API as menu bar. |
+| Menu item | `AppendMenu` / `MENUITEMINFO` | `thMenuItem` | Wrapped | Text, submenu, click, enable, check. Owned by `unique_ptr` in the parent menu. Bitmap code compiled out. |
+| Accelerator table | `CreateAcceleratorTable` / `TranslateAccelerator` | `thAcceleratorTable` | Wrapped | C++ `ACCEL` array; `thWin32App::Accelerators`. |
 | Icon | `LoadImage` / `HICON` | — | Missing | `thIcon` sketched in comments in `thImageList.h`. |
 | Cursor | `HCURSOR` | — | Missing | |
 | Caret | `CreateCaret` | — | Missing | Edit caret position only on `thEditBox`. |
@@ -117,7 +117,7 @@ Win32 class names are the `CreateWindowEx` / common-control class, or the primar
 | Notify icon (tray) | `Shell_NotifyIcon` | — | Missing | |
 | Clipboard | `OpenClipboard` | — | Missing | |
 | Drag and drop | `WM_DROPFILES` / OLE DnD | — | Missing | |
-| Visual styles / theme | `uxtheme` / ComCtl v6 manifest | Partial | Examples enable ComCtl 6. No theme API wrapper. |
+| Visual styles / theme | `uxtheme` / ComCtl v6 manifest | — | Partial | Examples enable ComCtl 6. No theme API wrapper. |
 | Font object | `HFONT` / `CreateFontIndirect` | `thFont` | Partial | Name and size on a window. No weight, italic, color. |
 | File I/O | `CreateFile` | `thFile` | Partial | Open/read/write/size. Not a GUI object; used with open dialog. |
 
@@ -125,14 +125,16 @@ Win32 class names are the `CreateWindowEx` / common-control class, or the primar
 
 | Status | Count (rows above) |
 |--------|-------------------|
-| Wrapped | 7 |
-| Partial | 22 |
-| Stub | 2 |
-| Missing | 40+ |
+| Wrapped | 30 |
+| Partial | 8 |
+| Stub | 0 |
+| Missing | 33 |
 
-Wrapped today: `thForm`, `thMDIClient`, `thButton`, `thLabel`, `thOpenDialog`, plus MDI/menu/list/combo at a usable but thin level.
+Wrapped: application loop, form, MDI client, button, check box, group box, label, edit, memo, combo, list box, toolbar, tree, tab, status, progress, trackbar, tooltip, image list, Scintilla (`thRichEdit`), StringGrid, menus, accelerators, open/save/font/color dialogs, message box.
 
-Largest gaps for a C++ Builder-style wrapper: TreeView, Tab, StatusBar, Progress, Trackbar, native Rich Edit, Save/Color/Font dialogs, MessageBox, accelerators, check/radio state, list-view events, toolbar images.
+Partial: `thWindow` (HWND still public), MDI child (per-child menu compiled out), radio (no `WS_GROUP` helper), list-view (no checkboxes/sort/edit-labels), `thCommonDialog` base, visual styles, `thFont` (name/size only), `thFile`.
+
+Largest remaining gaps: DateTimePicker, UpDown, SysLink, Rebar, native Rich Edit, print/find dialogs, radio group helper, list-view checkboxes.
 
 ## Current wrapper map (implemented classes)
 
@@ -170,7 +172,9 @@ thObject
 └── thImageList
 
 not thObject:
-  thWin32App, thCommonDialog / thOpenDialog, thFile, thFont, thLogger / thWin32Logger
+  thWin32App, thAcceleratorTable,
+  thCommonDialog / thOpenDialog / thSaveDialog / thFontDialog / thColorDialog,
+  thMessageBox, thColor, thFile, thFont, thLogger / thWin32Logger
 ```
 
 ## Overhaul plan
@@ -207,7 +211,7 @@ The overhaul preserves the event-driven, C++ Builder-style API (`form->Width`, `
 | 7 | API modernization | Smart pointers, error policy. Public Win32 types stay. |
 | 8 | Documentation | `docs/` object pages, pictures, settings tables; update with every public API change. |
 
-Phases 0–2 complete with tests before Phase 3 controls. User docs live in [`docs/`](docs/README.md). Older PNG diagrams remain in `doc/`.
+Phases 0–8 complete. User docs live in [`docs/`](docs/README.md). Older PNG diagrams remain in `doc/`.
 
 ---
 
@@ -450,7 +454,7 @@ A change that adds a **common** public setting (caption, font, primary click/edi
 
 ### Phase 8 — documentation (`docs/`)
 
-User docs are in [`docs/`](docs/README.md), separate from the original architecture PNGs in `doc/`.
+**Done.** User docs are in [`docs/`](docs/README.md), separate from the original architecture PNGs in `doc/`. Inventory tables and the architecture class tree match Phases 3–7. Each implemented wrapper has `docs/objects/thX.md` (picture, short sample, common API table).
 
 | Path | Purpose |
 |------|---------|

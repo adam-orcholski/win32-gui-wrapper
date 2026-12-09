@@ -2,7 +2,7 @@
 
 C++ event-driven wrapper around native Win32 windows and common controls. Public entry point: `#include "thWin32App.h"`.
 
-This tree is the user-facing documentation. Older architecture diagrams live in [`../doc/`](../doc/). Coverage vs raw Win32 is in [`../ai_overhaul_plan.md`](../ai_overhaul_plan.md).
+This tree is the user-facing documentation (overhaul Phase 8). Older architecture diagrams live in [`../doc/`](../doc/). Coverage vs raw Win32 is in [`../ai_overhaul_plan.md`](../ai_overhaul_plan.md). Each implemented wrapper has a page under [objects/](objects/README.md): schematic picture, short sample, common settings only.
 
 ## Contents
 

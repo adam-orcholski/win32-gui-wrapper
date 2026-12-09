@@ -73,9 +73,10 @@ Most controls: `new thButton(parent, x, y)` then set `Width` / `Height` / `Text`
 | Basic components (MDI, menus, list, combo, toolbar, status bar) | `example/basic_components` |
 | Calculator | `example/calculator` |
 | Empty template built from sources (no Scintilla/grid) | `example/solution_template` |
+| Automated tests (Layer A + hidden Layer B) | `tests/` — see [tests/README.md](../tests/README.md) |
 
 ## Next
 
 - [Common settings](common-settings.md) on every window
-- [Object catalog](objects/README.md)
+- [Object catalog](objects/README.md) — picture, short sample, and typical API per class
 - [Architecture](architecture.md)

@@ -20,4 +20,4 @@ memo->ScrollDown();
 | `SetReadOnly` / `GetReadOnly` | Prevent typing |
 | `SetMaxLength` / `GetMaxLength` | Limit text length |
 | `SetSelection` / `GetSelection` | Selected range |
-| `OnKeyDown` | Key press |
+| `OnKeyDown` | Key press (`thKeyEvent`) |

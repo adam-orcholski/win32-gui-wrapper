@@ -4,7 +4,7 @@ Working log for `feature/ai_overhaul`. Plan: [`ai_overhaul_plan.md`](ai_overhaul
 
 ## Current slice
 
-**Phase 7 complete.** `unique_ptr` for menu/toolbar items; typed `thKeyEvent` / `thMouseEvent`; `thParam::Ok()` after assignment. Public Win32 types stay. Factories skipped.
+**Phase 8 complete.** User docs in `docs/` match the finished API: object catalog, architecture class tree, getting started (events, `Ok()`, accelerators). Plan inventory counts updated. Public Win32 types stay. Factories skipped.
 
 ## Decisions
 
@@ -78,6 +78,8 @@ Working log for `feature/ai_overhaul`. Plan: [`ai_overhaul_plan.md`](ai_overhaul
 | Phase 5 app loop | done (`s_forms`, per-form MDI client, `thAcceleratorTable`, `OnIdle`) |
 | Phase 6 RichEdit | done (`thRichEdit` wraps Scintilla; `GetText`, `eLexer`, read-only) |
 | Phase 6 StringGrid | done (row/col count grow, `GetCell` / `SetCell`, edit enable) |
+| Phase 7 unique_ptr / events / Ok() | done (Win32 types and factories skipped) |
+| Phase 8 documentation | done (`docs/` catalog, architecture tree, plan inventory) |
 
 ## Build
 
@@ -97,6 +99,7 @@ GitHub Actions `.github/workflows/ci.yml`: job `build` (Debug and Release x64 of
 
 ## Follow-ups
 
-- Phase 7: `unique_ptr` ownership, typed events, one error convention.
 - List-view `Remove` should `ListView_DeleteItem` / `DeleteColumn`.
 - Modal MessageBox / commdlg `Show` is skipped in CI.
+- Later controls: DateTimePicker, UpDown, SysLink, Rebar.
+- Radio `WS_GROUP` helper; list-view checkboxes/sort.

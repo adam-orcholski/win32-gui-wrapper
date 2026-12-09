@@ -20,4 +20,4 @@ edit->OnKeyDown = [](thObject *, thKeyEvent) { return 0; };
 | `SetPassword` / `GetPassword` | Mask characters (`*`) |
 | `SetMaxLength` / `GetMaxLength` | Limit text length |
 | `SetSelection` / `GetSelection` | Selected range |
-| `OnKeyDown` | Key press |
+| `OnKeyDown` | Key press (`thKeyEvent`) |
