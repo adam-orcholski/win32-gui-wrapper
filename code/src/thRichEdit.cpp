@@ -238,6 +238,71 @@ void thRichEdit::SetReadOnly( bool a_readOnly)
     SendMessage( this->m_hWinHandle, SCI_SETREADONLY, a_readOnly ? 1 : 0, 0);
 }
 
+void thRichEdit::Undo()
+{
+    SendMessage( this->m_hWinHandle, SCI_UNDO, 0, 0);
+}
+
+void thRichEdit::Redo()
+{
+    SendMessage( this->m_hWinHandle, SCI_REDO, 0, 0);
+}
+
+void thRichEdit::Cut()
+{
+    SendMessage( this->m_hWinHandle, SCI_CUT, 0, 0);
+}
+
+void thRichEdit::Copy()
+{
+    SendMessage( this->m_hWinHandle, SCI_COPY, 0, 0);
+}
+
+void thRichEdit::Paste()
+{
+    SendMessage( this->m_hWinHandle, SCI_PASTE, 0, 0);
+}
+
+void thRichEdit::Clear()
+{
+    SendMessage( this->m_hWinHandle, SCI_CLEAR, 0, 0);
+}
+
+void thRichEdit::SelectAll()
+{
+    SendMessage( this->m_hWinHandle, SCI_SELECTALL, 0, 0);
+}
+
+bool thRichEdit::CanUndo() const
+{
+    return 0 != SendMessage( this->m_hWinHandle, SCI_CANUNDO, 0, 0);
+}
+
+bool thRichEdit::CanRedo() const
+{
+    return 0 != SendMessage( this->m_hWinHandle, SCI_CANREDO, 0, 0);
+}
+
+bool thRichEdit::CanPaste() const
+{
+    return 0 != SendMessage( this->m_hWinHandle, SCI_CANPASTE, 0, 0);
+}
+
+bool thRichEdit::GetModified() const
+{
+    return 0 != SendMessage( this->m_hWinHandle, SCI_GETMODIFY, 0, 0);
+}
+
+void thRichEdit::SetSavePoint()
+{
+    SendMessage( this->m_hWinHandle, SCI_SETSAVEPOINT, 0, 0);
+}
+
+void thRichEdit::EmptyUndoBuffer()
+{
+    SendMessage( this->m_hWinHandle, SCI_EMPTYUNDOBUFFER, 0, 0);
+}
+
 LRESULT thRichEdit::onContextMenu( WPARAM a_wParam, LPARAM a_lParam)
 {
     LRESULT tResult = 0;

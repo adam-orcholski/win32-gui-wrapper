@@ -4,7 +4,7 @@
 
 - Windows, Visual Studio (solution `Win32_gui_wrapper.sln`) or CMake
 - C++17
-- Link: `Win32_gui.lib`, `Comctl32.lib`. For `thRichEdit` also `SciLexer.lib`. For `thStringGrid` also SimpleGrid sources / `uxtheme.lib`.
+- Link: `Win32_gui.lib`, `Comctl32.lib`. For `thRichEdit` also `SciLexer.lib`. For `thStringGrid` also SimpleGrid sources / `uxtheme.lib`. CMake: `find_package(win32-gui-wrapper)` from `cmake/` (see [`cmake/README.md`](../cmake/README.md)); Scintilla and SimpleGrid come from `external/`.
 
 Set an example project as Startup Project before F5. Log volume is `TH_DEBUG_LEVEL` in `thConfig.h` (`0` Windows subsystem, `1` console messages, `2` enter/leave traces).
 

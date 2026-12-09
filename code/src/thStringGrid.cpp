@@ -56,11 +56,15 @@ BOOL Main_OnCreate(HWND hGrid, LPCREATESTRUCT lpCreateStruct, DWORD id)
     SimpleGrid_SetColsNumbered(hGrid, FALSE);
 
     //Column type, Column header text,  Optional data (ex: combobox choices)
+    TCHAR col1[] = TEXT("1");
+    TCHAR col2[] = TEXT("2");
+    TCHAR col3[] = TEXT("3");
+    TCHAR col4[] = TEXT("4");
     SGCOLUMN lpColumns[] = {
-        GCT_EDIT, TEXT("1"), NULL,
-        GCT_EDIT, TEXT("2"), NULL,
-        GCT_EDIT, TEXT("3"), NULL,
-        GCT_EDIT, TEXT("4"), NULL
+        GCT_EDIT, col1, NULL,
+        GCT_EDIT, col2, NULL,
+        GCT_EDIT, col3, NULL,
+        GCT_EDIT, col4, NULL
     };
 
     //Add the columns

@@ -19,3 +19,7 @@ edit->SetReadOnly(true);
 | `GetText()` | Read buffer (`SCI_GETTEXT`) |
 | `SetLexer` / `GetLexer` | `eLexer::cpp` or `eLexer::none` |
 | `SetReadOnly` / `GetReadOnly` | `SCI_SETREADONLY` |
+| `Undo` / `Redo` / `CanUndo` / `CanRedo` | Undo stack |
+| `Cut` / `Copy` / `Paste` / `Clear` / `SelectAll` | Clipboard and selection |
+| `CanPaste` | Clipboard has text Scintilla can paste |
+| `GetModified` / `SetSavePoint` / `EmptyUndoBuffer` | Dirty flag after load or save |

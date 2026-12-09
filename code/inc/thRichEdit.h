@@ -34,4 +34,18 @@ public:
 
     bool                    GetReadOnly() const;
     void                    SetReadOnly( bool a_readOnly);
+
+    void                    Undo();
+    void                    Redo();
+    void                    Cut();
+    void                    Copy();
+    void                    Paste();
+    void                    Clear();
+    void                    SelectAll();
+    bool                    CanUndo() const;
+    bool                    CanRedo() const;
+    bool                    CanPaste() const;
+    bool                    GetModified() const;
+    void                    SetSavePoint();
+    void                    EmptyUndoBuffer();
 };

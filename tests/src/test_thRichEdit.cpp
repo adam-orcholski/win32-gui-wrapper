@@ -29,4 +29,15 @@ void test_thRichEdit()
     CHECK( thRichEdit::eLexer::none == edit.GetLexer());
     edit.SetLexer( thRichEdit::eLexer::cpp);
     CHECK( thRichEdit::eLexer::cpp == edit.GetLexer());
+
+    edit.SetSavePoint();
+    CHECK( false == edit.GetModified());
+    edit.Text = TEXT( "int x = 1;");
+    thTestPump::Drain();
+    CHECK( edit.GetModified());
+    edit.SetSavePoint();
+    CHECK( false == edit.GetModified());
+    edit.EmptyUndoBuffer();
+    CHECK( false == edit.CanUndo());
+    edit.SelectAll();
 }
