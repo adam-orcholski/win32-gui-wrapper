@@ -17,7 +17,7 @@ const LONG thPosX::getValue(void) const
     TH_LEAVE_FUNCTION;
     return rcClient.left;
 }
-void thPosX::setValue(LONG a_dNewX)
+bool thPosX::setValue(LONG a_dNewX)
 {
     TH_ENTER_FUNCTION;
     BOOL        fResult = FALSE;
@@ -42,6 +42,7 @@ void thPosX::setValue(LONG a_dNewX)
     }
 
     TH_LEAVE_FUNCTION;
+    return FALSE != fResult;
 }
 
 thPosX & thPosX::operator=(const LONG & a_arg)

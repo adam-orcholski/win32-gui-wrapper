@@ -95,7 +95,11 @@ LRESULT thMemo::onKeyDown( WPARAM a_wParam, LPARAM a_lParam)
 
     if ( OnKeyDown)
     {
-        tResult = OnKeyDown( this, { 0, a_wParam, a_lParam });
+        thKeyEvent key{};
+        key.virtualKey = static_cast< UINT>( a_wParam);
+        key.keyData = a_lParam;
+        key.native = { WM_KEYDOWN, a_wParam, a_lParam };
+        tResult = OnKeyDown( this, key);
     }
 
     return tResult;

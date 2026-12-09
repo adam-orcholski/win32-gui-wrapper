@@ -23,4 +23,14 @@ void test_thMDI()
     client.TileVertical();
     thTestPump::Drain();
     CHECK( IsWindow( child.GetHandle()));
+
+    CHECK( form.GetMDIClientHandle() == client.GetHandle());
+
+    {
+        thMDIClient second( &form, 0, 0);
+        CHECK( form.GetMDIClientHandle() == client.GetHandle());
+        CHECK( second.GetHandle() != client.GetHandle());
+    }
+
+    CHECK( form.GetMDIClientHandle() == client.GetHandle());
 }

@@ -18,3 +18,6 @@ mdi->Cascade();
 | `Cascade()` / `TileHorizontal()` / `TileVertical()` | Arrange children |
 | `ArrangeIcons()` | Minimized icons |
 | size / `Anchors` | Fill the form |
+
+One `MDICLIENT` per `thForm`. A second `thMDIClient` on the same form logs an error and leaves the first client attached. Destroying the client clears `thForm::GetMDIClientHandle()`.
+

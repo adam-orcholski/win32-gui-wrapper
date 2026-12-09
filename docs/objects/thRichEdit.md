@@ -2,16 +2,20 @@
 
 ![thRichEdit](../images/thRichEdit.svg)
 
-Scintilla editor (not native Rich Edit). C++ lexer is applied in the constructor.
+Scintilla editor wrapper. The native control class is `Scintilla`; the C++ type is `thRichEdit`. Default lexer is C++. Link `SciLexer.lib`.
 
 ```cpp
 thRichEdit * edit = new thRichEdit(form, 0, 0);
 edit->Width = 400;
 edit->Height = 240;
 edit->Text = L"int main() {}";
+thString body = edit->GetText();
+edit->SetReadOnly(true);
 ```
 
 | API | Description |
 |---------|-----|
-| `Text` | Buffer |
-| `Font` | Inherited (Scintilla styles may override) |
+| `Text` | Set buffer (`SCI_SETTEXT`) |
+| `GetText()` | Read buffer (`SCI_GETTEXT`) |
+| `SetLexer` / `GetLexer` | `eLexer::cpp` or `eLexer::none` |
+| `SetReadOnly` / `GetReadOnly` | `SCI_SETREADONLY` |

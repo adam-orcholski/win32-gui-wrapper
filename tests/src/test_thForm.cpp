@@ -11,6 +11,8 @@ void test_thForm()
 
     form.Width = 400;
     form.Height = 300;
+    CHECK( form.Width.Ok());
+    CHECK( form.Height.Ok());
     CHECK( 400 == static_cast< int>( form.Width));
     CHECK( 300 == static_cast< int>( form.Height));
 
@@ -20,6 +22,7 @@ void test_thForm()
     CHECK( 300 == client.bottom - client.top);
 
     form.Text = TEXT( "Layer B form");
+    CHECK( form.Text.Ok());
     CHECK( static_cast< thString>( form.Text) == TEXT( "Layer B form"));
 
     CHECK( FALSE == IsWindowVisible( form.GetHandle()));
@@ -38,6 +41,19 @@ void test_thForm()
     SendMessage( form.GetHandle(), WM_GETMINMAXINFO, 0, reinterpret_cast< LPARAM>( &info));
     CHECK( info.ptMinTrackSize.x >= 220);
     CHECK( info.ptMinTrackSize.y >= 160);
+
+    int ctx_x = 0;
+    int ctx_y = 0;
+    form.OnContextMenu = [ &]( thObject *, thMouseEvent info) -> thResult_t
+    {
+        ctx_x = info.x;
+        ctx_y = info.y;
+        return 1;
+    };
+    SendMessage( form.GetHandle(), WM_CONTEXTMENU, 0, MAKELPARAM( 12, 34));
+    thTestPump::Drain();
+    CHECK( 12 == ctx_x);
+    CHECK( 34 == ctx_y);
 
     thTestPump::ResetQuit();
     form.OnDestroy = []( thObject *, thEventParams_t) -> thResult_t

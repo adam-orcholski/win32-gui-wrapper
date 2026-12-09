@@ -2,6 +2,8 @@
 #include "thWindow.h"
 #include "thForm.h"
 
+#include <memory>
+
 class thForm;
 class thToolbar;
 class thToolbarItem;
@@ -74,7 +76,7 @@ public:
 
 private:
     thToolbar &                  m_parent;
-    std::vector<thToolbarItem *> m_items;
+    std::vector< std::unique_ptr< thToolbarItem>> m_items;
 
     thToolbarItem *              findItemById( WORD);
 };

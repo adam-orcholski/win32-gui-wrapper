@@ -57,7 +57,8 @@ public:
 
     virtual void            SetFocus();
 
-    thEventCallbackFunc_t   OnDestroy{ nullptr};
+    thEventCallbackFunc_t       OnDestroy{ nullptr};
+    thMouseEventCallback_t      OnContextMenu{ nullptr};
 
     thWindow *              GetParent() const;
 
@@ -106,6 +107,7 @@ protected:
     virtual LRESULT         processCommandMessage( HWND, UINT, WPARAM, LPARAM);
     virtual LRESULT         processMenuCommandMessage( HWND, UINT, WPARAM, LPARAM);
     virtual LRESULT         processNotifyMessage( HWND, UINT, WPARAM, LPARAM);
+    virtual LRESULT         processScrollMessage( HWND, UINT, WPARAM, LPARAM);
 
     virtual int             getDebugIndex() = 0;
     void                    createDebugName();

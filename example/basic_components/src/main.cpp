@@ -51,6 +51,7 @@ class MainWindow
         thResult_t MenuVertical_onClick( thObject * sender, thEventParams_t info);
         thResult_t MenuArrange_onClick( thObject * sender, thEventParams_t info);
         thResult_t FileOpen_onClick( thObject * sender, thEventParams_t info);
+        thResult_t FileSave_onClick( thObject * sender, thEventParams_t info);
 };
 
 // Define second program window. It is responsible for creating all window items and memory managment.
@@ -71,10 +72,16 @@ class SecondWindow
         std::unique_ptr< thLabel>       m_label;
         std::unique_ptr< thStatusBar>   m_statusBar;
         std::unique_ptr< thTooltip>     m_tooltip;
+        std::unique_ptr< thProgressBar> m_progressBar;
+        std::unique_ptr< thTrackBar>    m_trackBar;
+        std::unique_ptr< thTabControl>  m_tabs;
+        std::unique_ptr< thLabel>       m_tabLabel;
+        std::unique_ptr< thTreeView>    m_tree;
         
     private:
         thResult_t Form_onClose( thObject * pOwner, thEventParams_t info);
         thResult_t ToolbarButton_onClick( thObject * sender, thEventParams_t info);
+        thResult_t TrackBar_onChange( thObject * sender, thEventParams_t info);
 };
 
 // Define third program window. It is responsible for creating all window items and memory managment.
@@ -163,18 +170,21 @@ MainWindow::MainWindow( MyApplication & a_myApp) : m_myApp{ a_myApp}
     m_mainMenu->Items.Add( TEXT( "&Open file"));
     m_mainMenu->Items[ 0]->OnClick = std::bind( &MainWindow::FileOpen_onClick, this, std::placeholders::_1, std::placeholders::_2);
 
+    m_mainMenu->Items.Add( TEXT( "&Save file"));
+    m_mainMenu->Items[ 1]->OnClick = std::bind( &MainWindow::FileSave_onClick, this, std::placeholders::_1, std::placeholders::_2);
+
     m_mainMenu->Items.Add( TEXT( "&Mdi"));
-    m_mainMenu->Items[ 1]->Text = TEXT( "&Add mdi child");
-    m_mainMenu->Items[ 1]->OnClick = std::bind( &MainWindow::CreateMdiChild_onClick, this, std::placeholders::_1, std::placeholders::_2);
+    m_mainMenu->Items[ 2]->Text = TEXT( "&Add mdi child");
+    m_mainMenu->Items[ 2]->OnClick = std::bind( &MainWindow::CreateMdiChild_onClick, this, std::placeholders::_1, std::placeholders::_2);
 
     m_mainMenu->Items.Add( TEXT( "&Window"));
-    m_mainMenu->Items[ 2]->SubMenu = m_windowsSubMenu.get();
+    m_mainMenu->Items[ 3]->SubMenu = m_windowsSubMenu.get();
 
     m_mainMenu->Items.Add( TEXT( "&Show Second form"));
-    m_mainMenu->Items[ 3]->OnClick = std::bind( &MainWindow::ShowSecondForm_onClick, this, std::placeholders::_1, std::placeholders::_2);
+    m_mainMenu->Items[ 4]->OnClick = std::bind( &MainWindow::ShowSecondForm_onClick, this, std::placeholders::_1, std::placeholders::_2);
 
     m_mainMenu->Items.Add( TEXT( "Show &Third form"));
-    m_mainMenu->Items[ 4]->OnClick = std::bind( &MainWindow::ShowThirdForm_onClick, this, std::placeholders::_1, std::placeholders::_2);
+    m_mainMenu->Items[ 5]->OnClick = std::bind( &MainWindow::ShowThirdForm_onClick, this, std::placeholders::_1, std::placeholders::_2);
 
     // Create main window object.
     m_mainForm = std::make_unique< thForm>();
@@ -185,6 +195,16 @@ MainWindow::MainWindow( MyApplication & a_myApp) : m_myApp{ a_myApp}
     m_mainForm->Y = 50;
     m_mainForm->Text = TEXT( "Application Example");
     m_mainForm->SetMenu( m_mainMenu.get());
+
+    ACCEL accels[ 2] = {};
+    accels[ 0].fVirt = FVIRTKEY | FCONTROL;
+    accels[ 0].key = 'O';
+    accels[ 0].cmd = static_cast< WORD>( GetMenuItemID( m_mainMenu->m_hMenuHandle, 0));
+    accels[ 1].fVirt = FVIRTKEY | FCONTROL;
+    accels[ 1].key = 'S';
+    accels[ 1].cmd = static_cast< WORD>( GetMenuItemID( m_mainMenu->m_hMenuHandle, 1));
+    m_myApp.Accelerators = thAcceleratorTable( accels, 2);
+
     m_mainForm->OnDestroy = []( thObject *, thEventParams_t)
     {
         // OnDestroy callback must return 1 to close application.
@@ -276,6 +296,20 @@ thResult_t MainWindow::MenuArrange_onClick( thObject * sender, thEventParams_t i
     return 1;
 }
 
+thResult_t MainWindow::FileSave_onClick( thObject * sender, thEventParams_t info)
+{
+    thSaveDialog saveDialog;
+    thDialogFilterItem all( TEXT( "All"), TEXT( "*.*"));
+    saveDialog.Filter.Add( all);
+
+    if ( saveDialog.Show( m_mainForm.get()))
+    {
+        thMessageBox::Show( m_mainForm.get(), saveDialog.FileName, TEXT( "Save"), thMessageBox::eButtons::ok);
+    }
+
+    return 1;
+}
+
 thResult_t MainWindow::FileOpen_onClick( thObject * sender, thEventParams_t info)
 {
     thDialogFilterItem all( TEXT( "All"), TEXT( " *.*"));
@@ -307,7 +341,7 @@ thResult_t MainWindow::FileOpen_onClick( thObject * sender, thEventParams_t info
             textMdiData.m_MdiChild->Height = ( int)( ( double) m_mdiClient->Height * 0.8f);
             textMdiData.m_MdiChild->OnDestroy = std::bind( &MainWindow::MdiChild_onDestroy, this, std::placeholders::_1, std::placeholders::_2);
 
-            // Create RichEdit component in new MDI child Window.
+            // Create thRichEdit (Scintilla) in new MDI child Window.
             textMdiData.m_RichEdit = std::make_unique< thRichEdit>( textMdiData.m_MdiChild.get());
 
             // Create reference for ease-of-use
@@ -385,7 +419,7 @@ SecondWindow::SecondWindow( MyApplication & a_myApp) : m_myApp{ a_myApp}
     // Create main Form
     m_mainForm = std::make_unique< thForm>( &parentWindow);
     m_mainForm->Width = 300;
-    m_mainForm->Height = 300;
+    m_mainForm->Height = 460;
     m_mainForm->X = parentWindow.X + 200L;
     m_mainForm->Y = 100;
     m_mainForm->Text = TEXT( "Second Form");
@@ -441,6 +475,33 @@ SecondWindow::SecondWindow( MyApplication & a_myApp) : m_myApp{ a_myApp}
     m_tooltip->AddTool( m_checkBox0.get(), TEXT( "Toggle Wide Latin"));
     m_tooltip->AddTool( m_radioButton0.get(), TEXT( "French Script MT"));
     m_tooltip->AddTool( m_label.get(), TEXT( "Status text"));
+
+    m_progressBar = std::make_unique< thProgressBar>( m_mainForm.get(), 5, m_radioButton0->Y * 5);
+    m_progressBar->Width = 200;
+    m_progressBar->SetRange( 0, 100);
+    m_progressBar->SetPosition( 40);
+
+    m_trackBar = std::make_unique< thTrackBar>( m_mainForm.get(), 5, m_radioButton0->Y * 5 + 28);
+    m_trackBar->Width = 200;
+    m_trackBar->SetRange( 0, 100);
+    m_trackBar->SetPosition( 40);
+    m_trackBar->OnChange = std::bind( &SecondWindow::TrackBar_onChange, this, std::placeholders::_1, std::placeholders::_2);
+
+    m_tabs = std::make_unique< thTabControl>( m_mainForm.get(), 5, static_cast< int>( m_trackBar->Y) + static_cast< int>( m_trackBar->Height) + 8);
+    m_tabs->Width = 280;
+    m_tabs->Height = 120;
+    thTabPage * infoPage = m_tabs->AddPage( TEXT( "Info"));
+    thTabPage * treePage = m_tabs->AddPage( TEXT( "Tree"));
+
+    m_tabLabel = std::make_unique< thLabel>( infoPage, 8, 8);
+    m_tabLabel->Text = TEXT( "Tab page");
+    m_tabLabel->Width = 160;
+
+    m_tree = std::make_unique< thTreeView>( treePage, 4, 4);
+    m_tree->Width = 250;
+    m_tree->Height = 70;
+    thTreeViewNode * root = m_tree->Add( TEXT( "Root"));
+    root->Add( TEXT( "Child"));
 }
 
 // Hide window instead of destroying
@@ -470,6 +531,12 @@ thResult_t SecondWindow::ToolbarButton_onClick( thObject * sender, thEventParams
         }
     }
 
+    return 1;
+}
+
+thResult_t SecondWindow::TrackBar_onChange( thObject * sender, thEventParams_t info)
+{
+    m_progressBar->SetPosition( m_trackBar->GetPosition());
     return 1;
 }
 

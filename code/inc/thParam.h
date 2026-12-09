@@ -17,9 +17,11 @@ class thParam
     friend class    thButton;
 protected:
     thWindow &      m_pParent;
+    bool            m_ok{ true};
+    DWORD           m_lastError{ 0};
 
     inline virtual const T getValue(void) const = 0;
-    inline virtual void    setValue(T) = 0;
+    inline virtual bool    setValue(T) = 0;
 
 private:
 public:
@@ -31,16 +33,28 @@ public:
 
     virtual ~thParam() = default;
 
+    bool Ok() const
+    {
+        return this->m_ok;
+    }
+
+    DWORD LastError() const
+    {
+        return this->m_lastError;
+    }
+
     inline thParam & operator=(const T & a_arg)
     {
-        this->setValue(a_arg);
+        this->m_ok = this->setValue(a_arg);
+        this->m_lastError = this->m_ok ? 0 : GetLastError();
 
         return *this;
     }
     inline thParam & operator=(const thParam & a_arg)
     {
         T newVal = a_arg.getValue();
-        this->setValue(newVal);
+        this->m_ok = this->setValue(newVal);
+        this->m_lastError = this->m_ok ? 0 : GetLastError();
  
         return *this;
     }
@@ -55,7 +69,8 @@ public:
     {
         T newValue = this->getValue() + a_arg;
  
-        this->setValue(newValue);
+        this->m_ok = this->setValue(newValue);
+        this->m_lastError = this->m_ok ? 0 : GetLastError();
  
         return *this;
     }
@@ -64,7 +79,8 @@ public:
     {
         T newValue = this->getValue() - a_arg;
  
-        this->setValue(newValue);
+        this->m_ok = this->setValue(newValue);
+        this->m_lastError = this->m_ok ? 0 : GetLastError();
  
         return *this;
     }

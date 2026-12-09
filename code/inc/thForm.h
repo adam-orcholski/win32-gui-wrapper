@@ -18,6 +18,8 @@ public:
     BOOL                    IsMenuEnabled( void);
     void                    ClearMenu( void);
 
+    HWND                    GetMDIClientHandle() const;
+
     thEventCallbackFunc_t   OnClose{nullptr};
 
 private:

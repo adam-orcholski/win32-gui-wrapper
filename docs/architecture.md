@@ -27,6 +27,11 @@ classDiagram
     thWindow <|-- thToolbar
     thWindow <|-- thStatusBar
     thWindow <|-- thTooltip
+    thWindow <|-- thProgressBar
+    thWindow <|-- thTrackBar
+    thWindow <|-- thTabControl
+    thWindow <|-- thTabPage
+    thWindow <|-- thTreeView
     thWindow <|-- thRichEdit
     thWindow <|-- thStringGrid
 ```
@@ -43,11 +48,14 @@ classDiagram
     thObject <|-- thMenuItem
     thObject <|-- thToolbarItem
     thObject <|-- thImageList
+    class thWin32App
+    class thAcceleratorTable
+    thWin32App --> thAcceleratorTable : Accelerators
 ```
 
 ![Dialogs and file](../doc/arch_6.png)
 
-`thOpenDialog` extends `thCommonDialog`. `thFile`, `thFont`, `thWin32App` are not `thObject`s.
+`thOpenDialog` extends `thCommonDialog`. `thFile`, `thFont`, `thWin32App`, and `thAcceleratorTable` are not `thObject`s.
 
 ## Parameters
 
@@ -61,13 +69,16 @@ List-view columns/items use `thItemList`.
 
 ## Message flow
 
-1. `thWin32App::Run` calls `GetMessage`.
-2. If an MDI client exists, `TranslateMDISysAccel`.
-3. Else `IsDialogMessage` on each `thForm` in `g_forms` (Tab order).
-4. Else `TranslateMessage` / `DispatchMessage`.
-5. Top-level windows use `WinProc`; children use `ChildWindProc` (`SetWindowSubclass`).
-6. `thWindow::processMessage` handles size, close, command, notify, context menu.
-7. `WM_COMMAND` / `WM_NOTIFY` are forwarded to the child, which fills `OnClick` and similar.
+1. `thWin32App::Run` calls `GetMessage`, or `PeekMessage` when `OnIdle` is set.
+2. If `Accelerators` has a table, `TranslateAccelerator` on the active root window.
+3. `TranslateMDISysAccel` on each form that has an MDI client (`thForm::GetMDIClientHandle`).
+4. `IsDialogMessage` on each registered `thForm` (Tab order). Forms register with a static list on `thWin32App`.
+5. Else `TranslateMessage` / `DispatchMessage`.
+6. Top-level windows use `WinProc`; children use `ChildWindProc` (`SetWindowSubclass`).
+7. `thWindow::processMessage` handles size, close, command, notify, context menu.
+8. `WM_COMMAND` / `WM_NOTIFY` are forwarded to the child, which fills `OnClick` and similar.
+
+`GetMessage == 0` returns `wParam`. `GetMessage == -1` returns `-1`. `OnIdle` returning `0` calls `WaitMessage`.
 
 Create path: derived ctor fills `m_sWindowArgs` → `create()` → `CreateWindowEx` → default font.
 

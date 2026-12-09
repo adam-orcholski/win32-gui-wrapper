@@ -36,10 +36,9 @@ private:
         TH_LEAVE_FUNCTION;
         return fResult;
     }
-    void            setValue(bool_t a_fResizeable)
+    bool            setValue(bool_t a_fResizeable)
     {
         TH_ENTER_FUNCTION;
-        BOOL        fResult = FALSE;
         LONG_PTR    lpWindowStyle = 0;
         LONG_PTR    lpResult = 0;
 
@@ -49,7 +48,7 @@ private:
         if ( 0 == lpWindowStyle && 0 != GetLastError()) {
             MSG_WARNING(TEXT("GetWindowLongPtr failed with error: 0x%X"), GetLastError());
             TH_LEAVE_FUNCTION;
-            return;
+            return false;
         }
 
         if (a_fResizeable) {
@@ -64,9 +63,12 @@ private:
 
         if ( 0 == lpResult && 0 != GetLastError()) {
             MSG_WARNING(TEXT("SetWindowLongPtr failed with error: 0x%X"), GetLastError());
+            TH_LEAVE_FUNCTION;
+            return false;
         }
 
         TH_LEAVE_FUNCTION;
+        return true;
     }
 public:
     thSetGetStyle() = delete;

@@ -1,6 +1,8 @@
 #pragma once
 #include "thObject.h"
 
+#include <memory>
+
 class thWindow;
 class thMenu;
 class thMenuItem;
@@ -90,7 +92,7 @@ class thMenuItemList
     friend class                thMenuCommon;
 private:
     thMenuCommon &              m_pParent;
-    std::vector<thMenuItem *>   m_items;
+    std::vector< std::unique_ptr< thMenuItem>> m_items;
 
     thMenuItem *                findItemById(UINT_PTR);
 public:

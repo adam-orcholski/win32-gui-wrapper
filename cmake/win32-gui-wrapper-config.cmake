@@ -54,7 +54,7 @@ ${CMAKE_CURRENT_LIST_DIR}/../code/src/thRichEdit.cpp
 target_link_libraries(${CMAKE_FIND_PACKAGE_NAME} PRIVATE scintilla)
 endif()
 
-# Adding thRichEdit only if simpleGrid is available
+# Adding thStringGrid only if simpleGrid is available
 if (${simplegrid_FOUND})
 target_sources(${CMAKE_FIND_PACKAGE_NAME} PRIVATE
 ${CMAKE_CURRENT_LIST_DIR}/../code/src/thStringGrid.cpp

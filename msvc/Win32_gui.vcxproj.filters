@@ -21,10 +21,16 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="..\code\src\thAcceleratorTable.cpp">
+      <Filter>code\src</Filter>
+    </ClCompile>
     <ClCompile Include="..\code\src\thButton.cpp">
       <Filter>code\src</Filter>
     </ClCompile>
     <ClCompile Include="..\code\src\thCheckBox.cpp">
+      <Filter>code\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\code\src\thColor.cpp">
       <Filter>code\src</Filter>
     </ClCompile>
     <ClCompile Include="..\code\src\thComboBox.cpp">
@@ -87,6 +93,9 @@
     <ClCompile Include="..\code\src\thMemo.cpp">
       <Filter>code\src</Filter>
     </ClCompile>
+    <ClCompile Include="..\code\src\thMessageBox.cpp">
+      <Filter>code\src</Filter>
+    </ClCompile>
     <ClCompile Include="..\code\src\thMenu.cpp">
       <Filter>code\src</Filter>
     </ClCompile>
@@ -97,6 +106,9 @@
       <Filter>code\src</Filter>
     </ClCompile>
     <ClCompile Include="..\code\src\thPopupMenu.cpp">
+      <Filter>code\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\code\src\thProgressBar.cpp">
       <Filter>code\src</Filter>
     </ClCompile>
     <ClCompile Include="..\code\src\thPosX.cpp">
@@ -120,6 +132,9 @@
     <ClCompile Include="..\code\src\thStringGrid.cpp">
       <Filter>code\src</Filter>
     </ClCompile>
+    <ClCompile Include="..\code\src\thTabControl.cpp">
+      <Filter>code\src</Filter>
+    </ClCompile>
     <ClCompile Include="..\code\src\thText.cpp">
       <Filter>code\src</Filter>
     </ClCompile>
@@ -127,6 +142,12 @@
       <Filter>code\src</Filter>
     </ClCompile>
     <ClCompile Include="..\code\src\thTooltip.cpp">
+      <Filter>code\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\code\src\thTrackBar.cpp">
+      <Filter>code\src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\code\src\thTreeView.cpp">
       <Filter>code\src</Filter>
     </ClCompile>
     <ClCompile Include="..\code\src\thWidth.cpp">
@@ -179,6 +200,9 @@
     <ClInclude Include="..\code\inc\thMemo.h">
       <Filter>code\inc</Filter>
     </ClInclude>
+    <ClInclude Include="..\code\inc\thMessageBox.h">
+      <Filter>code\inc</Filter>
+    </ClInclude>
     <ClInclude Include="..\code\inc\thMenu.h">
       <Filter>code\inc</Filter>
     </ClInclude>
@@ -192,6 +216,9 @@
       <Filter>code\inc</Filter>
     </ClInclude>
     <ClInclude Include="..\code\inc\thPopupMenu.h">
+      <Filter>code\inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\code\inc\thProgressBar.h">
       <Filter>code\inc</Filter>
     </ClInclude>
     <ClInclude Include="..\code\inc\thPosX.h">
@@ -218,6 +245,9 @@
     <ClInclude Include="..\code\inc\thStringGrid.h">
       <Filter>code\inc</Filter>
     </ClInclude>
+    <ClInclude Include="..\code\inc\thTabControl.h">
+      <Filter>code\inc</Filter>
+    </ClInclude>
     <ClInclude Include="..\code\inc\thText.h">
       <Filter>code\inc</Filter>
     </ClInclude>
@@ -225,6 +255,12 @@
       <Filter>code\inc</Filter>
     </ClInclude>
     <ClInclude Include="..\code\inc\thTooltip.h">
+      <Filter>code\inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\code\inc\thTrackBar.h">
+      <Filter>code\inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\code\inc\thTreeView.h">
       <Filter>code\inc</Filter>
     </ClInclude>
     <ClInclude Include="..\code\inc\thTypes.h">
@@ -245,10 +281,16 @@
     <ClInclude Include="..\code\inc\thWindowStyles.h">
       <Filter>code\inc</Filter>
     </ClInclude>
+    <ClInclude Include="..\code\inc\thAcceleratorTable.h">
+      <Filter>code\inc</Filter>
+    </ClInclude>
     <ClInclude Include="..\code\inc\thButton.h">
       <Filter>code\inc</Filter>
     </ClInclude>
     <ClInclude Include="..\code\inc\thCheckBox.h">
+      <Filter>code\inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\code\inc\thColor.h">
       <Filter>code\inc</Filter>
     </ClInclude>
     <ClInclude Include="..\code\inc\thComboBox.h">

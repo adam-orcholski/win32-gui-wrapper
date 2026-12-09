@@ -19,7 +19,7 @@ Win32 class names are the `CreateWindowEx` / common-control class, or the primar
 
 | Win32 object | Win32 class / API | Wrapper | Status | Notes |
 |--------------|-------------------|---------|--------|-------|
-| Application / message loop | `GetMessage` / `DispatchMessage` | `thWin32App` | Partial | Run/Terminate exist. `thApplication` is unused. No idle, accelerators, or modal loop helper. |
+| Application / message loop | `GetMessage` / `DispatchMessage` | `thWin32App` | Wrapped | `Run`/`Terminate`, `OnIdle`, `thAcceleratorTable`. `thApplication` is unused. |
 | HWND window | `CreateWindowEx` | `thWindow` | Partial | Geometry, text, font, show/hide, enable, anchors, constraints, popup menu, destroy. HWND and styles leak into public API. No Invalidate, styles as properties, or color. |
 | Top-level window | custom class (`thForm`) | `thForm` | Wrapped | Caption, resize, menu, `OnClose`/`OnDestroy`, MDI client hookup. Used as the main form. |
 | MDI client | `MDICLIENT` | `thMDIClient` | Wrapped | Cascade, tile, arrange icons. |
@@ -54,12 +54,12 @@ Win32 class names are the `CreateWindowEx` / common-control class, or the primar
 |--------------|-------------------|---------|--------|-------|
 | Toolbar | `ToolbarWindow32` | `thToolbar` / `thToolbarItem` | Wrapped | Text items, `OnClick`, insert/remove, `L"-"` separator, enable/check, image index, `SetImageList`. No embedded controls. |
 | List view | `SysListView32` (`WC_LISTVIEW`) | `thListView` | Partial | Columns, items, subitems, `SetView`, `GetText`, `OnItemSelect` / `OnDoubleClick`, `SetImageList`. No checkboxes, sort, edit labels, or virtual mode. |
-| Tree view | `SysTreeView32` | — | Missing | |
+| Tree view | `SysTreeView32` | `thTreeView` / `thTreeViewNode` | Wrapped | Nodes add/remove, text, `OnSelect`, optional image list. |
 | Header | `SysHeader32` | — | Missing | Used internally by list-view. |
-| Tab control | `SysTabControl32` | — | Missing | |
+| Tab control | `SysTabControl32` | `thTabControl` / `thTabPage` | Wrapped | Pages as child panels; `OnChange`. |
 | Status bar | `msctls_statusbar32` | `thStatusBar` | Wrapped | Parts, text, size grip, bottom/right anchors. |
-| Progress bar | `msctls_progress32` | — | Missing | |
-| Trackbar / slider | `msctls_trackbar32` | — | Missing | |
+| Progress bar | `msctls_progress32` | `thProgressBar` | Wrapped | Range, position, marquee. |
+| Trackbar / slider | `msctls_trackbar32` | `thTrackBar` | Wrapped | Range, position, `OnChange` via `WM_HSCROLL`. |
 | Up-down / spin | `msctls_updown32` | — | Missing | |
 | Tooltip | `tooltips_class32` | `thTooltip` | Wrapped | `AddTool` / `SetText` / `GetText` / `RemoveTool` for any `thWindow`. |
 | Rebar | `ReBarWindow32` | — | Missing | |
@@ -78,8 +78,8 @@ Win32 class names are the `CreateWindowEx` / common-control class, or the primar
 | Win32 object | Win32 class / API | Wrapper | Status | Notes |
 |--------------|-------------------|---------|--------|-------|
 | Rich Edit | `RICHEDIT` / `RICHEDIT_CLASS` / `MSFTEDIT_CLASS` | — | Missing | Native Rich Edit is not wrapped. |
-| Scintilla editor | `Scintilla` | `thRichEdit` | Partial | Name says RichEdit; implementation is Scintilla with hardcoded C++ lexer colors. No public lexer/style/text API beyond `thWindow::Text`. External `SciLexer.lib`. |
-| Data grid | none (custom) | `thStringGrid` | Stub | External SimpleGrid. Constructor hardcodes 4 columns × 16 rows, edit disabled. No cell get/set on the wrapper. Not in `thWin32App.h`. |
+| Scintilla editor | `Scintilla` | `thRichEdit` | Wrapped | Wrapper over Scintilla (unchanged). `Text` / `GetText`, `eLexer` (`cpp` / `none`), read-only. Default C++ lexer colors. External `SciLexer.lib`. |
+| Data grid | none (custom) | `thStringGrid` | Wrapped | Wrapper over SimpleGrid (unchanged). Default 4×16, edit off. Row/col count (grow), `GetCell` / `SetCell`. |
 
 ## Menus, accelerators, icons
 
@@ -99,13 +99,13 @@ Win32 class names are the `CreateWindowEx` / common-control class, or the primar
 |--------------|-------------------|---------|--------|-------|
 | Common dialog base | `commdlg.h` | `thCommonDialog` | Partial | Abstract `Show(thWindow*)`. |
 | Open file | `GetOpenFileName` | `thOpenDialog` | Wrapped | Filters + `FileName`. Classic API, not `IFileOpenDialog`. |
-| Save file | `GetSaveFileName` | — | Missing | |
-| Color | `ChooseColor` | — | Missing | |
-| Font | `ChooseFont` | — | Missing | `thFont` sets name/size on a window; no picker. |
+| Save file | `GetSaveFileName` | `thSaveDialog` | Wrapped | Same filter helper as open. |
+| Color | `ChooseColor` | `thColorDialog` / `thColor` | Wrapped | `thColor::FromRgb`; result on `Color`. |
+| Font | `ChooseFont` | `thFontDialog` | Wrapped | Face, size, color; `ApplyTo` a window. |
 | Print | `PrintDlg` / `PrintDlgEx` | — | Missing | |
 | Page setup | `PageSetupDlg` | — | Missing | |
 | Find / replace | `FindText` / `ReplaceText` | — | Missing | |
-| Message box | `MessageBox` / `MessageBoxIndirect` | — | Missing | |
+| Message box | `MessageBox` / `MessageBoxIndirect` | `thMessageBox` | Wrapped | Static `Show`; `eButtons` / `eResult`. |
 | Task dialog | `TaskDialog` / `TaskDialogIndirect` | — | Missing | |
 | Property sheet / page | `PropertySheet` | — | Missing | |
 | Browse for folder | `SHBrowseForFolder` / `IFileDialog` | — | Missing | |
@@ -155,6 +155,11 @@ thObject
 │   ├── thToolbar
 │   ├── thStatusBar
 │   ├── thTooltip
+│   ├── thProgressBar
+│   ├── thTrackBar
+│   ├── thTabControl
+│   ├── thTabPage
+│   ├── thTreeView
 │   ├── thRichEdit          (Scintilla)
 │   └── thStringGrid        (SimpleGrid)
 ├── thMenuCommon
@@ -199,7 +204,7 @@ The overhaul preserves the event-driven, C++ Builder-style API (`form->Width`, `
 | 4 | Dialogs | MessageBox, Save, Font, Color. |
 | 5 | Application loop | Accelerators, exit code, MDI/app state ownership. |
 | 6 | Editors and grid | Rename/split Scintilla vs Rich Edit; StringGrid API or drop. |
-| 7 | API modernization | Smart pointers, error policy, hide Win32 types. |
+| 7 | API modernization | Smart pointers, error policy. Public Win32 types stay. |
 | 8 | Documentation | `docs/` object pages, pictures, settings tables; update with every public API change. |
 
 Phases 0–2 complete with tests before Phase 3 controls. User docs live in [`docs/`](docs/README.md). Older PNG diagrams remain in `doc/`.
@@ -243,10 +248,10 @@ Findings from `code/src` and `code/inc` (not comments-only). Severity: **blocker
 
 | ID | Issue | Where | Fix |
 |----|--------|--------|-----|
-| M1 | `g_forms` and `g_pMDI_client` are process globals. App loop and MDI accel assume one MDI client. Destructor does not clear `g_pMDI_client`. | `thForm.cpp`, `thMDIClient.cpp`, `thWin32App.cpp` | Store the list and MDI client on `thWin32App` (or a hidden `thAppState`). |
+| M1 | `g_forms` and `g_pMDI_client` are process globals. App loop and MDI accel assume one MDI client. Destructor does not clear `g_pMDI_client`. | `thForm.cpp`, `thMDIClient.cpp`, `thWin32App.cpp` | Store the list and MDI client on `thWin32App` (or a hidden `thAppState`). **Done** (static form list on `thWin32App`; per-form MDI client handle). |
 | M2 | `thFont::set` `DeleteObject`s a font that may still be selected into the window. | `thFont.cpp` | Send `WM_SETFONT` with a stock font, then delete. One `CreateFontIndirect` after both name and size are set. |
-| M3 | `thText::getValue` uses raw `new TCHAR[]`. Combo item text does the same. | `thText.cpp`, `thComboBoxItems.cpp` | `std::vector<TCHAR>` like list-box items already do. |
-| M4 | Menu and toolbar item lists use raw `new`/`delete`. | `thMenuCommon.cpp`, `thToolbar.cpp` | `std::unique_ptr` like `thItemList`. |
+| M3 | `thText::getValue` uses raw `new TCHAR[]`. Combo item text does the same. | `thText.cpp`, `thComboBoxItems.cpp` | `std::vector<TCHAR>` like list-box items already do. **Done**. |
+| M4 | Menu and toolbar item lists use raw `new`/`delete`. | `thMenuCommon.cpp`, `thToolbar.cpp` | `std::unique_ptr` like `thItemList`. **Done**. |
 | M5 | ID pool silently stops at `0xFFFF` and reuses the last id. | `thObject.cpp` | Log and fail create, or recycle freed ids. |
 | M6 | `thApplication` is unused; `thWin32App` does not inherit it. | `thApplication.*` | Merge or delete. |
 | M7 | `thTypes.h` typedefs `uint32_t` / `uint64_t` and can clash with `<cstdint>`. | `thTypes.h` | Use `<cstdint>` and drop local typedefs. |
@@ -258,7 +263,7 @@ Findings from `code/src` and `code/inc` (not comments-only). Severity: **blocker
 
 #### Low / API gaps already in the coverage tables
 
-StringGrid hardcodes 4×16 and disables edit. `thRichEdit` is Scintilla with a hardcoded C++ lexer. Phase 2 wrapper gaps (check, edit, combo, list, toolbar, menu, image list) are filled.
+StringGrid default 4×16 with cell get/set. `thRichEdit` wraps Scintilla with a C++ lexer, `GetText`, and read-only. Phase 2 wrapper gaps (check, edit, combo, list, toolbar, menu, image list) are filled.
 
 ### Improvements (design, not bugs)
 
@@ -267,13 +272,13 @@ StringGrid hardcodes 4×16 and disables edit. `thRichEdit` is Scintilla with a h
 | I1 | Single `InitCommonControlsEx` in `thWin32App` (or first window) with the ICC bits the library needs. | Avoid per-control init and wrong ICC flags. |
 | I2 | `thWindow::Invalidate()` / `Update()`. | TODO in `thWindow.h`; needed once owner-draw or custom paint exists. |
 | I3 | Style properties as `thSetGetStyle` (read-only, password, multiline) instead of `#if 0` copies in `thWindowStyles.h`. | Matches `DefaultPushStyle` / `Resizable`. |
-| I4 | Events use a typed payload (`thKeyEvent`, `thMouseEvent`) instead of raw `thEventParams_t` (`UINT`/`WPARAM`/`LPARAM`). | README: do not leak Win32 types. |
+| I4 | Events use a typed payload (`thKeyEvent`, `thMouseEvent`) instead of raw `thEventParams_t` (`UINT`/`WPARAM`/`LPARAM`). | README: do not leak Win32 types. **Done** for key/mouse; click stays `thEventParams_t`. |
 | I5 | `thCheckBox::Checked`, `thRadioButton::Checked`, radio `WS_GROUP` helper. | Controls are unusable for forms without state. |
 | I6 | Combo: `CBS_DROPDOWN` / `CBS_SIMPLE` as a style property; expose edit text. | Dropdown-list-only is too narrow. |
 | I7 | List-view: `OnSelect`, `OnDoubleClick`, `GetText`, images via `thImageList`. | Example already has list-view but cannot react. |
 | I8 | Menu/toolbar: `Enabled`, `Checked`, `Insert`, `Remove`, separators as first-class. | Item lists are append-only. |
 | I9 | Geometry: document client size for `thForm`/`thMDIChild` vs outer size for children; one helper for `AdjustWindowRectEx`. | `thWidth`/`thHeight`/`create` each invent this. |
-| I10 | Error policy: return `bool` / out-status on operators that cannot throw; log stays for debug. README rejects exceptions. | Operator `=` currently swallows Win32 failures. |
+| I10 | Error policy: return `bool` / out-status on operators that cannot throw; log stays for debug. README rejects exceptions. | Operator `=` currently swallows Win32 failures. **Done** (`Ok()` / `LastError()`). |
 | I11 | Public headers: one `thWin32App.h` umbrella; do not require users to include internals. Include `thStringGrid` / `thImageList` only if those deps are on. | Template project already omits Scintilla/grid. |
 | I12 | Unicode: compile `/DUNICODE` only; drop ANSI `thString` branch if unused. | Less `#ifdef` in tests. |
 
@@ -325,7 +330,7 @@ Create `thForm` 400×300 hidden. Assert `GetHandle() != NULL`.
 | `test_thMDI.cpp` | form + client + child; cascade/tile do not crash |
 | `test_lifetime.cpp` | `unique_ptr` reset destroys HWND (`IsWindow` false) after H5 |
 
-Skip or isolate: `thOpenDialog` (modal UI), `thRichEdit`/`thStringGrid` until phase 6.
+Skip or isolate: `thOpenDialog` (modal UI).
 
 #### How to assert events
 
@@ -371,10 +376,10 @@ Add in this order (each is a `thWindow` subclass, ICC bit, events, test, example
 
 1. `thStatusBar` (`msctls_statusbar32`) — parts, text, size grip; auto-anchor bottom. **Done**.
 2. `thTooltip` — `AddTool` for any `thWindow`. **Done**.
-3. `thProgressBar` — range, position, marquee.
-4. `thTrackBar` — range, position, `OnChange`.
-5. `thTabControl` — pages as child panels (helper `thTabPage` that shows/hides a child `thWindow`).
-6. `thTreeView` — nodes add/remove, `OnSelect`, optional image list.
+3. `thProgressBar` — range, position, marquee. **Done**.
+4. `thTrackBar` — range, position, `OnChange`. **Done**.
+5. `thTabControl` — pages as child panels (helper `thTabPage` that shows/hides a child `thWindow`). **Done**.
+6. `thTreeView` — nodes add/remove, `OnSelect`, optional image list. **Done**.
 
 Later: DateTimePicker, UpDown, SysLink, Rebar.
 
@@ -384,10 +389,10 @@ Later: DateTimePicker, UpDown, SysLink, Rebar.
 
 | Class | API | Notes |
 |-------|-----|-------|
-| `thMessageBox` | `MessageBoxW` | Static `Show(parent, text, caption, buttons)` returning an enum. |
-| `thSaveDialog` | `GetSaveFileName` | Same filter helper as open (fixed B3/B4). |
-| `thFontDialog` | `ChooseFont` | Apply to `thFont` / a window. |
-| `thColorDialog` | `ChooseColor` | Return `COLORREF` wrapped as `thColor`. |
+| `thMessageBox` | `MessageBoxW` | Static `Show(parent, text, caption, buttons)` returning an enum. **Done**. |
+| `thSaveDialog` | `GetSaveFileName` | Same filter helper as open (fixed B3/B4). **Done**. |
+| `thFontDialog` | `ChooseFont` | Apply to `thFont` / a window. **Done**. |
+| `thColorDialog` | `ChooseColor` | Return `COLORREF` wrapped as `thColor`. **Done**. |
 
 Keep classic commdlg first. Vista `IFileDialog` can wait. Tests: filter-string unit tests; MessageBox with `MB_OK` can be skipped in CI or run with a custom hook later.
 
@@ -395,18 +400,18 @@ Keep classic commdlg first. Vista `IFileDialog` can wait. Tests: filter-string u
 
 ### Phase 5 — application loop
 
-- Move `g_forms` / `g_pMDI_client` into `thWin32App`.
-- `Run()` returns quit `wParam`; `GetMessage == -1` exits.
-- `TranslateAccelerator` with `thAcceleratorTable` (load from a small C++ table, not `.rc` required).
-- Optional `OnIdle`.
-- One MDI client per frame, or document the Win32 limit and assert in the `thMDIClient` ctor.
+- Move `g_forms` / `g_pMDI_client` into `thWin32App`. **Done** (static `s_forms`; per-form `m_hMDIClient`).
+- `Run()` returns quit `wParam`; `GetMessage == -1` exits. **Done**.
+- `TranslateAccelerator` with `thAcceleratorTable` (load from a small C++ table, not `.rc` required). **Done**.
+- Optional `OnIdle`. **Done**.
+- One MDI client per frame, or document the Win32 limit and assert in the `thMDIClient` ctor. **Done**.
 
 ---
 
 ### Phase 6 — editors and grid
 
-- Rename `thRichEdit` → `thScintilla` **or** add a real `thRichEdit` on `MSFTEDIT_CLASS` and keep Scintilla under the new name. Prefer rename + thin public API (`Text`, lexer enum, read-only).
-- `thStringGrid`: expose row/col count and cell get/set via SimpleGrid macros, **or** remove from the core lib and leave it in `external/`. The stub is not expanded.
+- Rename `thRichEdit` → `thScintilla` **or** add a real `thRichEdit` on `MSFTEDIT_CLASS` and keep Scintilla under the new name. Prefer rename + thin public API (`Text`, lexer enum, read-only). **Done** (kept `thRichEdit` name; Scintilla unchanged; thin API: `Text` / `GetText`, lexer, read-only).
+- `thStringGrid`: expose row/col count and cell get/set via SimpleGrid macros, **or** remove from the core lib and leave it in `external/`. The stub is not expanded. **Done** (kept `thStringGrid` name; SimpleGrid unchanged; thin API: row/col count, `GetCell` / `SetCell`).
 
 ---
 
@@ -414,11 +419,11 @@ Keep classic commdlg first. Vista `IFileDialog` can wait. Tests: filter-string u
 
 Do this after tests exist:
 
-- Replace remaining raw owning pointers with `unique_ptr`.
-- Stop returning Win32 types from new public methods; `GetHandle()` stays for escape hatches.
-- Typed events (I4).
-- One error convention (I10).
-- Optional: move construction to factories so `create()` cannot be forgotten.
+- Replace remaining raw owning pointers with `unique_ptr`. **Done** (menu/toolbar items, text/combo buffers).
+- Stop returning Win32 types from new public methods; `GetHandle()` stays for escape hatches. **Skipped** (public Win32 types stay, including `GetHandle()`).
+- Typed events (I4). **Done** (`thKeyEvent`, `thMouseEvent`; `OnClick` still uses `thEventParams_t`).
+- One error convention (I10). **Done** (`thParam::Ok()` / `LastError()` after assignment).
+- Optional: move construction to factories so `create()` cannot be forgotten. **Skipped**.
 
 ---
 

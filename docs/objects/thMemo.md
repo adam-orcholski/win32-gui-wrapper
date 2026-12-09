@@ -8,7 +8,7 @@ Multiline edit.
 thMemo * memo = new thMemo(form, 10, 10);
 memo->Text = L"line1\r\nline2";
 memo->SetReadOnly(false);
-memo->OnKeyDown = [](thObject *, thEventParams_t) { return 0; };
+memo->OnKeyDown = [](thObject *, thKeyEvent) { return 0; };
 memo->ScrollDown();
 ```
 

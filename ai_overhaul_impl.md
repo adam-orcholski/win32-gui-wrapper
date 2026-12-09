@@ -4,7 +4,7 @@ Working log for `feature/ai_overhaul`. Plan: [`ai_overhaul_plan.md`](ai_overhaul
 
 ## Current slice
 
-**Phase 3.** `thStatusBar` and `thTooltip` are complete. Remaining in this phase: Progress, Trackbar, Tab, TreeView, each with tests.
+**Phase 7 complete.** `unique_ptr` for menu/toolbar items; typed `thKeyEvent` / `thMouseEvent`; `thParam::Ok()` after assignment. Public Win32 types stay. Factories skipped.
 
 ## Decisions
 
@@ -17,6 +17,16 @@ Working log for `feature/ai_overhaul`. Plan: [`ai_overhaul_plan.md`](ai_overhaul
 | `WM_KEYDOWN` | Dispatched. No callback → return 0 so `DefSubclassProc` still types into the edit. |
 | `~thWindow` | `DestroyWindow` if `IsWindow`. `WM_NCDESTROY` nulls `m_hWinHandle` so the dtor does not double-destroy. |
 | Form `Constraints` | Values are **client** sizes; convert with `AdjustWindowRectEx` into `MINMAXINFO` track sizes. |
+| Form registry | Static `s_forms` on `thWin32App` so tests can create `thForm` without an app instance. |
+| MDI client | One `MDICLIENT` HWND per form. A second `thMDIClient` logs `MSG_ERROR` and leaves the first attached. Destructor clears the form handle. |
+| Accelerators | `thAcceleratorTable` from a C++ `ACCEL` array (`CreateAcceleratorTable`). Assigned to `thWin32App::Accelerators`. |
+| `OnIdle` | Optional `std::function<int()>`. When set, `Run` uses `PeekMessage`. Return `0` to `WaitMessage`. |
+| Scintilla | Wrapper stays `thRichEdit`. Public API is `Text` / `GetText`, `eLexer` (`cpp` default, `none`), read-only. Lexer colors stay in the wrapper; Scintilla itself is unchanged. |
+| StringGrid | Wrapper stays `thStringGrid`. Native class is `SimpleGridCtl`. Default 4×16. `SetColumnCount` / `SetRowCount` grow only. Cells use SimpleGrid `SG_GETITEMDATA` / `SG_SETITEMDATA`. SimpleGrid itself is unchanged. |
+| Phase 7 Win32 types | Skipped. New public methods may still return Win32 types. `GetHandle()` stays. |
+| Phase 7 unique_ptr | Menu and toolbar item lists own `unique_ptr`. Text/combo get buffers use `std::vector`. |
+| Phase 7 events | `OnKeyDown` is `thKeyEvent`. `thWindow::OnContextMenu` is `thMouseEvent`. Click callbacks stay `thEventParams_t`. |
+| Phase 7 errors | `thParam` assignment stays Builder-style (`Width = 400`). `Ok()` / `LastError()` report the last set. |
 
 ## ID checklist
 
@@ -42,7 +52,8 @@ Working log for `feature/ai_overhaul`. Plan: [`ai_overhaul_plan.md`](ai_overhaul
 | H11 edit debug index | done |
 | H12 style Get/Set last error | done |
 | M9 command/notify bounce | done (dispatch by child HWND, no `SendMessage` back) |
-| M1–M8, M10–M12 | not started |
+| M1 form/MDI globals | done (static `s_forms` on `thWin32App`; `TranslateMDISysAccel` uses `thForm::GetMDIClientHandle`; dtor clears the handle; second client logs `MSG_ERROR`) |
+| M2–M8, M10–M12 | not started |
 | Phase 1 tests Layer A | done (CHECK harness, no gtest fetch) |
 | Phase 1 tests Layer B | done (hidden form + `thTestPump::Drain`) |
 | I5 check/radio Checked | done (`GetChecked` / `SetChecked`) |
@@ -56,6 +67,17 @@ Working log for `feature/ai_overhaul`. Plan: [`ai_overhaul_plan.md`](ai_overhaul
 | Phase 2 group box | done (docs + test: children parented to the form) |
 | Phase 3 StatusBar | done (parts, text, size grip, bottom/right anchors) |
 | Phase 3 Tooltip | done (`AddTool` / `SetText` / `GetText` / `RemoveTool`) |
+| Phase 3 ProgressBar | done (range, position, marquee) |
+| Phase 3 TrackBar | done (range, position, `OnChange` via `processScrollMessage`) |
+| Phase 3 TabControl | done (`thTabPage` panels, `OnChange`) |
+| Phase 3 TreeView | done (nodes add/remove, `OnSelect`, image list) |
+| Phase 4 MessageBox | done (static `Show`; modal UI skipped in CI) |
+| Phase 4 SaveDialog | done (`GetSaveFileName`, shared filter pack) |
+| Phase 4 FontDialog | done (`ChooseFont`, `ApplyTo`) |
+| Phase 4 ColorDialog | done (`ChooseColor`, `thColor`) |
+| Phase 5 app loop | done (`s_forms`, per-form MDI client, `thAcceleratorTable`, `OnIdle`) |
+| Phase 6 RichEdit | done (`thRichEdit` wraps Scintilla; `GetText`, `eLexer`, read-only) |
+| Phase 6 StringGrid | done (row/col count grow, `GetCell` / `SetCell`, edit enable) |
 
 ## Build
 
@@ -75,6 +97,6 @@ GitHub Actions `.github/workflows/ci.yml`: job `build` (Debug and Release x64 of
 
 ## Follow-ups
 
-- Phase 3: Progress, Trackbar, Tab, TreeView.
+- Phase 7: `unique_ptr` ownership, typed events, one error convention.
 - List-view `Remove` should `ListView_DeleteItem` / `DeleteColumn`.
-- `g_forms` / `g_pMDI_client` into `thWin32App` (M1, phase 5).
+- Modal MessageBox / commdlg `Show` is skipped in CI.

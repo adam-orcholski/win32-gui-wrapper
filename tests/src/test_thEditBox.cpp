@@ -43,13 +43,16 @@ void test_thEditBox()
     edit.SetCaretPosition( 5);
 
     bool key = false;
-    edit.OnKeyDown = [ &]( thObject *, thEventParams_t) -> thResult_t
+    UINT vk = 0;
+    edit.OnKeyDown = [ &]( thObject *, thKeyEvent info) -> thResult_t
     {
         key = true;
+        vk = info.virtualKey;
         return 0;
     };
 
     SendMessage( edit.GetHandle(), WM_KEYDOWN, 'A', 0);
     thTestPump::Drain();
     CHECK( key);
+    CHECK( 'A' == vk);
 }

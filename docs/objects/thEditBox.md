@@ -8,7 +8,7 @@ Single-line edit.
 thEditBox * edit = new thEditBox(form, 10, 10);
 edit->Text = L"";
 edit->SetMaxLength(64);
-edit->OnKeyDown = [](thObject *, thEventParams_t) { return 0; };
+edit->OnKeyDown = [](thObject *, thKeyEvent) { return 0; };
 ```
 
 | API | Description |

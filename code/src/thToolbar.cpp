@@ -332,10 +332,7 @@ thToolbarItemList::~thToolbarItemList()
 {
     TH_ENTER_FUNCTION;
     
-    for ( auto & i: this->m_items)
-    {
-        delete i;
-    }
+
 
     TH_LEAVE_FUNCTION;
 }
@@ -348,7 +345,7 @@ thToolbarItem * thToolbarItemList::findItemById( WORD a_searchedId)
     {
         if ( a_searchedId == static_cast< WORD>( i->m_id))
         {
-            pFoundItem = i;
+            pFoundItem = i.get();
             break;
         }
     }
@@ -371,12 +368,13 @@ void thToolbarItemList::Insert( uint32_t a_index, thString a_text)
     }
 
     const bool separator = ( 0 == a_text.compare( TEXT( "-")));
-    thToolbarItem * newToolbar = new thToolbarItem( m_parent, static_cast< int>( a_index), separator);
+    auto owned = std::make_unique< thToolbarItem>( m_parent, static_cast< int>( a_index), separator);
+    thToolbarItem * newToolbar = owned.get();
 
     if ( newToolbar)
     {
         MSG_SUCCESS( TEXT( "Toolbar item created with id=%d"), newToolbar->m_id);
-        m_items.insert( m_items.begin() + static_cast< int>( a_index), newToolbar);
+        m_items.insert( m_items.begin() + static_cast< int>( a_index), std::move( owned));
         LastIndex = static_cast< int>( m_items.size()) - 1;
         if ( false == separator)
         {
@@ -394,7 +392,6 @@ void thToolbarItemList::Remove( uint32_t a_index)
     if ( a_index < m_items.size())
     {
         SendMessage( m_parent.GetHandle(), TB_DELETEBUTTON, static_cast< WPARAM>( a_index), 0);
-        delete m_items.at( a_index);
         m_items.erase( m_items.begin() + static_cast< int>( a_index));
         LastIndex = static_cast< int>( m_items.size()) - 1;
     }
@@ -417,7 +414,7 @@ thToolbarItem * const thToolbarItemList::operator[]( uint32_t a_index)
     {
         if ( m_items.at( a_index))
         {
-            p = m_items.at( a_index);
+            p = m_items.at( a_index).get();
         }
     }
 

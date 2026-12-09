@@ -95,7 +95,7 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>Win32_gui.lib;SciLexer.lib;imm32.lib;winmm.lib;Ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Win32_gui.lib;SciLexer.lib;UxTheme.lib;imm32.lib;winmm.lib;Ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>..\lib;..\lib\scintilla;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
@@ -115,7 +115,7 @@
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>Win32_gui.lib;SciLexer.lib;imm32.lib;winmm.lib;Ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Win32_gui.lib;SciLexer.lib;UxTheme.lib;imm32.lib;winmm.lib;Ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>..\lib;..\lib\scintilla;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
@@ -131,7 +131,7 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>Win32_gui.lib;SciLexer.lib;imm32.lib;winmm.lib;Ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Win32_gui.lib;SciLexer.lib;UxTheme.lib;imm32.lib;winmm.lib;Ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>..\lib;..\lib\scintilla;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
@@ -151,7 +151,7 @@
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>Win32_gui.lib;SciLexer.lib;imm32.lib;winmm.lib;Ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>Win32_gui.lib;SciLexer.lib;UxTheme.lib;imm32.lib;winmm.lib;Ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>..\lib;..\lib\scintilla;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
@@ -163,6 +163,7 @@
     <ClCompile Include="src\test_thCheckBox.cpp" />
     <ClCompile Include="src\test_thComboBox.cpp" />
     <ClCompile Include="src\test_thDialogFilter.cpp" />
+    <ClCompile Include="src\test_thDialogs.cpp" />
     <ClCompile Include="src\test_thEditBox.cpp" />
     <ClCompile Include="src\test_thFile.cpp" />
     <ClCompile Include="src\test_thForm.cpp" />
@@ -177,11 +178,18 @@
     <ClCompile Include="src\test_thMenu.cpp" />
     <ClCompile Include="src\test_thObject.cpp" />
     <ClCompile Include="src\test_thPopupMenu.cpp" />
+    <ClCompile Include="src\test_thProgressBar.cpp" />
     <ClCompile Include="src\test_thRadioButton.cpp" />
     <ClCompile Include="src\test_thStatusBar.cpp" />
     <ClCompile Include="src\test_thTooltip.cpp" />
+    <ClCompile Include="src\test_thTrackBar.cpp" />
     <ClCompile Include="src\test_thString.cpp" />
+    <ClCompile Include="src\test_thTabControl.cpp" />
+    <ClCompile Include="src\test_thTreeView.cpp" />
     <ClCompile Include="src\test_thToolbar.cpp" />
+    <ClCompile Include="src\test_thWin32App.cpp" />
+    <ClCompile Include="src\test_thRichEdit.cpp" />
+    <ClCompile Include="src\test_thStringGrid.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\check.h" />

@@ -37,7 +37,7 @@ int main()
 
 ## Events
 
-Callbacks are `std::function<thResult_t(thObject * sender, thEventParams_t info)>`.
+Click and most other callbacks are `std::function<thResult_t(thObject * sender, thEventParams_t info)>`. Key and mouse use typed payloads.
 
 ```cpp
 button->OnClick = [](thObject * sender, thEventParams_t)
@@ -45,9 +45,17 @@ button->OnClick = [](thObject * sender, thEventParams_t)
     // sender is the button
     return 0;
 };
+
+edit->OnKeyDown = [](thObject *, thKeyEvent key)
+{
+    UINT vk = key.virtualKey;
+    return 0;
+};
 ```
 
-`thEventParams_t` still carries raw `msg`, `wParam`, `lParam`. Returning non-zero from `thForm::OnDestroy` posts `WM_QUIT`.
+`thEventParams_t` still carries raw `msg`, `wParam`, `lParam`. `thKeyEvent` / `thMouseEvent` add `virtualKey` or `x`/`y` and keep `native` for the original message. Returning non-zero from `thForm::OnDestroy` posts `WM_QUIT`. `app.Accelerators` is a `thAcceleratorTable` built from an `ACCEL` array. `app.OnIdle` is optional; return `0` from it to wait for the next message.
+
+Assignment such as `form->Width = 400` keeps the C++ Builder style. `form->Width.Ok()` is true when the last set succeeded; `LastError()` is the Win32 error when it failed.
 
 ## Parent, position, size
 

@@ -30,5 +30,5 @@ public:
     void                    GetSelection( uint32_t & a_start, uint32_t & a_end) const;
     void                    SetSelection( uint32_t a_start, uint32_t a_end);
 
-    thEventCallbackFunc_t   OnKeyDown{ nullptr};
+    thKeyEventCallback_t    OnKeyDown{ nullptr};
 };

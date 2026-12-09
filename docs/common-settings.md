@@ -24,6 +24,8 @@ button->Show();
 | `Enable` / `Disable` | Input |
 | `Anchors` | `Left`/`Top` default on; set `Right`/`Bottom` to stretch with the parent |
 | `PopupMenu` | Right-click menu |
+| `OnContextMenu` | `thMouseEvent` (`x`, `y`); non-zero skips the popup |
 | `OnDestroy` | Window gone; non-zero on a form quits `Run()` |
+| `Width.Ok()` / `LastError()` | Last geometry or `Text` assignment |
 
 `GetHandle()` returns the raw `HWND` for direct Win32 calls.

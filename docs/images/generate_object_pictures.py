@@ -159,6 +159,89 @@ pictures["thTooltip"] = svg(320, 90,
     + f'<rect x="150" y="12" width="140" height="22" fill="none" stroke="{BLACK}" stroke-width="1"/>'
     + text(220, 27, "Saves the file", anchor="middle", size=10), "thTooltip")
 
+# thTrackBar
+pictures["thTrackBar"] = svg(360, 70,
+    f'<line x1="32" y1="32" x2="328" y2="32" stroke="{GRAY}" stroke-width="3"/>'
+    + bevel_out(148, 18, 16, 28, FACE)
+    + "".join(
+        f'<line x1="{32 + i * 37}" y1="48" x2="{32 + i * 37}" y2="54" stroke="{DK}"/>'
+        for i in range(9)
+    ), "thTrackBar")
+
+# thTabControl
+pictures["thTabControl"] = svg(360, 160,
+    bevel_out(20, 16, 320, 128, FACE)
+    + f'<rect x="24" y="20" width="70" height="22" fill="{WHITE}" stroke="{GRAY}"/>'
+    + text(59, 35, "Info", anchor="middle")
+    + f'<rect x="94" y="20" width="70" height="22" fill="{FACE2}" stroke="{GRAY}"/>'
+    + text(129, 35, "Tree", anchor="middle")
+    + bevel_in(28, 42, 304, 94, WHITE)
+    + text(40, 70, "Tab page"), "thTabControl")
+
+# thTreeView
+pictures["thTreeView"] = svg(300, 160,
+    bevel_in(20, 16, 260, 128, WHITE)
+    + text(48, 40, "Root")
+    + f'<line x1="32" y1="44" x2="32" y2="72" stroke="{GRAY}"/>'
+    + f'<line x1="32" y1="72" x2="48" y2="72" stroke="{GRAY}"/>'
+    + text(56, 76, "Child")
+    + f'<line x1="32" y1="72" x2="32" y2="96" stroke="{GRAY}"/>'
+    + f'<line x1="32" y1="96" x2="48" y2="96" stroke="{GRAY}"/>'
+    + text(56, 100, "Leaf"), "thTreeView")
+
+# thMessageBox
+pictures["thMessageBox"] = svg(360, 160,
+    window_frame(40, 20, 280, 120, "Message")
+    + text(80, 70, "File saved.")
+    + bevel_out(150, 96, 64, 24)
+    + text(182, 112, "OK", anchor="middle"), "thMessageBox")
+
+# thSaveDialog
+pictures["thSaveDialog"] = svg(400, 240,
+    window_frame(20, 12, 360, 216, "Save As")
+    + text(36, 52, "Save in:")
+    + bevel_in(100, 40, 200, 20, WHITE)
+    + text(108, 54, "Documents")
+    + bevel_in(36, 68, 328, 90, WHITE)
+    + text(44, 86, "notes.txt")
+    + text(36, 176, "File name:")
+    + bevel_in(110, 164, 180, 20, WHITE)
+    + text(118, 178, "notes.txt")
+    + bevel_out(300, 162, 64, 24)
+    + text(332, 178, "Save", anchor="middle"), "thSaveDialog")
+
+# thFontDialog
+pictures["thFontDialog"] = svg(360, 180,
+    window_frame(20, 12, 320, 156, "Font")
+    + text(36, 52, "Font:")
+    + bevel_in(80, 40, 140, 20, WHITE)
+    + text(88, 54, "Arial")
+    + text(36, 80, "Size:")
+    + bevel_in(80, 68, 60, 20, WHITE)
+    + text(88, 82, "12")
+    + bevel_out(220, 124, 64, 24)
+    + text(252, 140, "OK", anchor="middle"), "thFontDialog")
+
+# thColorDialog
+pictures["thColorDialog"] = svg(360, 180,
+    window_frame(20, 12, 320, 156, "Color")
+    + f'<rect x="36" y="48" width="28" height="20" fill="#ff0000" stroke="{BLACK}"/>'
+    + f'<rect x="68" y="48" width="28" height="20" fill="#00ff00" stroke="{BLACK}"/>'
+    + f'<rect x="100" y="48" width="28" height="20" fill="#0000ff" stroke="{BLACK}"/>'
+    + f'<rect x="36" y="80" width="92" height="40" fill="#204a87" stroke="{BLACK}"/>'
+    + bevel_out(220, 124, 64, 24)
+    + text(252, 140, "OK", anchor="middle"), "thColorDialog")
+
+# thColor
+pictures["thColor"] = svg(240, 90,
+    f'<rect x="32" y="28" width="48" height="40" fill="#cc0000" stroke="{BLACK}"/>'
+    + text(96, 52, "RGB 204, 0, 0"), "thColor")
+
+# thProgressBar
+pictures["thProgressBar"] = svg(360, 70,
+    bevel_in(24, 24, 312, 22, WHITE)
+    + f'<rect x="26" y="26" width="124" height="18" fill="{NAVY}"/>', "thProgressBar")
+
 # thStatusBar
 pictures["thStatusBar"] = svg(420, 70,
     bevel_in(12, 24, 396, 22, FACE)
@@ -214,7 +297,7 @@ pictures["thMDIChild"] = svg(320, 200,
     window_frame(16, 16, 288, 168, "thMDIChild")
     + text(32, 56, "MDI child client area"), "thMDIChild")
 
-# thRichEdit / Scintilla
+# thRichEdit (Scintilla)
 pictures["thRichEdit"] = svg(380, 180, bevel_in(16, 12, 348, 156, "#1e1e1e")
     + text(24, 32, "#include &quot;thWin32App.h&quot;", fill="#9cdcfe", size=11)
     + text(24, 50, "int main() {", fill="#dcdcdc", size=11)
@@ -274,11 +357,18 @@ pictures["thFile"] = svg(300, 90,
     + text(80, 62, "thFile", weight="bold"), "thFile")
 
 # thWin32App
-pictures["thWin32App"] = svg(360, 120,
+pictures["thWin32App"] = svg(360, 140,
     text(24, 36, "thWin32App::Run()", weight="bold")
-    + text(24, 58, "GetMessage  →  TranslateMDISysAccel")
-    + text(24, 76, "IsDialogMessage (each thForm)")
-    + text(24, 94, "TranslateMessage / DispatchMessage"), "thWin32App")
+    + text(24, 58, "GetMessage / PeekMessage + OnIdle")
+    + text(24, 76, "TranslateAccelerator")
+    + text(24, 94, "TranslateMDISysAccel / IsDialogMessage")
+    + text(24, 112, "TranslateMessage / DispatchMessage"), "thWin32App")
+
+# thAcceleratorTable
+pictures["thAcceleratorTable"] = svg(320, 90,
+    bevel_out(24, 24, 272, 48)
+    + text(40, 44, "Ctrl+S  →  WM_COMMAND")
+    + text(40, 62, "CreateAcceleratorTable", size=11, fill=DK), "thAcceleratorTable")
 
 # thWindow base
 pictures["thWindow"] = svg(400, 200, window_frame(20, 16, 360, 168, "thWindow")

@@ -1,6 +1,8 @@
 #include "thCommonDialog.h"
 #include "thWindow.h"
 
+#include <Commdlg.h>
+
 namespace
 {
     void appendDoubleNullFilter( std::vector< TCHAR> & out, const thString & name, const thString & pattern)
@@ -9,6 +11,26 @@ namespace
         out.push_back( TEXT( '\0'));
         out.insert( out.end(), pattern.begin(), pattern.end());
         out.push_back( TEXT( '\0'));
+    }
+
+    std::vector< TCHAR> packFilterString( thDialogFilter & filter)
+    {
+        std::vector< TCHAR> packed;
+
+        if ( 0 == filter.GetCount())
+        {
+            appendDoubleNullFilter( packed, TEXT( "All Files"), TEXT( "*.*"));
+        }
+        else
+        {
+            for ( int i = 0; i < filter.GetCount(); i++)
+            {
+                appendDoubleNullFilter( packed, filter[ i].Name, filter[ i].Filter);
+            }
+        }
+
+        packed.push_back( TEXT( '\0'));
+        return packed;
     }
 }
 
@@ -58,25 +80,157 @@ thOpenDialog::~thOpenDialog()
 
 std::vector< TCHAR> thOpenDialog::getFilterString()
 {
-    TH_ENTER_FUNCTION;
-    std::vector< TCHAR> filter;
+    return packFilterString( this->Filter);
+}
 
-    if ( 0 == this->Filter.GetCount())
+std::vector< TCHAR> thSaveDialog::getFilterString()
+{
+    return packFilterString( this->Filter);
+}
+
+thSaveDialog::thSaveDialog()
+{
+    TH_ENTER_FUNCTION;
+    TH_LEAVE_FUNCTION;
+}
+
+thSaveDialog::~thSaveDialog()
+{
+    TH_ENTER_FUNCTION;
+    TH_LEAVE_FUNCTION;
+}
+
+bool_t thSaveDialog::show()
+{
+    TH_ENTER_FUNCTION;
+    bool_t fResult = FALSE;
+    std::vector< TCHAR> filter = getFilterString();
+
+    OPENFILENAME     ofn = { 0 };
+    TCHAR            szFileName[ MAX_PATH] = TEXT( "");
+
+    if ( false == this->FileName.empty())
     {
-        appendDoubleNullFilter( filter, TEXT( "All Files"), TEXT( "*.*"));
+        _tcscpy_s( szFileName, this->FileName.c_str());
+    }
+
+    ofn.lStructSize =       sizeof( ofn);
+    ofn.hwndOwner =         this->m_hParent;
+    ofn.lpstrFile =         szFileName;
+    ofn.nMaxFile =          MAX_PATH;
+    ofn.lpstrFilter =       filter.data();
+    ofn.nFilterIndex =      1;
+    ofn.lpstrFileTitle =    NULL;
+    ofn.nMaxFileTitle =     0;
+    ofn.lpstrInitialDir =   NULL;
+    ofn.Flags =             OFN_PATHMUSTEXIST | OFN_OVERWRITEPROMPT | OFN_HIDEREADONLY;
+
+    if ( GetSaveFileName( &ofn))
+    {
+        this->FileName = szFileName;
+        fResult = TRUE;
     }
     else
     {
-        for ( int i = 0; i < this->Filter.GetCount(); i++)
+        const DWORD dlgError = CommDlgExtendedError();
+
+        if ( 0 != dlgError)
         {
-            appendDoubleNullFilter( filter, this->Filter[ i].Name, this->Filter[ i].Filter);
+            MSG_WARNING( TEXT( "GetSaveFileName failed. CommDlgExtendedError = 0x%X"), dlgError);
         }
     }
 
-    filter.push_back( TEXT( '\0'));
+    TH_LEAVE_FUNCTION;
+    return fResult;
+}
+
+void thFontDialog::ApplyTo( thWindow * a_window)
+{
+    if ( nullptr == a_window)
+    {
+        return;
+    }
+
+    if ( false == this->FaceName.empty())
+    {
+        a_window->Font.SetName( this->FaceName);
+    }
+
+    if ( this->Size > 0)
+    {
+        a_window->Font.SetSize( static_cast< uint32_t>( this->Size));
+    }
+}
+
+bool_t thFontDialog::show()
+{
+    TH_ENTER_FUNCTION;
+    bool_t fResult = FALSE;
+    LOGFONT logFont = { 0 };
+
+    if ( false == this->FaceName.empty())
+    {
+        _tcscpy_s( logFont.lfFaceName, this->FaceName.c_str());
+    }
+
+    HDC hdc = GetDC( this->m_hParent);
+
+    if ( this->Size > 0)
+    {
+        logFont.lfHeight = -MulDiv( this->Size, GetDeviceCaps( hdc, LOGPIXELSY), 72);
+    }
+
+    ReleaseDC( this->m_hParent, hdc);
+
+    CHOOSEFONT choose = { 0 };
+    choose.lStructSize = sizeof( choose);
+    choose.hwndOwner = this->m_hParent;
+    choose.lpLogFont = &logFont;
+    choose.Flags = CF_SCREENFONTS | CF_INITTOLOGFONTSTRUCT | CF_EFFECTS;
+    choose.rgbColors = this->Color.Native();
+
+    if ( ChooseFont( &choose))
+    {
+        this->FaceName = logFont.lfFaceName;
+        this->Color = thColor( choose.rgbColors);
+
+        hdc = GetDC( this->m_hParent);
+        const int logPixels = GetDeviceCaps( hdc, LOGPIXELSY);
+        ReleaseDC( this->m_hParent, hdc);
+
+        if ( logFont.lfHeight < 0 && logPixels)
+        {
+            this->Size = MulDiv( -logFont.lfHeight, 72, logPixels);
+        }
+
+        fResult = TRUE;
+    }
 
     TH_LEAVE_FUNCTION;
-    return filter;
+    return fResult;
+}
+
+bool_t thColorDialog::show()
+{
+    TH_ENTER_FUNCTION;
+    bool_t fResult = FALSE;
+    static COLORREF customColors[ 16] = { 0 };
+
+    CHOOSECOLOR choose = { 0 };
+    choose.lStructSize = sizeof( choose);
+    choose.hwndOwner = this->m_hParent;
+    choose.rgbResult = this->Color.Native();
+    choose.lpCustColors = customColors;
+    choose.Flags = CC_RGBINIT | CC_FULLOPEN;
+
+    if ( ChooseColor( &choose))
+    {
+        this->Color = thColor( choose.rgbResult);
+        fResult = TRUE;
+    }
+
+    TH_LEAVE_FUNCTION;
+    return fResult;
 }
 
 bool_t thOpenDialog::show()

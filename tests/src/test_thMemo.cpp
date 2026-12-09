@@ -33,7 +33,7 @@ void test_thMemo()
     CHECK( 5 == selEnd);
 
     bool key = false;
-    memo.OnKeyDown = [ &]( thObject *, thEventParams_t) -> thResult_t
+    memo.OnKeyDown = [ &]( thObject *, thKeyEvent) -> thResult_t
     {
         key = true;
         return 0;

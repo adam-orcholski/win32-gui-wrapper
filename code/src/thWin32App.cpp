@@ -1,34 +1,67 @@
 #include "thWin32App.h"
-#include "thWindow.h"
-#include "thMDIChild.h"
 
-// TODO: Fix this workarounds. Those two global variables should be held in thWin32App.
-// Note: Win32 application assumes there is always only one MDI client object.
-extern thMDIClient *            g_pMDI_client;
-extern std::vector< thForm*>    g_forms;
+std::vector< thForm *> thWin32App::s_forms;
 
-namespace
+void thWin32App::registerForm( thForm * a_form)
 {
-    void translateMessage( MSG & a_message)
+    if ( a_form)
     {
-        BOOL message_translated = FALSE;
+        s_forms.push_back( a_form);
+    }
+}
 
-        // Capture default shortcuts for MDI client (like ctrl + tab).
-        if ( g_pMDI_client)
+void thWin32App::unregisterForm( thForm * a_form)
+{
+    for ( auto it = s_forms.begin(); it != s_forms.end(); ++it)
+    {
+        if ( *it == a_form)
         {
-            HWND mdi_client_handle = g_pMDI_client->GetHandle();
-            
-            message_translated = TranslateMDISysAccel( mdi_client_handle, &a_message);
+            s_forms.erase( it);
+            break;
+        }
+    }
+}
+
+void thWin32App::translateMessage( MSG & a_message)
+{
+    BOOL message_translated = FALSE;
+
+    const HACCEL accel = this->Accelerators.GetHandle();
+
+    if ( accel)
+    {
+        HWND target = GetActiveWindow();
+
+        if ( target)
+        {
+            target = GetAncestor( target, GA_ROOT);
         }
 
-        if ( FALSE == message_translated)
+        if (( NULL == target) && ( false == s_forms.empty()))
         {
-            // Each thForm key press must be translated separately.
-            // Otherwise TAB key wont switch Focus, etc.
-            for ( const auto i: g_forms)
+            target = s_forms.front()->GetHandle();
+        }
+
+        if ( target)
+        {
+            message_translated = TranslateAccelerator( target, accel, &a_message);
+        }
+    }
+
+    if ( FALSE == message_translated)
+    {
+        for ( thForm * form : s_forms)
+        {
+            if ( nullptr == form)
             {
-                HWND form_handle = i->GetHandle();
-                message_translated = IsDialogMessage( form_handle, &a_message);
+                continue;
+            }
+
+            const HWND mdi_client = form->GetMDIClientHandle();
+
+            if ( mdi_client)
+            {
+                message_translated = TranslateMDISysAccel( mdi_client, &a_message);
 
                 if ( FALSE != message_translated)
                 {
@@ -36,12 +69,31 @@ namespace
                 }
             }
         }
+    }
 
-        if ( FALSE == message_translated)
+    if ( FALSE == message_translated)
+    {
+        for ( thForm * form : s_forms)
         {
-            TranslateMessage( &a_message);
-            DispatchMessage( &a_message);
+            if ( nullptr == form)
+            {
+                continue;
+            }
+
+            HWND form_handle = form->GetHandle();
+            message_translated = IsDialogMessage( form_handle, &a_message);
+
+            if ( FALSE != message_translated)
+            {
+                break;
+            }
         }
+    }
+
+    if ( FALSE == message_translated)
+    {
+        TranslateMessage( &a_message);
+        DispatchMessage( &a_message);
     }
 }
 
@@ -62,20 +114,47 @@ int thWin32App::Run()
 
     for (;;)
     {
-        BOOL is_message_received = GetMessage( &message, NULL, 0, 0);
-
-        switch ( is_message_received)
+        if ( this->OnIdle)
         {
-        case 0:
-            TH_LEAVE_FUNCTION;
-            return static_cast< int>( message.wParam);
-        case -1:
-            MSG_ERROR(TEXT("GetMessage failed with error = 0x%X"), GetLastError());
-            TH_LEAVE_FUNCTION;
-            return -1;
-        default:
-            translateMessage( message);
-            break;
+            const BOOL peeked = PeekMessage( &message, NULL, 0, 0, PM_REMOVE);
+
+            if ( peeked)
+            {
+                if ( WM_QUIT == message.message)
+                {
+                    TH_LEAVE_FUNCTION;
+                    return static_cast< int>( message.wParam);
+                }
+
+                this->translateMessage( message);
+            }
+            else
+            {
+                const int keep_going = this->OnIdle();
+
+                if ( 0 == keep_going)
+                {
+                    WaitMessage();
+                }
+            }
+        }
+        else
+        {
+            BOOL is_message_received = GetMessage( &message, NULL, 0, 0);
+
+            switch ( is_message_received)
+            {
+            case 0:
+                TH_LEAVE_FUNCTION;
+                return static_cast< int>( message.wParam);
+            case -1:
+                MSG_ERROR( TEXT( "GetMessage failed with error = 0x%X"), GetLastError());
+                TH_LEAVE_FUNCTION;
+                return -1;
+            default:
+                this->translateMessage( message);
+                break;
+            }
         }
     }
 }

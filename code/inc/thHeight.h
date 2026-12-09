@@ -6,7 +6,7 @@ class thHeight : public thParam<int>
 private:
 protected:
     const int   getValue(void) const;
-    void        setValue(int);
+    bool        setValue(int);
 public:
                 thHeight() = delete;
                 thHeight(thWindow & a_pParent);

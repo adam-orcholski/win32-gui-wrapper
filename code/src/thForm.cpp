@@ -1,4 +1,5 @@
 #include "thForm.h"
+#include "thWin32App.h"
 
 /* Defines */
 #define CLASS_NAME TEXT( "thForm")
@@ -13,10 +14,6 @@ int thForm::m_indexPool = 1;
 
 /* Prototypes */
 LRESULT CALLBACK WinProc(HWND, UINT, WPARAM, LPARAM);
-
-// TODO: fix this.
-// Main window pointer workaround.
-std::vector< thForm*> g_forms;
 
 // keep dx and dy after thForm resize
 typedef struct
@@ -91,7 +88,7 @@ thForm::thForm( thWindow * a_pParent, int a_posX, int a_posY)
     this->init();
     this->registerClass();
 
-    g_forms.push_back( this);
+    thWin32App::registerForm( this);
 
     this->create();
 
@@ -102,20 +99,14 @@ thForm::~thForm()
 {
     TH_ENTER_OBJECT_FUNCTION;
 
-    auto position = 0;
-
-    for ( const auto i: g_forms)
-    {
-        if ( i == this)
-        {
-            g_forms.erase( g_forms.begin() + position);
-            break;
-        }
-
-        position++;
-    }
+    thWin32App::unregisterForm( this);
 
     TH_LEAVE_OBJECT_FUNCTION;
+}
+
+HWND thForm::GetMDIClientHandle() const
+{
+    return this->m_hMDIClient;
 }
 
 LRESULT thForm::onCreate()

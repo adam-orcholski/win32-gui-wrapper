@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="70" viewBox="0 0 360 70" role="img" aria-label="thTrackBar">
+  <rect width="360" height="70" fill="#f7f7f7"/>
+  <line x1="32" y1="32" x2="328" y2="32" stroke="#808080" stroke-width="3"/>
+  <rect x="148" y="18" width="16" height="28" fill="#ece9d8"/>
+  <path d="M148 46 L148 18 L164 18" fill="none" stroke="#ffffff" stroke-width="1"/>
+  <path d="M148 46 L164 46 L164 18" fill="none" stroke="#404040" stroke-width="1"/>
+  <path d="M149 45 L163 45 L163 19" fill="none" stroke="#808080" stroke-width="1"/>
+<line x1="32" y1="48" x2="32" y2="54" stroke="#404040"/><line x1="69" y1="48" x2="69" y2="54" stroke="#404040"/><line x1="106" y1="48" x2="106" y2="54" stroke="#404040"/><line x1="143" y1="48" x2="143" y2="54" stroke="#404040"/><line x1="180" y1="48" x2="180" y2="54" stroke="#404040"/><line x1="217" y1="48" x2="217" y2="54" stroke="#404040"/><line x1="254" y1="48" x2="254" y2="54" stroke="#404040"/><line x1="291" y1="48" x2="291" y2="54" stroke="#404040"/><line x1="328" y1="48" x2="328" y2="54" stroke="#404040"/>
+</svg>

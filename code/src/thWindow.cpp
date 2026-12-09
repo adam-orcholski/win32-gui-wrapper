@@ -300,6 +300,22 @@ LRESULT thWindow::onContextMenu( WPARAM a_wParam, LPARAM a_lParam)
     hwnd = reinterpret_cast< HWND>( a_wParam);
     point = { GET_X_LPARAM( a_lParam), GET_Y_LPARAM( a_lParam) };
 
+    if ( this->OnContextMenu)
+    {
+        thMouseEvent mouse{};
+        mouse.x = point.x;
+        mouse.y = point.y;
+        mouse.keys = 0;
+        mouse.native = { WM_CONTEXTMENU, a_wParam, a_lParam };
+        const LRESULT callback_result = this->OnContextMenu( this, mouse);
+
+        if ( callback_result)
+        {
+            TH_LEAVE_OBJECT_FUNCTION;
+            return callback_result;
+        }
+    }
+
     if (PopupMenu)
     {
         PopupMenu->Show( hwnd, point);
@@ -401,6 +417,10 @@ LRESULT thWindow::processMessage( HWND a_hwnd, UINT a_uMsg, WPARAM a_wParam, LPA
                 result = this->processMenuCommandMessage( a_hwnd, a_uMsg, a_wParam, a_lParam);
             }
         }
+        break;
+    case WM_HSCROLL:
+    case WM_VSCROLL:
+        result = this->processScrollMessage( a_hwnd, a_uMsg, a_wParam, a_lParam);
         break;
 #if 0
     case WM_MENUCOMMAND:
@@ -514,6 +534,29 @@ LRESULT thWindow::processNotifyMessage(HWND a_hwnd, UINT a_uMsg, WPARAM a_wParam
             if ( child && child->GetHandle() == pData->hwndFrom)
             {
                 result = child->processNotifyMessage( a_hwnd, a_uMsg, a_wParam, a_lParam);
+                break;
+            }
+        }
+    }
+
+    return result;
+}
+
+// Pass WM_HSCROLL / WM_VSCROLL to the child HWND in lParam.
+LRESULT thWindow::processScrollMessage( HWND a_hwnd, UINT a_uMsg, WPARAM a_wParam, LPARAM a_lParam)
+{
+    constexpr LRESULT message_not_proccessed{ 0U};
+
+    LRESULT result = message_not_proccessed;
+    const HWND from = reinterpret_cast< HWND>( a_lParam);
+
+    if ( from)
+    {
+        for ( thWindow * child : m_children)
+        {
+            if ( child && child->GetHandle() == from)
+            {
+                result = child->processScrollMessage( a_hwnd, a_uMsg, a_wParam, a_lParam);
                 break;
             }
         }

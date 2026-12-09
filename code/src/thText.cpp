@@ -5,31 +5,23 @@ const thString thText::getValue(void) const
 {
     TH_ENTER_FUNCTION;
     thString    returnValue;
-    TCHAR *     pBuffer = NULL;
     int         nLen = 0;
 
     nLen = GetWindowTextLength(this->m_pParent.GetHandle());
 
     if (nLen > 0) {
-        pBuffer = new TCHAR[nLen + 1]; //+1 for '\0'
+        std::vector< TCHAR> buffer( static_cast< size_t>( nLen) + 1, TEXT( '\0'));
+        BOOL fResult = GetWindowText(this->m_pParent.GetHandle(), buffer.data(), nLen + 1);
 
-        if (pBuffer) {
-            BOOL fResult = FALSE;
-
-            fResult = GetWindowText(this->m_pParent.GetHandle(), pBuffer, nLen + 1);
-
-            if (fResult) {
-                returnValue = thString(pBuffer, nLen);
-            }
-
-            delete [] pBuffer;
+        if (fResult) {
+            returnValue = thString(buffer.data(), nLen);
         }
     }
 
     TH_LEAVE_FUNCTION;
     return returnValue;
 }
-void thText::setValue(thString newValue)
+bool thText::setValue(thString newValue)
 {
     TH_ENTER_FUNCTION;
     LRESULT tResult = 0;
@@ -52,6 +44,7 @@ void thText::setValue(thString newValue)
     }
 
     TH_LEAVE_FUNCTION;
+    return TRUE == tResult;
 }
 thText::thText(thWindow & a_pParent) : thParam(a_pParent)
 {

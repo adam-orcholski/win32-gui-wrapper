@@ -115,7 +115,11 @@ LRESULT thEditBox::onKeyDown( WPARAM a_wParam, LPARAM a_lParam)
 
     if ( nullptr != OnKeyDown)
     {
-        tResult = this->OnKeyDown( this, { 0, a_wParam, a_lParam });
+        thKeyEvent key{};
+        key.virtualKey = static_cast< UINT>( a_wParam);
+        key.keyData = a_lParam;
+        key.native = { WM_KEYDOWN, a_wParam, a_lParam };
+        tResult = this->OnKeyDown( this, key);
     }
 
     return tResult;

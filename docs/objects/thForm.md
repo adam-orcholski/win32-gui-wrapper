@@ -23,5 +23,7 @@ form->Show();
 | `Font` | Default font for the window |
 | `Resizable` | `form->Resizable = false` |
 | `SetMenu(thMenu *)` | Menu bar |
+| `GetMDIClientHandle()` | HWND of the form's MDI client, or `NULL` |
 | `OnClose` | User hits the X |
+| `OnContextMenu` | Right-click (`thMouseEvent`) |
 | `OnDestroy` | Return non-zero to quit `Run()` |

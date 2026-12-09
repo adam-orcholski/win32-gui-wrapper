@@ -20,6 +20,7 @@ Each object page has a schematic picture, a short sample, and typical settings (
 | Object | Role |
 |--------|------|
 | [thWin32App](objects/thWin32App.md) | Message loop |
+| [thAcceleratorTable](objects/thAcceleratorTable.md) | Keyboard accelerators |
 | [thWindow](objects/thWindow.md) | Base HWND wrapper |
 | [thForm](objects/thForm.md) | Top-level window |
 | [thButton](objects/thButton.md) | Push button |
@@ -35,13 +36,22 @@ Each object page has a schematic picture, a short sample, and typical settings (
 | [thToolbar](objects/thToolbar.md) | Toolbar |
 | [thStatusBar](objects/thStatusBar.md) | Status bar |
 | [thTooltip](objects/thTooltip.md) | Tooltip |
+| [thProgressBar](objects/thProgressBar.md) | Progress bar |
+| [thTrackBar](objects/thTrackBar.md) | Trackbar |
+| [thTabControl](objects/thTabControl.md) | Tab control |
+| [thTreeView](objects/thTreeView.md) | Tree view |
 | [thMenu](objects/thMenu.md) | Menu bar |
 | [thPopupMenu](objects/thPopupMenu.md) | Context menu |
 | [thMDIClient](objects/thMDIClient.md) | MDI client |
 | [thMDIChild](objects/thMDIChild.md) | MDI child |
 | [thRichEdit](objects/thRichEdit.md) | Scintilla editor |
-| [thStringGrid](objects/thStringGrid.md) | SimpleGrid |
+| [thStringGrid](objects/thStringGrid.md) | SimpleGrid wrapper |
 | [thOpenDialog](objects/thOpenDialog.md) | Open-file dialog |
+| [thSaveDialog](objects/thSaveDialog.md) | Save-file dialog |
+| [thFontDialog](objects/thFontDialog.md) | Font dialog |
+| [thColorDialog](objects/thColorDialog.md) | Color dialog |
+| [thMessageBox](objects/thMessageBox.md) | Message box |
+| [thColor](objects/thColor.md) | RGB color |
 | [thFont](objects/thFont.md) | Window font |
 | [thImageList](objects/thImageList.md) | Image list |
 | [thFile](objects/thFile.md) | File I/O helper |

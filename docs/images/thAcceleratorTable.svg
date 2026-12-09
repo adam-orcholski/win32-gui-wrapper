@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="90" viewBox="0 0 320 90" role="img" aria-label="thAcceleratorTable">
+  <rect width="320" height="90" fill="#f7f7f7"/>
+  
+  <rect x="24" y="24" width="272" height="48" fill="#ece9d8"/>
+  <path d="M24 72 L24 24 L296 24" fill="none" stroke="#ffffff" stroke-width="1"/>
+  <path d="M24 72 L296 72 L296 24" fill="none" stroke="#404040" stroke-width="1"/>
+  <path d="M25 71 L295 71 L295 25" fill="none" stroke="#808080" stroke-width="1"/>
+<text x="40" y="44" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" font-weight="normal" fill="#000000" text-anchor="start">Ctrl+S  →  WM_COMMAND</text><text x="40" y="62" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" font-weight="normal" fill="#404040" text-anchor="start">CreateAcceleratorTable</text>
+</svg>

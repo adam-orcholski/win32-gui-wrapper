@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="160" viewBox="0 0 300 160" role="img" aria-label="thTreeView">
+  <rect width="300" height="160" fill="#f7f7f7"/>
+  
+  <rect x="20" y="16" width="260" height="128" fill="#ffffff"/>
+  <path d="M20 144 L20 16 L280 16" fill="none" stroke="#808080" stroke-width="1"/>
+  <path d="M21 143 L21 17 L279 17" fill="none" stroke="#404040" stroke-width="1"/>
+  <path d="M20 144 L280 144 L280 16" fill="none" stroke="#ffffff" stroke-width="1"/>
+<text x="48" y="40" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" font-weight="normal" fill="#000000" text-anchor="start">Root</text><line x1="32" y1="44" x2="32" y2="72" stroke="#808080"/><line x1="32" y1="72" x2="48" y2="72" stroke="#808080"/><text x="56" y="76" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" font-weight="normal" fill="#000000" text-anchor="start">Child</text><line x1="32" y1="72" x2="32" y2="96" stroke="#808080"/><line x1="32" y1="96" x2="48" y2="96" stroke="#808080"/><text x="56" y="100" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" font-weight="normal" fill="#000000" text-anchor="start">Leaf</text>
+</svg>
