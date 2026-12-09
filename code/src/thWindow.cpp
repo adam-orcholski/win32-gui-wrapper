@@ -359,6 +359,28 @@ LRESULT thWindow::onKeyDown( WPARAM a_wParam, LPARAM a_lParam)
     return message_not_proccessed;
 }
 
+// Radio, checkbox, label, and group-box caption ask the parent for a fill brush.
+// Match the form class brush (COLOR_WINDOW) so they do not paint COLOR_BTNFACE.
+LRESULT thWindow::onCtlColorStatic( WPARAM a_wParam, LPARAM a_lParam)
+{
+    const HDC hdc = reinterpret_cast< HDC>( a_wParam);
+    const HWND child = reinterpret_cast< HWND>( a_lParam);
+
+    SetBkColor( hdc, GetSysColor( COLOR_WINDOW));
+    SetBkMode( hdc, OPAQUE);
+
+    if ( child && FALSE == IsWindowEnabled( child))
+    {
+        SetTextColor( hdc, GetSysColor( COLOR_GRAYTEXT));
+    }
+    else
+    {
+        SetTextColor( hdc, GetSysColor( COLOR_WINDOWTEXT));
+    }
+
+    return reinterpret_cast< LRESULT>( GetSysColorBrush( COLOR_WINDOW));
+}
+
 LRESULT thWindow::processMessage( HWND a_hwnd, UINT a_uMsg, WPARAM a_wParam, LPARAM a_lParam)
 {
     constexpr LRESULT message_not_proccessed{ 0U};
@@ -421,7 +443,7 @@ LRESULT thWindow::processMessage( HWND a_hwnd, UINT a_uMsg, WPARAM a_wParam, LPA
         result = this->onResize( a_hwnd, a_wParam, a_lParam);
         break;
     case WM_CTLCOLORSTATIC:
-        //MSG_ERROR(TEXT("WM_CTLCOLORSTATIC - not supported atm"));
+        result = this->onCtlColorStatic( a_wParam, a_lParam);
         break;
     case WM_SETTEXT:
         result = this->onSetText( a_lParam);

@@ -100,6 +100,7 @@ protected:
     virtual LRESULT         onGetMinMax( LPARAM);    // WM_GETMINMAXINFO
     virtual LRESULT         onContextMenu( WPARAM, LPARAM); //WM_CONTEXTMENU
     virtual LRESULT         onKeyDown( WPARAM, LPARAM); //WM_KEYDOWN
+    virtual LRESULT         onCtlColorStatic( WPARAM, LPARAM); // WM_CTLCOLORSTATIC
 
     LRESULT                 processMessage( HWND, UINT, WPARAM, LPARAM);
     virtual LRESULT         processCommandMessage( HWND, UINT, WPARAM, LPARAM);

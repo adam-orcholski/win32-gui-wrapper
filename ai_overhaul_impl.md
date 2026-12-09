@@ -55,6 +55,10 @@ VS 18 on this machine has toolset `v145`; projects were pinned to `v143` (MSB802
 
 GitHub Actions `.github/workflows/ci.yml`: job `build` (Debug and Release x64 of the full solution) and job `test` (Debug x64 build + `x64\Debug\win32_gui_tests.exe`).
 
+## Child control background
+
+`WM_CTLCOLORSTATIC` returns `GetSysColorBrush(COLOR_WINDOW)` so radio, checkbox, label, and group-box captions match the form after H10.
+
 ## Follow-ups
 
 - Phase 1 Layer B: hidden `thForm` and control events; still skip `thWin32App::Run()`.

@@ -14,8 +14,8 @@ jobs:
       matrix:
         config: [Debug, Release]
     steps:
-      - uses: actions/checkout@v4
-      - uses: microsoft/setup-msbuild@v2
+      - uses: actions/checkout@v5
+      - uses: microsoft/setup-msbuild@v3
       - name: Build solution
         run: msbuild Win32_gui_wrapper.sln -m -restore:false -p:Configuration=${{ matrix.config }} -p:Platform=x64 -verbosity:minimal
 
@@ -23,8 +23,8 @@ jobs:
     name: Test Debug x64
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: microsoft/setup-msbuild@v2
+      - uses: actions/checkout@v5
+      - uses: microsoft/setup-msbuild@v3
       - name: Build solution
         run: msbuild Win32_gui_wrapper.sln -m -restore:false -p:Configuration=Debug -p:Platform=x64 -verbosity:minimal
       - name: Run tests
