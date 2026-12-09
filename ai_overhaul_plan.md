@@ -279,7 +279,7 @@ Check/radio have no `Checked`. Combo is dropdown-list only. List-view has no eve
 
 ### Phase 1 — tests for current code
 
-Layer A lives in `tests/win32_gui_tests` (CHECK macros). Examples (`basic_components`, `calculator`) remain the GUI smoke check until Layer B. GitHub Actions builds the solution and runs Layer A.
+Layer A and Layer B live in `tests/win32_gui_tests` (CHECK macros, `thTestPump::Drain`). GitHub Actions builds the solution and runs both layers.
 
 #### Harness
 

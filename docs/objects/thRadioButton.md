@@ -13,5 +13,4 @@ a->OnClick = [](thObject *, thEventParams_t) { return 0; };
 | `Text` | Caption |
 | `Font` | Inherited |
 | `OnClick` | Selected |
-
-No `Checked` property yet. Auto-radio unchecks siblings that share the same parent.
+| `GetChecked` / `SetChecked` | Check state (`BM_GETCHECK` / `BM_SETCHECK`) |

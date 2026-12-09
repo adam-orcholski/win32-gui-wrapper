@@ -457,12 +457,26 @@ LRESULT thWindow::processMessage( HWND a_hwnd, UINT a_uMsg, WPARAM a_wParam, LPA
     return result;
 }
 
-// Pass command message to children.
+// Pass command message to children by HWND (M9). Do not SendMessage back to the child.
 LRESULT thWindow::processCommandMessage( HWND a_hwnd, UINT a_uMsg, WPARAM a_wParam, LPARAM a_lParam)
 {
     TH_ENTER_OBJECT_FUNCTION;
 
-    LRESULT result = SendMessage( reinterpret_cast< HWND>( a_lParam), WM_COMMAND, a_wParam, a_lParam);
+    constexpr LRESULT message_not_proccessed{ 0U};
+    LRESULT result = message_not_proccessed;
+    const HWND from = reinterpret_cast< HWND>( a_lParam);
+
+    if ( from)
+    {
+        for ( thWindow * child : m_children)
+        {
+            if ( child && child->GetHandle() == from)
+            {
+                result = child->processCommandMessage( a_hwnd, a_uMsg, a_wParam, a_lParam);
+                break;
+            }
+        }
+    }
 
     TH_LEAVE_OBJECT_FUNCTION;
     return result;
@@ -491,12 +505,18 @@ LRESULT thWindow::processNotifyMessage(HWND a_hwnd, UINT a_uMsg, WPARAM a_wParam
     constexpr LRESULT message_not_proccessed{ 0U};
 
     LRESULT result = message_not_proccessed;
-
     const NMHDR * const pData = reinterpret_cast< NMHDR*>( a_lParam);
 
-    if ( pData)
+    if ( pData && pData->hwndFrom)
     {
-        result = SendMessage( pData->hwndFrom, WM_NOTIFY, a_wParam, a_lParam);
+        for ( thWindow * child : m_children)
+        {
+            if ( child && child->GetHandle() == pData->hwndFrom)
+            {
+                result = child->processNotifyMessage( a_hwnd, a_uMsg, a_wParam, a_lParam);
+                break;
+            }
+        }
     }
 
     return result;

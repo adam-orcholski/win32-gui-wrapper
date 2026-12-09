@@ -2,6 +2,11 @@
 
 #include <cstdio>
 
+#pragma comment( linker, "/manifestdependency:\"type='win32' \
+name='Microsoft.Windows.Common-Controls' version='6.0.0.0' \
+processorArchitecture='*' publicKeyToken='6595b64144ccf1df' \
+language='*'\"")
+
 int main()
 {
     struct NamedTest
@@ -16,6 +21,22 @@ int main()
         { "thItemList", test_thItemList },
         { "thFile", test_thFile },
         { "thDialogFilter", test_thDialogFilter },
+        { "thForm", test_thForm },
+        { "thButton", test_thButton },
+        { "thCheckBox", test_thCheckBox },
+        { "thRadioButton", test_thRadioButton },
+        { "thLabel", test_thLabel },
+        { "thEditBox", test_thEditBox },
+        { "thMemo", test_thMemo },
+        { "thComboBox", test_thComboBox },
+        { "thListBox", test_thListBox },
+        { "thListView", test_thListView },
+        { "thMenu", test_thMenu },
+        { "thPopupMenu", test_thPopupMenu },
+        { "thToolbar", test_thToolbar },
+        { "thAnchors", test_thAnchors },
+        { "thMDI", test_thMDI },
+        { "lifetime", test_lifetime },
     };
 
     for ( const NamedTest & t : tests)

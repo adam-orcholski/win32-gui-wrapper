@@ -13,5 +13,4 @@ box->OnClick = [](thObject *, thEventParams_t) { return 0; };
 | `Text` | Caption |
 | `Font` | Inherited |
 | `OnClick` | Toggled |
-
-There is no `Checked` get/set yet; `BS_AUTOCHECKBOX` still flips the box on click.
+| `GetChecked` / `SetChecked` | Check state (`BM_GETCHECK` / `BM_SETCHECK`) |

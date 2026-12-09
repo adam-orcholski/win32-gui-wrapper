@@ -157,14 +157,31 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="src\main.cpp" />
+    <ClCompile Include="src\test_lifetime.cpp" />
+    <ClCompile Include="src\test_thAnchors.cpp" />
+    <ClCompile Include="src\test_thButton.cpp" />
+    <ClCompile Include="src\test_thCheckBox.cpp" />
+    <ClCompile Include="src\test_thComboBox.cpp" />
     <ClCompile Include="src\test_thDialogFilter.cpp" />
+    <ClCompile Include="src\test_thEditBox.cpp" />
     <ClCompile Include="src\test_thFile.cpp" />
+    <ClCompile Include="src\test_thForm.cpp" />
     <ClCompile Include="src\test_thItemList.cpp" />
+    <ClCompile Include="src\test_thLabel.cpp" />
+    <ClCompile Include="src\test_thListBox.cpp" />
+    <ClCompile Include="src\test_thListView.cpp" />
+    <ClCompile Include="src\test_thMDI.cpp" />
+    <ClCompile Include="src\test_thMemo.cpp" />
+    <ClCompile Include="src\test_thMenu.cpp" />
     <ClCompile Include="src\test_thObject.cpp" />
+    <ClCompile Include="src\test_thPopupMenu.cpp" />
+    <ClCompile Include="src\test_thRadioButton.cpp" />
     <ClCompile Include="src\test_thString.cpp" />
+    <ClCompile Include="src\test_thToolbar.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\check.h" />
+    <ClInclude Include="src\thTestPump.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\msvc\Win32_gui.vcxproj">

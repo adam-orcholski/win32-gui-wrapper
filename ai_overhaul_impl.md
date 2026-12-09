@@ -4,7 +4,7 @@ Working log for `feature/ai_overhaul`. Plan: [`ai_overhaul_plan.md`](ai_overhaul
 
 ## Current slice
 
-**Phase 0 — correctness** (blockers B1–B7, high H1–H12) is in. Phase 1 Layer A console tests and GitHub Actions CI are in. Layer B (hidden forms) is next. Do not start new controls until Layer B exists.
+**Phase 1 Layer B** hidden-form tests are in. Phase 2 started with check/radio `GetChecked`/`SetChecked`. Next: remaining Phase 2 APIs (edit styles, combo styles, list-view events, menu/toolbar enable). Do not start new controls until those have tests.
 
 ## Decisions
 
@@ -41,9 +41,11 @@ Working log for `feature/ai_overhaul`. Plan: [`ai_overhaul_plan.md`](ai_overhaul
 | H10 `COLOR_WINDOW+1` | done |
 | H11 edit debug index | done |
 | H12 style Get/Set last error | done |
-| M1–M12 | not started |
+| M9 command/notify bounce | done (dispatch by child HWND, no `SendMessage` back) |
+| M1–M8, M10–M12 | not started |
 | Phase 1 tests Layer A | done (CHECK harness, no gtest fetch) |
-| Phase 1 tests Layer B | not started |
+| Phase 1 tests Layer B | done (hidden form + `thTestPump::Drain`) |
+| I5 check/radio Checked | done (`GetChecked` / `SetChecked`) |
 
 ## Build
 
@@ -51,7 +53,9 @@ VS 18 on this machine has toolset `v145`; projects were pinned to `v143` (MSB802
 
 ## Tests and CI
 
-`tests/win32_gui_tests` is a console exe (small CHECK macros, no Google Test download). Layer A covers `thString`, `thObject` IDs, `thItemList`/`thItemList2` Remove, `thFile` I/O, and `thOpenDialog::Filter`. `getFilterString` stays private; the default `*.*` packing is still untested until a public getter or friend is added.
+`tests/win32_gui_tests` is a console exe (small CHECK macros, no Google Test download). Layer A covers `thString`, `thObject` IDs, `thItemList`/`thItemList2` Remove, `thFile` I/O, and `thOpenDialog::Filter`. Layer B creates a hidden `thForm` and pumps with `PeekMessage` (`thTestPump::Drain`). The test exe embeds the Common Controls 6 manifest. `getFilterString` stays private; the default `*.*` packing is still untested until a public getter or friend is added.
+
+`WM_COMMAND` / `WM_NOTIFY` no longer `SendMessage` back to the child (M9). That bounce crashed list-view creation during `WM_SETFONT` (`NM_CUSTOMDRAW`). Dispatch is by child HWND; menu commands (`lParam == 0`) still fall through to `processMenuCommandMessage`.
 
 GitHub Actions `.github/workflows/ci.yml`: job `build` (Debug and Release x64 of the full solution) and job `test` (Debug x64 build + `x64\Debug\win32_gui_tests.exe`).
 
@@ -61,6 +65,6 @@ GitHub Actions `.github/workflows/ci.yml`: job `build` (Debug and Release x64 of
 
 ## Follow-ups
 
-- Phase 1 Layer B: hidden `thForm` and control events; still skip `thWin32App::Run()`.
+- Phase 2: edit/memo styles, combo dropdown vs list, list-view events/`GetText`, toolbar insert/remove, menu enable/check.
 - List-view `Remove` should `ListView_DeleteItem` / `DeleteColumn`.
 - `g_forms` / `g_pMDI_client` into `thWin32App` (M1, phase 5).
