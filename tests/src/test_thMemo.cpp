@@ -16,6 +16,32 @@ void test_thMemo()
 
     memo.Text = TEXT( "line1\r\nline2\r\nline3\r\nline4");
     CHECK( static_cast< thString>( memo.Text).size() > 0);
+
+    CHECK( false == memo.GetReadOnly());
+    memo.SetReadOnly( true);
+    CHECK( memo.GetReadOnly());
+    memo.SetReadOnly( false);
+
+    memo.SetMaxLength( 40);
+    CHECK( 40 == memo.GetMaxLength());
+
+    memo.SetSelection( 0, 5);
+    uint32_t selStart = 0;
+    uint32_t selEnd = 0;
+    memo.GetSelection( selStart, selEnd);
+    CHECK( 0 == selStart);
+    CHECK( 5 == selEnd);
+
+    bool key = false;
+    memo.OnKeyDown = [ &]( thObject *, thEventParams_t) -> thResult_t
+    {
+        key = true;
+        return 0;
+    };
+    SendMessage( memo.GetHandle(), WM_KEYDOWN, 'A', 0);
+    thTestPump::Drain();
+    CHECK( key);
+
     memo.ScrollDown();
     thTestPump::Drain();
 }

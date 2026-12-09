@@ -34,6 +34,8 @@ int main()
         { "thMenu", test_thMenu },
         { "thPopupMenu", test_thPopupMenu },
         { "thToolbar", test_thToolbar },
+        { "thImageList", test_thImageList },
+        { "thGroupBox", test_thGroupBox },
         { "thAnchors", test_thAnchors },
         { "thMDI", test_thMDI },
         { "lifetime", test_lifetime },

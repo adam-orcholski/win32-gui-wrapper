@@ -5,6 +5,7 @@
 class thForm;
 class thToolbar;
 class thToolbarItem;
+class thImageList;
 
 class thToolbarText
 {
@@ -26,16 +27,20 @@ class thToolbarItem : public thObject
     friend class                thToolbar;
 public:
                                 thToolbarItem() = delete;
-                                thToolbarItem( thToolbar & a_parent);
+                                thToolbarItem( thToolbar & a_parent, int a_index, bool a_separator);
                                 ~thToolbarItem();
-    //bitmap
-    //state
-    //style
-    //id <- private
-    //caption
+
     thToolbarText               Text;
 
     thEventCallbackFunc_t       OnClick{ nullptr};
+
+    bool                        IsSeparator() const;
+    int                         GetImageIndex() const;
+    void                        SetImageIndex( int a_index);
+    bool                        GetEnabled() const;
+    void                        SetEnabled( bool a_enabled);
+    bool                        GetChecked() const;
+    void                        SetChecked( bool a_checked);
 
 private:
     thToolbar &                 m_parent;
@@ -45,12 +50,8 @@ private:
     TBBUTTONINFO                m_changedata;
 
     thString                    m_text;
-    //    void GetInfo()
-    //    {
-    //        this->m_changedata.cbSize = sizeof(m_changedata);
-    //        this->m_changedata.dwMask = TBIF_IMAGE | TBIF_TEXT | TBIF_STATE | TBIF_STYLE | TBIF_LPARAM | TBIF_COMMAND | TBIF_SIZE;
-    //        SendMessage(this->parent->getHandle(), TB_GETBUTTONINFO, (WPARAM)this->id, (LPARAM)&this->m_changedata);
-    //    }
+    bool                        m_separator{ false};
+
     LRESULT                      processCommandMessage( UINT, WPARAM, LPARAM);
     LRESULT                      processNotifyMessage( UINT, WPARAM, LPARAM);
 };
@@ -64,8 +65,8 @@ public:
                                  ~thToolbarItemList();
 
     void                         Add( thString);
- // void                         Insert(thToolbarItem &);
- // void                         Remove(uint32_t);
+    void                         Insert( uint32_t a_index, thString);
+    void                         Remove( uint32_t a_index);
     size_t                       Size();
     int                          LastIndex;
 
@@ -89,6 +90,8 @@ public:
 
     thToolbarItemList   Items;
 
+    void                SetImageList( thImageList * a_list);
+
 protected:
     virtual int         getDebugIndex();
 
@@ -98,4 +101,3 @@ private:
     LRESULT             processCommandMessage( HWND, UINT, WPARAM, LPARAM);
     LRESULT             processNotifyMessage( HWND, UINT, WPARAM, LPARAM);
 };
-

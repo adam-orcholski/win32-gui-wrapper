@@ -20,6 +20,7 @@
 #include "thRichEdit.h"
 #include "thListView.h"
 #include "thListBox.h"
+#include "thImageList.h"
 
 // Class abstracting the application, which provide implementation of the main loop.
 class thWin32App

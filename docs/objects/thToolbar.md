@@ -10,6 +10,12 @@ bar->Items[0]->OnClick = [](thObject *, thEventParams_t) { return 0; };
 
 | You use | How |
 |---------|-----|
-| `Items.Add(text)` | Button caption |
+| `Items.Add(text)` | Button caption; `L"-"` is a separator |
+| `Items.Insert(index, text)` | Insert a button |
+| `Items.Remove(index)` | Delete a button |
 | `item->Text` | Change caption |
 | `item->OnClick` | Button press |
+| `item->SetEnabled` / `GetEnabled` | Enable state |
+| `item->SetChecked` / `GetChecked` | Toggle state |
+| `item->SetImageIndex` / `GetImageIndex` | Image from the attached list |
+| `SetImageList` | `thImageList` of button images |

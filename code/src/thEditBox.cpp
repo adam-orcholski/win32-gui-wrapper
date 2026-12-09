@@ -25,7 +25,7 @@ thEditBox::thEditBox( thWindow * a_pParent, int a_posX, int a_posY)
     this->m_sWindowArgs.dwExStyle =     WS_EX_CLIENTEDGE;
     this->m_sWindowArgs.lpClassName =   WIN32_CLASS_NAME;
     this->m_sWindowArgs.lpWindowName =  DEFAULT_TEXT;
-    this->m_sWindowArgs.dwStyle =       WS_TABSTOP | WS_VISIBLE | WS_CHILD | ES_LEFT; //ES_READONLY WS_VSCROLL | ES_MULTILINE | ES_AUTOVSCROLL
+    this->m_sWindowArgs.dwStyle =       WS_TABSTOP | WS_VISIBLE | WS_CHILD | ES_LEFT | ES_AUTOHSCROLL;
     this->m_sWindowArgs.nWidth =        DEFAULT_WIDTH;
     this->m_sWindowArgs.nHeight =       DEFAULT_HEIGHT;
     this->m_sWindowArgs.hMenu =         reinterpret_cast< HMENU>( this->m_id);;
@@ -46,6 +46,51 @@ thEditBox::thEditBox( thWindow * a_pParent, int a_posX, int a_posY)
 void thEditBox::SetCaretPosition( uint32_t a_u32Position)
 {
     SendMessage( this->m_hWinHandle, EM_SETSEL, a_u32Position, a_u32Position);
+}
+
+bool thEditBox::GetReadOnly() const
+{
+    return 0 != ( GetWindowLongPtr( m_hWinHandle, GWL_STYLE) & ES_READONLY);
+}
+
+void thEditBox::SetReadOnly( bool a_readOnly)
+{
+    SendMessage( m_hWinHandle, EM_SETREADONLY, a_readOnly ? TRUE : FALSE, 0);
+}
+
+bool thEditBox::GetPassword() const
+{
+    return 0 != SendMessage( m_hWinHandle, EM_GETPASSWORDCHAR, 0, 0);
+}
+
+void thEditBox::SetPassword( bool a_password)
+{
+    SendMessage( m_hWinHandle, EM_SETPASSWORDCHAR, a_password ? static_cast< WPARAM>( TEXT( '*')) : 0, 0);
+    InvalidateRect( m_hWinHandle, nullptr, TRUE);
+}
+
+uint32_t thEditBox::GetMaxLength() const
+{
+    return static_cast< uint32_t>( SendMessage( m_hWinHandle, EM_GETLIMITTEXT, 0, 0));
+}
+
+void thEditBox::SetMaxLength( uint32_t a_maxLength)
+{
+    SendMessage( m_hWinHandle, EM_SETLIMITTEXT, a_maxLength, 0);
+}
+
+void thEditBox::GetSelection( uint32_t & a_start, uint32_t & a_end) const
+{
+    DWORD start = 0;
+    DWORD end = 0;
+    SendMessage( m_hWinHandle, EM_GETSEL, reinterpret_cast< WPARAM>( &start), reinterpret_cast< LPARAM>( &end));
+    a_start = start;
+    a_end = end;
+}
+
+void thEditBox::SetSelection( uint32_t a_start, uint32_t a_end)
+{
+    SendMessage( m_hWinHandle, EM_SETSEL, a_start, a_end);
 }
 
 int thEditBox::getDebugIndex()

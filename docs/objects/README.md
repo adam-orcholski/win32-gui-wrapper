@@ -10,15 +10,15 @@ Picture plus the settings you actually use (caption, font, primary callback, ite
 | [thButton](thButton.md) | caption, `OnClick` |
 | [thCheckBox](thCheckBox.md) | caption, `OnClick` |
 | [thRadioButton](thRadioButton.md) | caption, `OnClick` |
-| [thGroupBox](thGroupBox.md) | caption |
+| [thGroupBox](thGroupBox.md) | caption (visual frame; children parented to the form) |
 | [thLabel](thLabel.md) | caption |
 | [thEditBox](thEditBox.md) | `Text`, `OnKeyDown` |
 | [thMemo](thMemo.md) | `Text` |
 | [thComboBox](thComboBox.md) | `Items`, `OnSelectChange` |
 | [thListBox](thListBox.md) | `Items`, `OnSelectionChange` |
 | [thListView](thListView.md) | columns, items |
-| [thToolbar](thToolbar.md) | item text, `OnClick` |
-| [thMenu](thMenu.md) | item text, `OnClick` |
+| [thToolbar](thToolbar.md) | item text, `OnClick`, insert/remove |
+| [thMenu](thMenu.md) | item text, `OnClick`, enable/check |
 | [thPopupMenu](thPopupMenu.md) | item text, `OnClick` |
 | [thMDIClient](thMDIClient.md) | cascade / tile |
 | [thMDIChild](thMDIChild.md) | caption, `OnClose` |
@@ -26,5 +26,5 @@ Picture plus the settings you actually use (caption, font, primary callback, ite
 | [thStringGrid](thStringGrid.md) | stub |
 | [thOpenDialog](thOpenDialog.md) | `Show`, `FileName` |
 | [thFont](thFont.md) | name, size |
-| [thImageList](thImageList.md) | stub |
+| [thImageList](thImageList.md) | `AddIcon` / `AddBitmap`, attach to list-view and toolbar |
 | [thFile](thFile.md) | open / read / write |

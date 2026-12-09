@@ -213,6 +213,60 @@ thMenuItem::~thMenuItem() {
     TH_LEAVE_FUNCTION;
 }
 
+bool thMenuItem::GetEnabled() const
+{
+    MENUITEMINFO info = { 0 };
+    info.cbSize = sizeof( info);
+    info.fMask = MIIM_STATE;
+
+    if ( FALSE == GetMenuItemInfo( this->m_parent.m_hMenuHandle, static_cast< UINT>( this->m_id), FALSE, &info))
+    {
+        return false;
+    }
+
+    return 0 == ( info.fState & ( MFS_DISABLED | MFS_GRAYED));
+}
+
+void thMenuItem::SetEnabled( bool a_enabled)
+{
+    EnableMenuItem(
+        this->m_parent.m_hMenuHandle,
+        static_cast< UINT>( this->m_id),
+        MF_BYCOMMAND | ( a_enabled ? MF_ENABLED : MF_GRAYED));
+
+    if ( this->m_parent.m_hParentWindow)
+    {
+        DrawMenuBar( this->m_parent.m_hParentWindow);
+    }
+}
+
+bool thMenuItem::GetChecked() const
+{
+    MENUITEMINFO info = { 0 };
+    info.cbSize = sizeof( info);
+    info.fMask = MIIM_STATE;
+
+    if ( FALSE == GetMenuItemInfo( this->m_parent.m_hMenuHandle, static_cast< UINT>( this->m_id), FALSE, &info))
+    {
+        return false;
+    }
+
+    return 0 != ( info.fState & MFS_CHECKED);
+}
+
+void thMenuItem::SetChecked( bool a_checked)
+{
+    CheckMenuItem(
+        this->m_parent.m_hMenuHandle,
+        static_cast< UINT>( this->m_id),
+        MF_BYCOMMAND | ( a_checked ? MF_CHECKED : MF_UNCHECKED));
+
+    if ( this->m_parent.m_hParentWindow)
+    {
+        DrawMenuBar( this->m_parent.m_hParentWindow);
+    }
+}
+
 LRESULT thMenuItem::processCommandMessage(UINT a_uMsg, WPARAM a_wParam, LPARAM a_lParam)
 {
     TH_ENTER_FUNCTION;
@@ -335,39 +389,34 @@ void thMenuItemList::Add(thString a_newText) {
     TH_LEAVE_FUNCTION;
 }
 
-#if 0
 void thMenuItemList::Remove(uint32_t a_u32ItemIndex) {
     TH_ENTER_FUNCTION;
     if (a_u32ItemIndex < m_items.size()) {
-        std::vector<thMenuItem *>::iterator i;
+        thMenuItem * item = m_items.at(a_u32ItemIndex);
 
-        if (m_items.at(a_u32ItemIndex)) {
-            //todo: remove item from menu
-            delete m_items.at(a_u32ItemIndex);
+        if (item) {
+            BOOL fResult = RemoveMenu(
+                this->m_pParent.m_hMenuHandle,
+                static_cast<UINT>(a_u32ItemIndex),
+                MF_BYPOSITION
+                );
+
+            if (FALSE == fResult) {
+                MSG_ERROR(TEXT("RemoveMenu failed with error = 0x%X"), GetLastError());
+            }
+
+            delete item;
         }
 
-        i = m_items.begin() + a_u32ItemIndex; //unsigned to iterator workaround
-        m_items.erase(i);
-        LastIndex--;
+        m_items.erase(m_items.begin() + static_cast<int>(a_u32ItemIndex));
+        LastIndex = static_cast<int>(m_items.size()) - 1;
 
-        fResult = RemoveMenu(
-            this->m_pParent->m_pParent->m_hMenuHandle,
-            (UINT)this->m_pParent->m_popupMenu->m_id,
-            MF_BYCOMMAND
-            );
-
-        if (FALSE == fResult){
-            MSG_ERROR(TEXT("RemoveMenu failed with error = 0x%X"), GetLastError());
-        }
-
-        // update menu in window
-        if (this->m_pParent->m_hParentWindow) {
-            DrawMenuBar(this->m_pParent->m_hParentWindow);
+        if (this->m_pParent.m_hParentWindow) {
+            DrawMenuBar(this->m_pParent.m_hParentWindow);
         }
     }
     TH_LEAVE_FUNCTION;
 }
-#endif
 
 uint32_t thMenuItemList::Size() {
     TH_ENTER_FUNCTION;

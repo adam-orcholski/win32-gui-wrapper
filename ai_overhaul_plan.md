@@ -34,7 +34,7 @@ Win32 class names are the `CreateWindowEx` / common-control class, or the primar
 | Push button | `BUTTON` + `BS_PUSHBUTTON` | `thButton` | Wrapped | Click and BN_* events. `DefaultPushStyle`. Extra BS_* styles compiled out. |
 | Check box | `BUTTON` + `BS_AUTOCHECKBOX` | `thCheckBox` | Partial | Create + click events. No Checked get/set (`BM_GETCHECK` / `BM_SETCHECK`). |
 | Radio button | `BUTTON` + `BS_AUTORADIOBUTTON` | `thRadioButton` | Partial | Create + click events. No group (`WS_GROUP`) helper, no Checked. |
-| Group box | `BUTTON` + `BS_GROUPBOX` | `thGroupBox` | Partial | Create + caption. No child grouping API. |
+| Group box | `BUTTON` + `BS_GROUPBOX` | `thGroupBox` | Wrapped | Create + caption. Visual frame only; children are parented to the form. |
 | Command link | `BUTTON` + `BS_COMMANDLINK` | — | Missing | Vista+. |
 | Split button | `BUTTON` + `BS_SPLITBUTTON` | — | Missing | |
 | Owner-drawn button | `BUTTON` + `BS_OWNERDRAW` | — | Missing | |
@@ -52,8 +52,8 @@ Win32 class names are the `CreateWindowEx` / common-control class, or the primar
 
 | Win32 object | Win32 class / API | Wrapper | Status | Notes |
 |--------------|-------------------|---------|--------|-------|
-| Toolbar | `ToolbarWindow32` | `thToolbar` / `thToolbarItem` | Partial | Text items and `OnClick`. Flat + tooltips. No images, states, insert/remove, separators as first-class, or embedded controls. |
-| List view | `SysListView32` (`WC_LISTVIEW`) | `thListView` | Partial | Columns, items, subitems, `SetView`. Full-row select. No events, images, checkboxes, sort, edit labels, or virtual mode. ICC init uses `ICC_BAR_CLASSES` (wrong for list-view). |
+| Toolbar | `ToolbarWindow32` | `thToolbar` / `thToolbarItem` | Wrapped | Text items, `OnClick`, insert/remove, `L"-"` separator, enable/check, image index, `SetImageList`. No embedded controls. |
+| List view | `SysListView32` (`WC_LISTVIEW`) | `thListView` | Partial | Columns, items, subitems, `SetView`, `GetText`, `OnItemSelect` / `OnDoubleClick`, `SetImageList`. No checkboxes, sort, edit labels, or virtual mode. |
 | Tree view | `SysTreeView32` | — | Missing | |
 | Header | `SysHeader32` | — | Missing | Used internally by list-view. |
 | Tab control | `SysTabControl32` | — | Missing | |
@@ -71,7 +71,7 @@ Win32 class names are the `CreateWindowEx` / common-control class, or the primar
 | SysLink / hyperlink | `SysLink` | — | Missing | |
 | Pager | `SysPager` | — | Missing | |
 | Native font control | `SysNativeFontCtl` | — | Missing | |
-| Image list | `ImageList_*` | `thImageList` | Stub | Creates/destroys `HIMAGELIST`. `AddIcon` commented. Not in `thWin32App.h`. Unused by list-view/toolbar. |
+| Image list | `ImageList_*` | `thImageList` | Wrapped | Create/destroy, `AddIcon` / `AddBitmap`. Attach via `thListView::SetImageList` and `thToolbar::SetImageList`. |
 
 ## Rich text and grids
 
@@ -85,9 +85,9 @@ Win32 class names are the `CreateWindowEx` / common-control class, or the primar
 
 | Win32 object | Win32 class / API | Wrapper | Status | Notes |
 |--------------|-------------------|---------|--------|-------|
-| Menu bar | `CreateMenu` / `SetMenu` | `thMenu` | Partial | Items add, text, submenu, `OnClick`. `thForm::SetMenu`. No insert/remove, check, enable, or bitmaps. |
-| Popup / context menu | `CreatePopupMenu` / `TrackPopupMenu` | `thPopupMenu` | Partial | Show at point; `thWindow::PopupMenu`. Same item limits as menu bar. |
-| Menu item | `AppendMenu` / `MENUITEMINFO` | `thMenuItem` | Partial | Text, submenu, click. Bitmap code compiled out. |
+| Menu bar | `CreateMenu` / `SetMenu` | `thMenu` | Partial | Items add/remove, text, submenu, `OnClick`, enable, check. `thForm::SetMenu`. No insert or bitmaps. |
+| Popup / context menu | `CreatePopupMenu` / `TrackPopupMenu` | `thPopupMenu` | Partial | Show at point; `thWindow::PopupMenu`. Same item API as menu bar. |
+| Menu item | `AppendMenu` / `MENUITEMINFO` | `thMenuItem` | Partial | Text, submenu, click, enable, check. Bitmap code compiled out. |
 | Accelerator table | `CreateAcceleratorTable` / `TranslateAccelerator` | — | Missing | Called out in README. |
 | Icon | `LoadImage` / `HICON` | — | Missing | `thIcon` sketched in comments in `thImageList.h`. |
 | Cursor | `HCURSOR` | — | Missing | |
@@ -160,7 +160,7 @@ thObject
 │   └── thPopupMenu
 ├── thMenuItem
 ├── thToolbarItem
-└── thImageList             (stub)
+└── thImageList
 
 not thObject:
   thWin32App, thCommonDialog / thOpenDialog, thFile, thFont, thLogger / thWin32Logger
@@ -256,7 +256,7 @@ Findings from `code/src` and `code/inc` (not comments-only). Severity: **blocker
 
 #### Low / API gaps already in the coverage tables
 
-Check/radio have no `Checked`. Combo is dropdown-list only. List-view has no events or `GetText`. Toolbar has no images or remove. Menu has no enable/check/remove. StringGrid hardcodes 4×16 and disables edit. `thImageList` is create/destroy only. `thRichEdit` is Scintilla with a hardcoded C++ lexer.
+StringGrid hardcodes 4×16 and disables edit. `thRichEdit` is Scintilla with a hardcoded C++ lexer. Phase 2 wrapper gaps (check, edit, combo, list, toolbar, menu, image list) are filled.
 
 ### Improvements (design, not bugs)
 
@@ -351,15 +351,15 @@ EXPECT_TRUE(clicked);
 
 Work per control, each with a test from phase 1 extended in the same PR.
 
-1. **CheckBox / RadioButton:** `Checked` get/set (`BM_GETCHECK`/`BM_SETCHECK`). Radio group: first in a group gets `WS_GROUP`, or `thRadioGroup`.
-2. **Edit / Memo:** read-only, password, max length, selection, `ES_AUTOHSCROLL`. Turn on `OnKeyDown`.
-3. **ComboBox:** style enum (list / dropdown / simple). Keep current default (list) so examples stay valid.
-4. **ListBox:** after B7, multi-select optional.
-5. **ListView:** `OnItemSelect`, `OnDoubleClick`; `GetText` on item/subitem; correct ICC; optional checkboxes/images.
-6. **ImageList:** `AddIcon`/`AddBitmap`, destroy; attach to list-view and toolbar.
-7. **Toolbar:** insert/remove, separator, image index; `TB_BUTTONSTRUCTSIZE` once per toolbar, not per item.
-8. **Menu:** enable, check, remove, bitmap optional.
-9. **GroupBox:** only a visual parent; document that children are still parented to the form (Win32 group box is not a real container).
+1. **CheckBox / RadioButton:** `Checked` get/set (`BM_GETCHECK`/`BM_SETCHECK`). Radio group: first in a group gets `WS_GROUP`, or `thRadioGroup`. **Done** (`GetChecked` / `SetChecked`; radio group helper still open).
+2. **Edit / Memo:** read-only, password, max length, selection, `ES_AUTOHSCROLL`. Turn on `OnKeyDown`. **Done**.
+3. **ComboBox:** style enum (list / dropdown / simple). Keep current default (list) so examples stay valid. **Done**.
+4. **ListBox:** after B7, multi-select optional. **Done**.
+5. **ListView:** `OnItemSelect`, `OnDoubleClick`; `GetText` on item/subitem; correct ICC; optional checkboxes/images. **Done** except checkboxes/sort/edit-labels.
+6. **ImageList:** `AddIcon`/`AddBitmap`, destroy; attach to list-view and toolbar. **Done**.
+7. **Toolbar:** insert/remove, separator, image index; `TB_BUTTONSTRUCTSIZE` once per toolbar, not per item. **Done**.
+8. **Menu:** enable, check, remove, bitmap optional. **Done** (bitmap still out).
+9. **GroupBox:** only a visual parent; document that children are still parented to the form (Win32 group box is not a real container). **Done**.
 
 ---
 

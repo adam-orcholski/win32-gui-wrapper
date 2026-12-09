@@ -14,5 +14,6 @@ form->PopupMenu = popup;
 | You use | How |
 |---------|-----|
 | `Items.Add` / `OnClick` | Caption and pick |
+| `Items.Remove` / `SetEnabled` / `SetChecked` | Same as [thMenu](thMenu.md) |
 | `window->PopupMenu` | Right-click on that window |
 | `Show(window, point)` | Show at a point |

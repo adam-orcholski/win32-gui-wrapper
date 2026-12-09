@@ -4,6 +4,15 @@
 
 class thComboBox : public thWindow
 {
+public:
+    // CBS_* type is fixed at CreateWindowEx. Default matches existing examples.
+    enum class eStyle
+    {
+        list,      // CBS_DROPDOWNLIST — pick only
+        dropdown,  // CBS_DROPDOWN — editable plus list
+        simple     // CBS_SIMPLE — always-open list
+    };
+
 protected:
     virtual int             getDebugIndex();
 private:
@@ -15,8 +24,10 @@ private:
     LRESULT                 processNotifyMessage(HWND, UINT, WPARAM, LPARAM);
 public:
                             thComboBox() = delete;
-                            thComboBox(thWindow * a_pParent, int a_posX = CW_USEDEFAULT, int a_posY = CW_USEDEFAULT);
+                            thComboBox( thWindow * a_pParent, int a_posX = CW_USEDEFAULT, int a_posY = CW_USEDEFAULT, eStyle a_style = eStyle::list);
                             ~thComboBox();
+
+    eStyle                  GetStyle() const;
 
     thComboBoxItems         Items;
     

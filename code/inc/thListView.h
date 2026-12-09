@@ -4,6 +4,8 @@
 #include "thListViewItem.h"
 #include "thItemList.h"
 
+class thImageList;
+
 class thListView : public thWindow
 {
 public:
@@ -14,6 +16,13 @@ public:
         view_list,
         view_smallicon,
         view_tile
+    };
+
+    enum class eImageList
+    {
+        normal,
+        smallicon,
+        state
     };
 protected:
     virtual int                     getDebugIndex();
@@ -31,4 +40,8 @@ public:
     thItemList< thListViewItem, thListView>      Items;
 
     void                            SetView( eViewType_t a_eViewType);
+    void                            SetImageList( thImageList * a_list, eImageList a_kind = eImageList::smallicon);
+
+    thEventCallbackFunc_t           OnItemSelect{ nullptr};
+    thEventCallbackFunc_t           OnDoubleClick{ nullptr};
 };

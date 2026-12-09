@@ -166,6 +166,8 @@
     <ClCompile Include="src\test_thEditBox.cpp" />
     <ClCompile Include="src\test_thFile.cpp" />
     <ClCompile Include="src\test_thForm.cpp" />
+    <ClCompile Include="src\test_thGroupBox.cpp" />
+    <ClCompile Include="src\test_thImageList.cpp" />
     <ClCompile Include="src\test_thItemList.cpp" />
     <ClCompile Include="src\test_thLabel.cpp" />
     <ClCompile Include="src\test_thListBox.cpp" />

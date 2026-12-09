@@ -11,6 +11,8 @@ void test_thComboBox()
 
     thComboBox combo( &form, 10, 10);
     CHECK( combo.GetHandle() != NULL);
+    CHECK( thComboBox::eStyle::list == combo.GetStyle());
+    CHECK( CBS_DROPDOWNLIST == ( GetWindowLongPtr( combo.GetHandle(), GWL_STYLE) & CBS_DROPDOWNLIST));
     CHECK( 0 == combo.Items.GetCount());
 
     combo.Items.Add( TEXT( "alpha"));
@@ -25,4 +27,15 @@ void test_thComboBox()
 
     combo.Items.Remove( 0);
     CHECK( 2 == combo.Items.GetCount());
+
+    thComboBox editable( &form, 10, 80, thComboBox::eStyle::dropdown);
+    CHECK( thComboBox::eStyle::dropdown == editable.GetStyle());
+    editable.Items.Add( TEXT( "typed"));
+    editable.Text = TEXT( "hello");
+    CHECK( static_cast< thString>( editable.Text) == TEXT( "hello"));
+
+    thComboBox simple( &form, 10, 150, thComboBox::eStyle::simple);
+    CHECK( thComboBox::eStyle::simple == simple.GetStyle());
+    simple.Items.Add( TEXT( "a"));
+    CHECK( 1 == simple.Items.GetCount());
 }

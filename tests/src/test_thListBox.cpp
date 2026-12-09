@@ -37,4 +37,20 @@ void test_thListBox()
 
     list.Items.Remove( 0);
     CHECK( 2 == list.Items.GetCount());
+
+    CHECK( thListBox::eSelectMode::single == list.GetSelectMode());
+
+    thListBox multi( &form, 180, 10, thListBox::eSelectMode::multiple);
+    multi.Width = 160;
+    multi.Height = 80;
+    CHECK( thListBox::eSelectMode::multiple == multi.GetSelectMode());
+    multi.Items.Add( TEXT( "a"));
+    multi.Items.Add( TEXT( "b"));
+    multi.Items.Add( TEXT( "c"));
+    multi.SetSelected( 0, true);
+    multi.SetSelected( 2, true);
+    CHECK( multi.GetSelected( 0));
+    CHECK( false == multi.GetSelected( 1));
+    CHECK( multi.GetSelected( 2));
+    CHECK( 2 == multi.GetSelectedCount());
 }

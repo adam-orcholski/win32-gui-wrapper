@@ -14,6 +14,9 @@ form->SetMenu(menu);
 | You use | How |
 |---------|-----|
 | `Items.Add(text)` | Item caption; `L"-"` is a separator |
+| `Items.Remove(index)` | Delete an item |
 | `item->Text` | Change caption |
 | `item->SubMenu = otherMenu` | Nested menu |
 | `item->OnClick` | Menu pick |
+| `item->SetEnabled` / `GetEnabled` | Enable state |
+| `item->SetChecked` / `GetChecked` | Check mark |

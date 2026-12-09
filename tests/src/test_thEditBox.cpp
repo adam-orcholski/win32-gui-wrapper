@@ -15,6 +15,31 @@ void test_thEditBox()
     edit.Text = TEXT( "hello");
     CHECK( static_cast< thString>( edit.Text) == TEXT( "hello"));
 
+    const LONG_PTR style = GetWindowLongPtr( edit.GetHandle(), GWL_STYLE);
+    CHECK( 0 != ( style & ES_AUTOHSCROLL));
+
+    CHECK( false == edit.GetReadOnly());
+    edit.SetReadOnly( true);
+    CHECK( edit.GetReadOnly());
+    edit.SetReadOnly( false);
+    CHECK( false == edit.GetReadOnly());
+
+    CHECK( false == edit.GetPassword());
+    edit.SetPassword( true);
+    CHECK( edit.GetPassword());
+    edit.SetPassword( false);
+    CHECK( false == edit.GetPassword());
+
+    edit.SetMaxLength( 5);
+    CHECK( 5 == edit.GetMaxLength());
+
+    edit.SetSelection( 1, 4);
+    uint32_t selStart = 0;
+    uint32_t selEnd = 0;
+    edit.GetSelection( selStart, selEnd);
+    CHECK( 1 == selStart);
+    CHECK( 4 == selEnd);
+
     edit.SetCaretPosition( 5);
 
     bool key = false;

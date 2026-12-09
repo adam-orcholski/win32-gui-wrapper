@@ -29,5 +29,23 @@ void test_thMenu()
     thTestPump::Drain();
     CHECK( clicked);
 
+    CHECK( menu.Items[ 0]->GetEnabled());
+    menu.Items[ 0]->SetEnabled( false);
+    CHECK( false == menu.Items[ 0]->GetEnabled());
+    menu.Items[ 0]->SetEnabled( true);
+    CHECK( menu.Items[ 0]->GetEnabled());
+
+    CHECK( false == menu.Items[ 1]->GetChecked());
+    menu.Items[ 1]->SetChecked( true);
+    CHECK( menu.Items[ 1]->GetChecked());
+    menu.Items[ 1]->SetChecked( false);
+    CHECK( false == menu.Items[ 1]->GetChecked());
+
+    menu.Items.Add( TEXT( "Extra"));
+    CHECK( 3 == menu.Items.Size());
+    menu.Items.Remove( 2);
+    CHECK( 2 == menu.Items.Size());
+    CHECK( 2 == GetMenuItemCount( menu.m_hMenuHandle));
+
     form.ClearMenu();
 }

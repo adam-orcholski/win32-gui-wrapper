@@ -15,7 +15,24 @@ int thListBox::m_indexPool = 1;
 LRESULT CALLBACK ChildWindProc(HWND, UINT, WPARAM, LPARAM, UINT_PTR, DWORD_PTR);
 
 /* Definitions */
-thListBox::thListBox(thWindow * a_pParent, int a_posX, int a_posY)
+namespace
+{
+    DWORD listBoxSelectStyle( thListBox::eSelectMode a_mode)
+    {
+        switch ( a_mode)
+        {
+        case thListBox::eSelectMode::multiple:
+            return LBS_MULTIPLESEL;
+        case thListBox::eSelectMode::extended:
+            return LBS_EXTENDEDSEL;
+        case thListBox::eSelectMode::single:
+        default:
+            return 0;
+        }
+    }
+}
+
+thListBox::thListBox(thWindow * a_pParent, int a_posX, int a_posY, eSelectMode a_selectMode)
     :
     thWindow(a_pParent, a_posX, a_posY)
 {
@@ -28,7 +45,7 @@ thListBox::thListBox(thWindow * a_pParent, int a_posX, int a_posY)
     this->m_sWindowArgs.dwExStyle =     WS_EX_CLIENTEDGE;
     this->m_sWindowArgs.lpClassName =   WIN32_CLASS_NAME;
     this->m_sWindowArgs.lpWindowName =  DEFAULT_TEXT;
-    this->m_sWindowArgs.dwStyle =       WS_TABSTOP | WS_VISIBLE | WS_CHILD | WS_VSCROLL | LBS_NOTIFY | LBS_NOINTEGRALHEIGHT;
+    this->m_sWindowArgs.dwStyle =       WS_TABSTOP | WS_VISIBLE | WS_CHILD | WS_VSCROLL | LBS_NOTIFY | LBS_NOINTEGRALHEIGHT | listBoxSelectStyle( a_selectMode);
     this->m_sWindowArgs.nWidth =        DEFAULT_WIDTH;
     this->m_sWindowArgs.nHeight =       DEFAULT_HEIGHT;
     this->m_sWindowArgs.hMenu =         reinterpret_cast<HMENU>(this->m_id);;
@@ -58,6 +75,61 @@ int thListBox::getDebugIndex()
     this->m_indexPool++;
     TH_LEAVE_OBJECT_FUNCTION;
     return dReturn;
+}
+
+thListBox::eSelectMode thListBox::GetSelectMode() const
+{
+    const LONG_PTR style = GetWindowLongPtr( m_hWinHandle, GWL_STYLE);
+
+    if ( style & LBS_EXTENDEDSEL)
+    {
+        return eSelectMode::extended;
+    }
+
+    if ( style & LBS_MULTIPLESEL)
+    {
+        return eSelectMode::multiple;
+    }
+
+    return eSelectMode::single;
+}
+
+bool thListBox::GetSelected( int a_index) const
+{
+    const LRESULT result = SendMessage( m_hWinHandle, LB_GETSEL, a_index, 0);
+
+    return result > 0;
+}
+
+void thListBox::SetSelected( int a_index, bool a_selected)
+{
+    if ( eSelectMode::single == GetSelectMode())
+    {
+        if ( a_selected)
+        {
+            SendMessage( m_hWinHandle, LB_SETCURSEL, a_index, 0);
+        }
+        else if ( a_index == SendMessage( m_hWinHandle, LB_GETCURSEL, 0, 0))
+        {
+            SendMessage( m_hWinHandle, LB_SETCURSEL, static_cast< WPARAM>( -1), 0);
+        }
+
+        return;
+    }
+
+    SendMessage( m_hWinHandle, LB_SETSEL, a_selected ? TRUE : FALSE, a_index);
+}
+
+int thListBox::GetSelectedCount() const
+{
+    if ( eSelectMode::single == GetSelectMode())
+    {
+        return ( LB_ERR == SendMessage( m_hWinHandle, LB_GETCURSEL, 0, 0)) ? 0 : 1;
+    }
+
+    const LRESULT count = SendMessage( m_hWinHandle, LB_GETSELCOUNT, 0, 0);
+
+    return ( LB_ERR == count) ? 0 : static_cast< int>( count);
 }
 
 // all msgs: https://msdn.microsoft.com/en-us/library/windows/desktop/ff485968%28v=vs.85%29.aspx

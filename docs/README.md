@@ -41,5 +41,5 @@ Each object page has a schematic picture and the settings you actually use (capt
 | [thStringGrid](objects/thStringGrid.md) | SimpleGrid |
 | [thOpenDialog](objects/thOpenDialog.md) | Open-file dialog |
 | [thFont](objects/thFont.md) | Window font |
-| [thImageList](objects/thImageList.md) | Image list (stub) |
+| [thImageList](objects/thImageList.md) | Image list |
 | [thFile](objects/thFile.md) | File I/O helper |

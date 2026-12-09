@@ -15,4 +15,8 @@ edit->OnKeyDown = [](thObject *, thEventParams_t) { return 0; };
 | `Text` | Contents |
 | `Font` | Inherited |
 | `SetCaretPosition(n)` | Move caret |
+| `SetReadOnly` / `GetReadOnly` | Prevent typing (`EM_SETREADONLY`) |
+| `SetPassword` / `GetPassword` | Mask characters (`*`) |
+| `SetMaxLength` / `GetMaxLength` | Limit text length |
+| `SetSelection` / `GetSelection` | Selected range |
 | `OnKeyDown` | Key press |

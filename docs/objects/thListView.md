@@ -16,8 +16,11 @@ view->SetView(thListView::eViewType_t::view_details);
 |---------|-----|
 | `Columns.Add` | Header caption |
 | `Items.Add` | Row text (column 0) |
-| `Items[i].SetText` / `SubItems[c].SetText` | Cell text |
+| `Items[i].SetText` / `GetText` | Column 0 text |
+| `SubItems[c].SetText` / `GetText` | Other columns |
 | `SetView(...)` | details / icon / list / tile |
+| `SetImageList` | `thImageList` (smallicon / normal / state) |
+| `Items[i].SetImageIndex` / `GetImageIndex` | Row icon |
+| `OnItemSelect` | Row became selected |
+| `OnDoubleClick` | Double-click a row |
 | `Font` | Inherited |
-
-No select/double-click callbacks yet.

@@ -4,7 +4,7 @@ Working log for `feature/ai_overhaul`. Plan: [`ai_overhaul_plan.md`](ai_overhaul
 
 ## Current slice
 
-**Phase 1 Layer B** hidden-form tests are in. Phase 2 started with check/radio `GetChecked`/`SetChecked`. Next: remaining Phase 2 APIs (edit styles, combo styles, list-view events, menu/toolbar enable). Do not start new controls until those have tests.
+**Phase 2** existing wrappers are done (check/radio, edit/memo, combo, list-box, list-view, image list, toolbar, menu, group-box note). Next: Phase 3 missing controls, each with tests.
 
 ## Decisions
 
@@ -46,6 +46,14 @@ Working log for `feature/ai_overhaul`. Plan: [`ai_overhaul_plan.md`](ai_overhaul
 | Phase 1 tests Layer A | done (CHECK harness, no gtest fetch) |
 | Phase 1 tests Layer B | done (hidden form + `thTestPump::Drain`) |
 | I5 check/radio Checked | done (`GetChecked` / `SetChecked`) |
+| Phase 2 edit/memo | done (read-only, password, max length, selection, `ES_AUTOHSCROLL`, memo `OnKeyDown`) |
+| Phase 2 combo style | done (`eStyle` list/dropdown/simple at create; default list) |
+| Phase 2 list-box multi | done (`eSelectMode`, `GetSelected`/`SetSelected`) |
+| Phase 2 list-view GetText/events | done |
+| Phase 2 ImageList | done (`AddIcon` / `AddBitmap`, attach to list-view and toolbar) |
+| Phase 2 toolbar | done (insert/remove, `L"-"` separator, image index, enable/check, `TB_BUTTONSTRUCTSIZE` once) |
+| Phase 2 menu | done (enable, check, remove) |
+| Phase 2 group box | done (docs + test: children parented to the form) |
 
 ## Build
 
@@ -65,6 +73,6 @@ GitHub Actions `.github/workflows/ci.yml`: job `build` (Debug and Release x64 of
 
 ## Follow-ups
 
-- Phase 2: edit/memo styles, combo dropdown vs list, list-view events/`GetText`, toolbar insert/remove, menu enable/check.
+- Phase 3: StatusBar, Tooltip, Progress, Trackbar, Tab, TreeView.
 - List-view `Remove` should `ListView_DeleteItem` / `DeleteColumn`.
 - `g_forms` / `g_pMDI_client` into `thWin32App` (M1, phase 5).

@@ -33,14 +33,16 @@ Layer B (hidden `thForm`, `thTestPump::Drain`):
 | `src/test_thCheckBox.cpp` | `GetChecked` / `SetChecked`, `OnClick` |
 | `src/test_thRadioButton.cpp` | two radios, `OnClick` |
 | `src/test_thLabel.cpp` | `Text` get/set |
-| `src/test_thEditBox.cpp` | `Text`, caret, `OnKeyDown` |
-| `src/test_thMemo.cpp` | multiline text, `ScrollDown` |
-| `src/test_thComboBox.cpp` | items Add/Remove/index/GetText |
-| `src/test_thListBox.cpp` | items, `OnSelectionChange` |
-| `src/test_thListView.cpp` | columns, items, subitem text, `SetView` |
-| `src/test_thMenu.cpp` | items, `WM_COMMAND` click |
+| `src/test_thEditBox.cpp` | `Text`, caret, `OnKeyDown`, read-only, password, max length, selection |
+| `src/test_thMemo.cpp` | multiline text, `ScrollDown`, read-only, max length, selection, `OnKeyDown` |
+| `src/test_thComboBox.cpp` | items Add/Remove/index/GetText, `eStyle` list/dropdown/simple |
+| `src/test_thListBox.cpp` | items, `OnSelectionChange`, multi-select |
+| `src/test_thListView.cpp` | columns, items, `GetText`, `OnItemSelect`, `OnDoubleClick` |
+| `src/test_thMenu.cpp` | items, `WM_COMMAND` click, enable/check/remove |
 | `src/test_thPopupMenu.cpp` | create, command routing |
-| `src/test_thToolbar.cpp` | items, click |
+| `src/test_thToolbar.cpp` | items, click, insert/remove, separator, enable/check, image index |
+| `src/test_thImageList.cpp` | `AddIcon` / `AddBitmap`, attach to list-view and toolbar |
+| `src/test_thGroupBox.cpp` | caption; children parented to the form |
 | `src/test_thAnchors.cpp` | right stretch, top-unanchored Y |
 | `src/test_thMDI.cpp` | client + child, cascade/tile |
 | `src/test_lifetime.cpp` | `unique_ptr` reset destroys HWND |

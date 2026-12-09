@@ -15,3 +15,7 @@ memo->ScrollDown();
 | `Text` | Full text |
 | `Font` | Inherited |
 | `ScrollDown()` | Jump to the bottom |
+| `SetReadOnly` / `GetReadOnly` | Prevent typing |
+| `SetMaxLength` / `GetMaxLength` | Limit text length |
+| `SetSelection` / `GetSelection` | Selected range |
+| `OnKeyDown` | Key press |
