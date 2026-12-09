@@ -1,6 +1,6 @@
 # Tests
 
-Console target `win32_gui_tests`. Layer A (no HWND) and Layer B (hidden forms) both run in this process. Do not call `thWin32App::Run()`.
+Console target `win32_gui_tests`. Layer A (no HWND) and Layer B (hidden forms) both run in this process. Tests omit `thWin32App::Run()`.
 
 ## Build and run
 
@@ -42,6 +42,7 @@ Layer B (hidden `thForm`, `thTestPump::Drain`):
 | `src/test_thPopupMenu.cpp` | create, command routing |
 | `src/test_thToolbar.cpp` | items, click, insert/remove, separator, enable/check, image index |
 | `src/test_thStatusBar.cpp` | parts, text, bottom/right anchors |
+| `src/test_thTooltip.cpp` | `AddTool` / `SetText` / `GetText` / `RemoveTool` |
 | `src/test_thImageList.cpp` | `AddIcon` / `AddBitmap`, attach to list-view and toolbar |
 | `src/test_thGroupBox.cpp` | caption; children parented to the form |
 | `src/test_thAnchors.cpp` | right stretch, top-unanchored Y |

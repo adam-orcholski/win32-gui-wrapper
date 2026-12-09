@@ -11,7 +11,7 @@ button->Width = 80;
 button->OnClick = [](thObject *, thEventParams_t) { return 0; };
 ```
 
-| You use | How |
+| API | Description |
 |---------|-----|
 | `Text` | Caption |
 | `Font` | Inherited |

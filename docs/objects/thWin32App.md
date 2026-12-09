@@ -18,7 +18,7 @@ int main()
 }
 ```
 
-| You use | How |
+| API | Description |
 |---------|-----|
 | `Run()` | Pump messages until quit |
 | `Terminate(code)` | `PostQuitMessage` |

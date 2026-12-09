@@ -12,7 +12,7 @@ if (dlg.Show(form)) {
 }
 ```
 
-| You use | How |
+| API | Description |
 |---------|-----|
 | `Filter.Add(thDialogFilterItem(name, pattern))` | File types |
 | `Show(parent)` | Modal; `true` if OK |

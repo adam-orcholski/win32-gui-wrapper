@@ -12,6 +12,7 @@
 #include "thComboBox.h"
 #include "thToolbar.h"
 #include "thStatusBar.h"
+#include "thTooltip.h"
 #include "thMDIClient.h"
 #include "thMDIChild.h"
 #include "thEditBox.h"

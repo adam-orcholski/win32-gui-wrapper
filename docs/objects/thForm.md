@@ -16,7 +16,7 @@ form->OnDestroy = [](thObject *, thEventParams_t) { return 1; };
 form->Show();
 ```
 
-| You use | How |
+| API | Description |
 |---------|-----|
 | `Text` | Title bar caption |
 | `Width` / `Height` | Client size |

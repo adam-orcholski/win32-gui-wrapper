@@ -10,7 +10,7 @@ label->Text = L"Name:";
 label->Width = 80;
 ```
 
-| You use | How |
+| API | Description |
 |---------|-----|
 | `Text` | Caption |
 | `Font` | Inherited |

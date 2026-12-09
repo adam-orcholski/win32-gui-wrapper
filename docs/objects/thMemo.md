@@ -12,7 +12,7 @@ memo->OnKeyDown = [](thObject *, thEventParams_t) { return 0; };
 memo->ScrollDown();
 ```
 
-| You use | How |
+| API | Description |
 |---------|-----|
 | `Text` | Full text |
 | `Font` | Inherited |

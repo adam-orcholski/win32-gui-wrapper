@@ -126,6 +126,9 @@
     <ClCompile Include="..\code\src\thToolbar.cpp">
       <Filter>code\src</Filter>
     </ClCompile>
+    <ClCompile Include="..\code\src\thTooltip.cpp">
+      <Filter>code\src</Filter>
+    </ClCompile>
     <ClCompile Include="..\code\src\thWidth.cpp">
       <Filter>code\src</Filter>
     </ClCompile>
@@ -219,6 +222,9 @@
       <Filter>code\inc</Filter>
     </ClInclude>
     <ClInclude Include="..\code\inc\thToolbar.h">
+      <Filter>code\inc</Filter>
+    </ClInclude>
+    <ClInclude Include="..\code\inc\thTooltip.h">
       <Filter>code\inc</Filter>
     </ClInclude>
     <ClInclude Include="..\code\inc\thTypes.h">

@@ -12,7 +12,7 @@ size_t n = 0;
 file.Read(buf, sizeof(buf), n);
 ```
 
-| You use | How |
+| API | Description |
 |---------|-----|
 | `Open` / `Read` / `Write` / `Close` | I/O |
 | `GetFileName` / `GetFilePath` | Path parts |

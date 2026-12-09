@@ -12,7 +12,7 @@ child->Height = 240;
 child->OnClose = [](thObject *, thEventParams_t) { return 0; };
 ```
 
-| You use | How |
+| API | Description |
 |---------|-----|
 | `Text` | Caption |
 | `Width` / `Height` | Client size |

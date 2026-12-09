@@ -4,14 +4,14 @@ Working log for `feature/ai_overhaul`. Plan: [`ai_overhaul_plan.md`](ai_overhaul
 
 ## Current slice
 
-**Phase 3** `thStatusBar` is in. Next: Tooltip, Progress, Trackbar, Tab, TreeView, each with tests.
+**Phase 3.** `thStatusBar` and `thTooltip` are complete. Remaining in this phase: Progress, Trackbar, Tab, TreeView, each with tests.
 
 ## Decisions
 
 | Topic | Choice |
 |-------|--------|
 | `AdjustWindowRectEx` | Skip when width or height is `CW_USEDEFAULT` (toolbar). `bMenu` is true only for non-child windows that already have an `HMENU` (forms set menu after create, so first create stays `FALSE`). |
-| `thItemList::Remove` | Bounds-checked `erase(begin() + i)`. List-view/column native rows are **not** deleted here; that stays with a later list-view API pass. |
+| `thItemList::Remove` | Bounds-checked `erase(begin() + i)`. List-view and column native rows are not deleted by this call; that belongs to a later list-view API pass. |
 | Open-dialog filter | `std::vector<TCHAR>` with an explicit trailing extra `\0`. Default `All Files` / `*.*` is a `TCHAR` blob, never a `thString`. |
 | `OnDestroy` / `Run` | Non-zero `OnDestroy` is both “quit” and the process exit code (`PostQuitMessage(result)`). `Run` returns `msg.wParam`. `GetMessage == -1` returns `-1`. |
 | `WM_KEYDOWN` | Dispatched. No callback → return 0 so `DefSubclassProc` still types into the edit. |
@@ -55,10 +55,11 @@ Working log for `feature/ai_overhaul`. Plan: [`ai_overhaul_plan.md`](ai_overhaul
 | Phase 2 menu | done (enable, check, remove) |
 | Phase 2 group box | done (docs + test: children parented to the form) |
 | Phase 3 StatusBar | done (parts, text, size grip, bottom/right anchors) |
+| Phase 3 Tooltip | done (`AddTool` / `SetText` / `GetText` / `RemoveTool`) |
 
 ## Build
 
-VS 18 on this machine has toolset `v145`; projects were pinned to `v143` (MSB8020). All `.vcxproj` files now use `$(DefaultPlatformToolset)` so VS 2022 and VS 18 both pick their default. Debug|x64 solution build succeeded.
+Visual Studio 18 Community defaults to toolset `v145`. Projects were pinned to `v143` (MSB8020). All `.vcxproj` files use `$(DefaultPlatformToolset)` so VS 2022 and VS 18 each pick their default. Debug|x64 solution build succeeded.
 
 ## Tests and CI
 
@@ -74,6 +75,6 @@ GitHub Actions `.github/workflows/ci.yml`: job `build` (Debug and Release x64 of
 
 ## Follow-ups
 
-- Phase 3: Tooltip, Progress, Trackbar, Tab, TreeView.
+- Phase 3: Progress, Trackbar, Tab, TreeView.
 - List-view `Remove` should `ListView_DeleteItem` / `DeleteColumn`.
 - `g_forms` / `g_pMDI_client` into `thWin32App` (M1, phase 5).

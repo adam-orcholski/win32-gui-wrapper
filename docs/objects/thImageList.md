@@ -2,7 +2,7 @@
 
 ![thImageList](../images/thImageList.svg)
 
-Shared icon/bitmap list. Keep the list alive while a list-view or toolbar uses it.
+Shared icon/bitmap list. The list must remain alive while a list-view or toolbar uses it.
 
 ```cpp
 thImageList * icons = new thImageList(16, 16);
@@ -11,9 +11,9 @@ toolbar->SetImageList(icons);
 view->SetImageList(icons);
 ```
 
-| You use | How |
+| API | Description |
 |---------|-----|
-| `thImageList(cx, cy)` | Size of each image (default 24×24) |
+| `thImageList(cx, cy)` | Size of each image (default 24Ã—24) |
 | `AddIcon(HICON)` | Append an icon; returns index |
 | `AddBitmap(HBITMAP, mask)` | Append a bitmap; returns index |
 | `GetCount()` | Number of images |

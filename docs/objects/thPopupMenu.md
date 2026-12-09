@@ -12,7 +12,7 @@ popup->Items[0]->OnClick = [](thObject *, thEventParams_t) { return 0; };
 form->PopupMenu = popup;
 ```
 
-| You use | How |
+| API | Description |
 |---------|-----|
 | `Items.Add` / `OnClick` | Caption and pick |
 | `Items.Remove` / `SetEnabled` / `SetChecked` | Same as [thMenu](thMenu.md) |

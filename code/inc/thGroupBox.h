@@ -1,7 +1,7 @@
 #pragma once
 #include "thButton.h"
 
-// Frame only. Parent children to the form and place them on the frame.
+// Frame only. Child controls are parented to the form and placed on the frame.
 class thGroupBox : public thWindow
 {
 protected:

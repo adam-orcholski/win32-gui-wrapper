@@ -457,7 +457,7 @@ LRESULT thWindow::processMessage( HWND a_hwnd, UINT a_uMsg, WPARAM a_wParam, LPA
     return result;
 }
 
-// Pass command message to children by HWND (M9). Do not SendMessage back to the child.
+// Pass command messages to children by HWND (M9). Messages are not sent back to the child.
 LRESULT thWindow::processCommandMessage( HWND a_hwnd, UINT a_uMsg, WPARAM a_wParam, LPARAM a_lParam)
 {
     TH_ENTER_OBJECT_FUNCTION;

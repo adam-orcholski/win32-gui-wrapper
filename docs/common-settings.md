@@ -26,4 +26,4 @@ button->Show();
 | `PopupMenu` | Right-click menu |
 | `OnDestroy` | Window gone; non-zero on a form quits `Run()` |
 
-`GetHandle()` is the raw `HWND` when you need Win32 directly.
+`GetHandle()` returns the raw `HWND` for direct Win32 calls.

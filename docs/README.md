@@ -15,7 +15,7 @@ This tree is the user-facing documentation. Older architecture diagrams live in 
 
 ## Object catalog
 
-Each object page has a schematic picture, a short sample, and the settings you actually use (caption, font, main callback). Pictures are Win32-classic SVGs in `docs/images/` (regenerate with `python docs/images/generate_object_pictures.py`).
+Each object page has a schematic picture, a short sample, and typical settings (caption, font, main callback). Pictures are Win32-classic SVGs in `docs/images/` (regenerate with `python docs/images/generate_object_pictures.py`).
 
 | Object | Role |
 |--------|------|
@@ -34,6 +34,7 @@ Each object page has a schematic picture, a short sample, and the settings you a
 | [thListView](objects/thListView.md) | Report list view |
 | [thToolbar](objects/thToolbar.md) | Toolbar |
 | [thStatusBar](objects/thStatusBar.md) | Status bar |
+| [thTooltip](objects/thTooltip.md) | Tooltip |
 | [thMenu](objects/thMenu.md) | Menu bar |
 | [thPopupMenu](objects/thPopupMenu.md) | Context menu |
 | [thMDIClient](objects/thMDIClient.md) | MDI client |

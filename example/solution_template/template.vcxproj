@@ -53,6 +53,7 @@
     <ClCompile Include="..\..\code\src\thString.cpp" />
     <ClCompile Include="..\..\code\src\thText.cpp" />
     <ClCompile Include="..\..\code\src\thToolbar.cpp" />
+    <ClCompile Include="..\..\code\src\thTooltip.cpp" />
     <ClCompile Include="..\..\code\src\thWidth.cpp" />
     <ClCompile Include="..\..\code\src\thWin32App.cpp" />
     <ClCompile Include="..\..\code\src\thWin32Logger.cpp" />
@@ -98,6 +99,7 @@
     <ClInclude Include="..\..\code\inc\thString.h" />
     <ClInclude Include="..\..\code\inc\thText.h" />
     <ClInclude Include="..\..\code\inc\thToolbar.h" />
+    <ClInclude Include="..\..\code\inc\thTooltip.h" />
     <ClInclude Include="..\..\code\inc\thTypes.h" />
     <ClInclude Include="..\..\code\inc\thWidth.h" />
     <ClInclude Include="..\..\code\inc\thWin32App.h" />

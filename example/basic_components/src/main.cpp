@@ -70,6 +70,7 @@ class SecondWindow
         std::unique_ptr< thCheckBox>    m_checkBox0;
         std::unique_ptr< thLabel>       m_label;
         std::unique_ptr< thStatusBar>   m_statusBar;
+        std::unique_ptr< thTooltip>     m_tooltip;
         
     private:
         thResult_t Form_onClose( thObject * pOwner, thEventParams_t info);
@@ -435,6 +436,11 @@ SecondWindow::SecondWindow( MyApplication & a_myApp) : m_myApp{ a_myApp}
     m_statusBar->SetParts( { 160, -1 });
     m_statusBar->SetText( 0, TEXT( "Ready"));
     m_statusBar->SetText( 1, TEXT( "Second Form"));
+
+    m_tooltip = std::make_unique< thTooltip>( m_mainForm.get());
+    m_tooltip->AddTool( m_checkBox0.get(), TEXT( "Toggle Wide Latin"));
+    m_tooltip->AddTool( m_radioButton0.get(), TEXT( "French Script MT"));
+    m_tooltip->AddTool( m_label.get(), TEXT( "Status text"));
 }
 
 // Hide window instead of destroying

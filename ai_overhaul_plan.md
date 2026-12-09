@@ -61,7 +61,7 @@ Win32 class names are the `CreateWindowEx` / common-control class, or the primar
 | Progress bar | `msctls_progress32` | — | Missing | |
 | Trackbar / slider | `msctls_trackbar32` | — | Missing | |
 | Up-down / spin | `msctls_updown32` | — | Missing | |
-| Tooltip | `tooltips_class32` | — | Missing | Toolbar requests `TBSTYLE_TOOLTIPS`; no `thTooltip`. |
+| Tooltip | `tooltips_class32` | `thTooltip` | Wrapped | `AddTool` / `SetText` / `GetText` / `RemoveTool` for any `thWindow`. |
 | Rebar | `ReBarWindow32` | — | Missing | |
 | Date-time picker | `SysDateTimePick32` | — | Missing | |
 | Month calendar | `SysMonthCal32` | — | Missing | |
@@ -154,6 +154,7 @@ thObject
 │   ├── thListView
 │   ├── thToolbar
 │   ├── thStatusBar
+│   ├── thTooltip
 │   ├── thRichEdit          (Scintilla)
 │   └── thStringGrid        (SimpleGrid)
 ├── thMenuCommon
@@ -169,7 +170,7 @@ not thObject:
 
 ## Overhaul plan
 
-Keep the event-driven, C++ Builder-style API (`form->Width`, `button->OnClick`). Fix correctness first, lock it with tests, then finish existing controls, then add missing ones. New features land with tests in the same change.
+The overhaul preserves the event-driven, C++ Builder-style API (`form->Width`, `button->OnClick`). Correctness first, then tests, then existing controls, then missing ones. New features land with tests in the same change.
 
 ### Goals
 
@@ -201,7 +202,7 @@ Keep the event-driven, C++ Builder-style API (`form->Width`, `button->OnClick`).
 | 7 | API modernization | Smart pointers, error policy, hide Win32 types. |
 | 8 | Documentation | `docs/` object pages, pictures, settings tables; update with every public API change. |
 
-Do not start phase 3 until phase 0–1 are in and phase 2 APIs have tests. User docs live in [`docs/`](docs/README.md) (started on this branch). Older PNG diagrams remain in `doc/`.
+Phases 0–2 complete with tests before Phase 3 controls. User docs live in [`docs/`](docs/README.md). Older PNG diagrams remain in `doc/`.
 
 ---
 
@@ -285,9 +286,9 @@ Layer A and Layer B live in `tests/win32_gui_tests` (CHECK macros, `thTestPump::
 #### Harness
 
 - Add a Google Test (or Catch2) console target `tests/win32_gui_tests` next to `msvc/Win32_gui.vcxproj` and CMake.
-- Link `Win32_gui.lib` (and ComCtl32). Keep Scintilla/SimpleGrid tests behind optional CMake options so the template-style build can run the core suite.
+- Link `Win32_gui.lib` (and ComCtl32). Scintilla/SimpleGrid tests stay behind optional CMake options so the template-style build can run the core suite.
 - Tests need an STA message queue. Helper: create a hidden `thForm`, `ShowWindow(SW_HIDE)`, pump with `PeekMessage` until idle (`thTestPump::Drain()`).
-- Do not use `thWin32App::Run()` (it blocks until quit). Drive messages from the test.
+- Tests omit `thWin32App::Run()` (it blocks until quit). Drive messages from the test harness.
 - Mark GUI tests `DISABLED_` or a `Gui` gtest filter if the CI agent has no interactive desktop; still run `thFile` / string / list helpers everywhere.
 - One test process. Destroy every HWND in `TearDown` so leaks show up as later failures.
 
@@ -369,7 +370,7 @@ Work per control, each with a test from phase 1 extended in the same PR.
 Add in this order (each is a `thWindow` subclass, ICC bit, events, test, example row in `basic_components`):
 
 1. `thStatusBar` (`msctls_statusbar32`) — parts, text, size grip; auto-anchor bottom. **Done**.
-2. `thTooltip` — `AddTool` for any `thWindow`.
+2. `thTooltip` — `AddTool` for any `thWindow`. **Done**.
 3. `thProgressBar` — range, position, marquee.
 4. `thTrackBar` — range, position, `OnChange`.
 5. `thTabControl` — pages as child panels (helper `thTabPage` that shows/hides a child `thWindow`).
@@ -405,7 +406,7 @@ Keep classic commdlg first. Vista `IFileDialog` can wait. Tests: filter-string u
 ### Phase 6 — editors and grid
 
 - Rename `thRichEdit` → `thScintilla` **or** add a real `thRichEdit` on `MSFTEDIT_CLASS` and keep Scintilla under the new name. Prefer rename + thin public API (`Text`, lexer enum, read-only).
-- `thStringGrid`: expose row/col count and cell get/set via SimpleGrid macros, **or** remove from the core lib and leave it in `external/`. Do not grow a stub.
+- `thStringGrid`: expose row/col count and cell get/set via SimpleGrid macros, **or** remove from the core lib and leave it in `external/`. The stub is not expanded.
 
 ---
 
@@ -436,9 +437,9 @@ Rule: no new public method without a test in the same change.
 
 CI job: build x64 Debug, run `--gtest_filter=-*Gui*` on agents without a desktop; run the full filter on a Windows desktop job or local `F5` of the test project.
 
-Manual check still required for: MDI cascade look, open/save dialogs, visual styles, calculator example. Keep those examples; they are not a substitute for Layer B.
+Manual check still required for: MDI cascade look, open/save dialogs, visual styles, calculator example. Those examples remain; they are not a substitute for Layer B.
 
-Same change that adds a **common** public setting (caption, font, primary click/edit callback, items) updates that object page. Do not document every Win32 style and BN_* event.
+A change that adds a **common** public setting (caption, font, primary click/edit callback, items) updates that object page. Object pages omit rare Win32 styles and BN_* events.
 
 ---
 

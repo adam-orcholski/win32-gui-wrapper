@@ -13,7 +13,7 @@ thCheckBox * a = new thCheckBox(form, 20, 30); // parent is the form
 a->Text = L"Enable";
 ```
 
-| You use | How |
+| API | Description |
 |---------|-----|
 | `Text` | Frame caption |
 | `Width` / `Height` | Frame size |

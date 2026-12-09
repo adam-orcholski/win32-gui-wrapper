@@ -13,7 +13,7 @@ menu->Items[1]->SetEnabled(true);
 form->SetMenu(menu);
 ```
 
-| You use | How |
+| API | Description |
 |---------|-----|
 | `Items.Add(text)` | Item caption; `L"-"` is a separator |
 | `Items.Remove(index)` | Delete an item |

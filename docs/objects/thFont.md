@@ -9,7 +9,7 @@ form->Font.SetName(L"Calibri");
 form->Font.SetSize(9);
 ```
 
-| You use | How |
+| API | Description |
 |---------|-----|
 | `SetName(thString)` | Face |
 | `SetSize(uint32_t)` | Size in points |

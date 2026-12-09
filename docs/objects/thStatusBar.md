@@ -11,7 +11,7 @@ bar->SetText(0, L"Ready");
 bar->SetText(1, L"Ln 1");
 ```
 
-| You use | How |
+| API | Description |
 |---------|-----|
 | `SetParts({edges})` | Part right edges; last is usually `-1` |
 | `GetPartCount()` | Number of parts |

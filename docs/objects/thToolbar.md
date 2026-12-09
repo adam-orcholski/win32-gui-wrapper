@@ -10,7 +10,7 @@ bar->Items.Add(L"Save");
 bar->Items[0]->OnClick = [](thObject *, thEventParams_t) { return 0; };
 ```
 
-| You use | How |
+| API | Description |
 |---------|-----|
 | `Items.Add(text)` | Button caption; `L"-"` is a separator |
 | `Items.Insert(index, text)` | Insert a button |

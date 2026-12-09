@@ -11,7 +11,7 @@ edit->Height = 240;
 edit->Text = L"int main() {}";
 ```
 
-| You use | How |
+| API | Description |
 |---------|-----|
 | `Text` | Buffer |
 | `Font` | Inherited (Scintilla styles may override) |

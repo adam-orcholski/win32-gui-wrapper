@@ -179,6 +179,7 @@
     <ClCompile Include="src\test_thPopupMenu.cpp" />
     <ClCompile Include="src\test_thRadioButton.cpp" />
     <ClCompile Include="src\test_thStatusBar.cpp" />
+    <ClCompile Include="src\test_thTooltip.cpp" />
     <ClCompile Include="src\test_thString.cpp" />
     <ClCompile Include="src\test_thToolbar.cpp" />
   </ItemGroup>

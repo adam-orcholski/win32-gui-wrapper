@@ -13,7 +13,7 @@ combo->OnSelectChange = [](thObject *, thEventParams_t) { return 0; };
 thComboBox * edit = new thComboBox(form, 10, 40, thComboBox::eStyle::dropdown);
 ```
 
-| You use | How |
+| API | Description |
 |---------|-----|
 | ctor `eStyle` | `list` (default), `dropdown` (editable), `simple` |
 | `GetStyle()` | Style used at create |

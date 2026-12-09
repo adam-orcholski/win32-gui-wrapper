@@ -13,7 +13,7 @@ mdi->Anchors.Bottom = true;
 mdi->Cascade();
 ```
 
-| You use | How |
+| API | Description |
 |---------|-----|
 | `Cascade()` / `TileHorizontal()` / `TileVertical()` | Arrange children |
 | `ArrangeIcons()` | Minimized icons |

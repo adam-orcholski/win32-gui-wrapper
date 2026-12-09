@@ -14,7 +14,7 @@ view->SetView(thListView::eViewType_t::view_details);
 view->OnItemSelect = [](thObject *, thEventParams_t) { return 0; };
 ```
 
-| You use | How |
+| API | Description |
 |---------|-----|
 | `Columns.Add` | Header caption |
 | `Items.Add` | Row text (column 0) |

@@ -26,6 +26,7 @@ classDiagram
     thWindow <|-- thListView
     thWindow <|-- thToolbar
     thWindow <|-- thStatusBar
+    thWindow <|-- thTooltip
     thWindow <|-- thRichEdit
     thWindow <|-- thStringGrid
 ```

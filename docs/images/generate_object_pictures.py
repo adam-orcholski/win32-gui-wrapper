@@ -151,6 +151,14 @@ pictures["thListView"] = svg(380, 180, bevel_in(16, 12, 348, 156, WHITE)
     + text(160, 64, "128 KB")
     + text(260, 64, "Application"), "thListView")
 
+# thTooltip
+pictures["thTooltip"] = svg(320, 90,
+    bevel_out(80, 36, 80, 28)
+    + text(120, 54, "Save", anchor="middle")
+    + bevel_out(150, 12, 140, 22, "#ffffe1")
+    + f'<rect x="150" y="12" width="140" height="22" fill="none" stroke="{BLACK}" stroke-width="1"/>'
+    + text(220, 27, "Saves the file", anchor="middle", size=10), "thTooltip")
+
 # thStatusBar
 pictures["thStatusBar"] = svg(420, 70,
     bevel_in(12, 24, 396, 22, FACE)

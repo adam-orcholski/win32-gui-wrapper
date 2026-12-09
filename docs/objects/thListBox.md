@@ -11,7 +11,7 @@ list->OnSelectionChange = [](thObject *, thEventParams_t) { return 0; };
 thListBox * multi = new thListBox(form, 10, 120, thListBox::eSelectMode::extended);
 ```
 
-| You use | How |
+| API | Description |
 |---------|-----|
 | `Items.Add` / `Remove` | Fill the list |
 | `Items.SetItemIndex` / `ItemIndex` | Selection |
