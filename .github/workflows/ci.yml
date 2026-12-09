@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build ${{ matrix.config }} x64
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        config: [Debug, Release]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      - name: Build solution
+        run: msbuild Win32_gui_wrapper.sln -m -restore:false -p:Configuration=${{ matrix.config }} -p:Platform=x64 -verbosity:minimal
+
+  test:
+    name: Test Debug x64
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      - name: Build solution
+        run: msbuild Win32_gui_wrapper.sln -m -restore:false -p:Configuration=Debug -p:Platform=x64 -verbosity:minimal
+      - name: Run tests
+        run: .\x64\Debug\win32_gui_tests.exe

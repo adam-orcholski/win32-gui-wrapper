@@ -23,16 +23,14 @@ private:
         bool_t      fResult = false;
         LONG_PTR    lpWindowStyle = 0;
 
-        // GetWindowLongPtr return 0 on error
+        SetLastError( 0);
         lpWindowStyle = GetWindowLongPtr(this->m_pParent.GetHandle(), TStyleType);
 
-        if (lpWindowStyle) {
-            if (TMask == (lpWindowStyle & TMask)) {
-                fResult = true;
-            }
-        }
-        else {
+        if ( 0 == lpWindowStyle && 0 != GetLastError()) {
             MSG_WARNING(TEXT("GetWindowLongPtr failed with error: 0x%X"), GetLastError());
+        }
+        else if (TMask == (lpWindowStyle & TMask)) {
+            fResult = true;
         }
 
         TH_LEAVE_FUNCTION;
@@ -45,26 +43,27 @@ private:
         LONG_PTR    lpWindowStyle = 0;
         LONG_PTR    lpResult = 0;
 
-        // GetWindowLongPtr return 0 on error
+        SetLastError( 0);
         lpWindowStyle = GetWindowLongPtr(this->m_pParent.GetHandle(), TStyleType);
 
-        if (lpWindowStyle) {
-            if (a_fResizeable) {
-                lpWindowStyle |= TMask;
-            }
-            else {
-                lpWindowStyle &= ~TMask;
-            }
+        if ( 0 == lpWindowStyle && 0 != GetLastError()) {
+            MSG_WARNING(TEXT("GetWindowLongPtr failed with error: 0x%X"), GetLastError());
+            TH_LEAVE_FUNCTION;
+            return;
+        }
 
-            // SetWindowLongPtr return 0 on error
-            lpResult = SetWindowLongPtr(this->m_pParent.GetHandle(), TStyleType, lpWindowStyle);
-
-            if (0 == lpResult) {
-                MSG_WARNING(TEXT("SetWindowLongPtr failed with error: 0x%X"), GetLastError());
-            }
+        if (a_fResizeable) {
+            lpWindowStyle |= TMask;
         }
         else {
-            MSG_WARNING(TEXT("GetWindowLongPtr failed with error: 0x%X"), GetLastError());
+            lpWindowStyle &= ~TMask;
+        }
+
+        SetLastError( 0);
+        lpResult = SetWindowLongPtr(this->m_pParent.GetHandle(), TStyleType, lpWindowStyle);
+
+        if ( 0 == lpResult && 0 != GetLastError()) {
+            MSG_WARNING(TEXT("SetWindowLongPtr failed with error: 0x%X"), GetLastError());
         }
 
         TH_LEAVE_FUNCTION;

@@ -28,7 +28,7 @@ thListBox::thListBox(thWindow * a_pParent, int a_posX, int a_posY)
     this->m_sWindowArgs.dwExStyle =     WS_EX_CLIENTEDGE;
     this->m_sWindowArgs.lpClassName =   WIN32_CLASS_NAME;
     this->m_sWindowArgs.lpWindowName =  DEFAULT_TEXT;
-    this->m_sWindowArgs.dwStyle =       WS_VISIBLE | WS_CHILD;
+    this->m_sWindowArgs.dwStyle =       WS_TABSTOP | WS_VISIBLE | WS_CHILD | WS_VSCROLL | LBS_NOTIFY | LBS_NOINTEGRALHEIGHT;
     this->m_sWindowArgs.nWidth =        DEFAULT_WIDTH;
     this->m_sWindowArgs.nHeight =       DEFAULT_HEIGHT;
     this->m_sWindowArgs.hMenu =         reinterpret_cast<HMENU>(this->m_id);;

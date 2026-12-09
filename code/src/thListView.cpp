@@ -26,11 +26,11 @@ thListView::thListView( thWindow * a_pParent, int a_posX, int a_posY)
     INITCOMMONCONTROLSEX iccx = { 0 };
 
     iccx.dwSize = sizeof( INITCOMMONCONTROLSEX);
-    iccx.dwICC = ICC_BAR_CLASSES;
+    iccx.dwICC = ICC_LISTVIEW_CLASSES;
 
     if ( FALSE == InitCommonControlsEx( &iccx))
     {
-        MSG_ERROR( TEXT( "InitCommonControlsEx ICC_BAR_CLASSES failed with error = 0x%X"), GetLastError());
+        MSG_ERROR( TEXT( "InitCommonControlsEx ICC_LISTVIEW_CLASSES failed with error = 0x%X"), GetLastError());
     }
 
     this->m_name = CLASS_NAME;

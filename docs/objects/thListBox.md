@@ -17,4 +17,4 @@ list->OnSelectionChange = [](thObject *, thEventParams_t) { return 0; };
 | `OnDoubleClicked` | Double-click |
 | `Font` | Inherited |
 
-`LBS_NOTIFY` is missing on create, so callbacks often do not fire yet.
+Selection callbacks require `LBS_NOTIFY` (set on create).

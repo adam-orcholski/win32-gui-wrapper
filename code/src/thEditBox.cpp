@@ -52,10 +52,11 @@ int thEditBox::getDebugIndex()
 {
     TH_ENTER_OBJECT_FUNCTION;
 
+    int dReturn = this->m_indexPool;
     this->m_indexPool++;
 
     TH_LEAVE_OBJECT_FUNCTION;
-    return this->m_indexPool;
+    return dReturn;
 }
 
 // WPARAM is key code: https://msdn.microsoft.com/en-us/library/windows/desktop/dd375731%28v=vs.85%29.aspx
@@ -70,10 +71,6 @@ LRESULT thEditBox::onKeyDown( WPARAM a_wParam, LPARAM a_lParam)
     if ( nullptr != OnKeyDown)
     {
         tResult = this->OnKeyDown( this, { 0, a_wParam, a_lParam });
-    }
-    else
-    {
-        tResult = 1;
     }
 
     return tResult;

@@ -28,7 +28,7 @@ public:
                  thWin32App() = default;
     virtual      ~thWin32App() = default;
 
-    virtual void Terminate( int) final;
+    virtual void Terminate( int a_nExitCode = 0) final;
     virtual int  Run() final;
 
 private:

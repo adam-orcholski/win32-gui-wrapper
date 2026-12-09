@@ -1,9 +1,16 @@
 #include "thCommonDialog.h"
 #include "thWindow.h"
 
-// thOpenDialog
-
-const thString OPEN_DIALOG_DEFAULT_FILTER = TEXT("All Files\0*.*\0");
+namespace
+{
+    void appendDoubleNullFilter( std::vector< TCHAR> & out, const thString & name, const thString & pattern)
+    {
+        out.insert( out.end(), name.begin(), name.end());
+        out.push_back( TEXT( '\0'));
+        out.insert( out.end(), pattern.begin(), pattern.end());
+        out.push_back( TEXT( '\0'));
+    }
+}
 
 // thCommonDialog
 thCommonDialog::thCommonDialog() : m_hParent(NULL)
@@ -49,60 +56,64 @@ thOpenDialog::~thOpenDialog()
     TH_LEAVE_FUNCTION;
 }
 
-// Make string required by OPENFILENAME structure from thDialogFilter Items
-thString thOpenDialog::getFilterString()
+std::vector< TCHAR> thOpenDialog::getFilterString()
 {
     TH_ENTER_FUNCTION;
-    thString filter;
-    TCHAR end_of_string = TEXT('\0');
+    std::vector< TCHAR> filter;
 
-    // if filter is not provided, default one is used - All\0*.*\0
-    if (0 == this->Filter.GetCount()) {
-        filter.append(OPEN_DIALOG_DEFAULT_FILTER);
-        MSG_WARNING(TEXT("No filters provided -> using default filter \"All\\0*.*\\0\""));
+    if ( 0 == this->Filter.GetCount())
+    {
+        appendDoubleNullFilter( filter, TEXT( "All Files"), TEXT( "*.*"));
     }
-    else {
-        for (int i = 0; i < this->Filter.GetCount(); i++) {
-            filter.append(this->Filter[i].Name);
-            filter.append(&end_of_string, 1);
-            filter.append(this->Filter[i].Filter);
-            filter.append(&end_of_string, 1);
+    else
+    {
+        for ( int i = 0; i < this->Filter.GetCount(); i++)
+        {
+            appendDoubleNullFilter( filter, this->Filter[ i].Name, this->Filter[ i].Filter);
         }
     }
+
+    filter.push_back( TEXT( '\0'));
 
     TH_LEAVE_FUNCTION;
     return filter;
 }
 
-// return non-zero value when successfull
 bool_t thOpenDialog::show()
 {
     TH_ENTER_FUNCTION;
     bool_t fResult = FALSE;
-    thString filter = getFilterString();
+    std::vector< TCHAR> filter = getFilterString();
 
     OPENFILENAME     ofn = { 0 };
-    TCHAR            szFileName[MAX_PATH] = TEXT("");
+    TCHAR            szFileName[ MAX_PATH] = TEXT( "");
 
-    ofn.lStructSize =       sizeof (ofn);
+    ofn.lStructSize =       sizeof( ofn);
     ofn.hwndOwner =         this->m_hParent;
     ofn.lpstrFile =         szFileName;
-    ofn.lpstrFile[0] =      L'\0';
-    ofn.nMaxFile =          sizeof(szFileName);
-    ofn.lpstrFilter =       filter.c_str(); //Filter;// TEXT("All\0*.*\0Text\0*.TXT\0");
+    ofn.lpstrFile[ 0] =     TEXT( '\0');
+    ofn.nMaxFile =          MAX_PATH;
+    ofn.lpstrFilter =       filter.data();
     ofn.nFilterIndex =      1;
     ofn.lpstrFileTitle =    NULL;
     ofn.nMaxFileTitle =     0;
     ofn.lpstrInitialDir =   NULL;
     ofn.Flags =             OFN_PATHMUSTEXIST | OFN_FILEMUSTEXIST;
 
-    if (GetOpenFileName(&ofn)) {
+    if ( GetOpenFileName( &ofn))
+    {
         this->FileName = szFileName;
         fResult = TRUE;
     }
-    else {
+    else
+    {
         this->FileName.clear();
-        MSG_WARNING(TEXT("GetOpenFileName error or cancel. GetLastError = 0x%X"), CommDlgExtendedError());
+        const DWORD dlgError = CommDlgExtendedError();
+
+        if ( 0 != dlgError)
+        {
+            MSG_WARNING( TEXT( "GetOpenFileName failed. CommDlgExtendedError = 0x%X"), dlgError);
+        }
     }
 
     TH_LEAVE_FUNCTION;

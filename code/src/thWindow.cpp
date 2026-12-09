@@ -50,6 +50,12 @@ thWindow::thWindow( thWindow * a_pParent, int a_posX, int a_posY)
 
 thWindow::~thWindow()
 {
+    if ( m_hWinHandle && IsWindow( m_hWinHandle))
+    {
+        DestroyWindow( m_hWinHandle);
+    }
+
+    m_hWinHandle = NULL;
 }
 
 void thWindow::create()
@@ -60,25 +66,27 @@ void thWindow::create()
 
     if ( NULL == m_hWinHandle)
     {
-        // Set the size, but not the position.
-        RECT rcAdjWidth = {
-                0,
-                0,
-                m_sWindowArgs.nWidth,
-                m_sWindowArgs.nHeight
-        };
-        
-        // Calculate window client area (no borders) and adjust the size.
-        BOOL result = AdjustWindowRectEx(
-            &rcAdjWidth,
-            m_sWindowArgs.dwStyle,
-            FALSE,
-            m_sWindowArgs.dwExStyle
-            );
+        int width = m_sWindowArgs.nWidth;
+        int height = m_sWindowArgs.nHeight;
 
-        if ( FALSE == result)
+        if ( CW_USEDEFAULT != width && CW_USEDEFAULT != height)
         {
-            MSG_ERROR( TEXT( "AdjustWindowRectEx failed with error = 0x%X"), GetLastError());
+            RECT rcAdjWidth = { 0, 0, width, height };
+            const BOOL hasMenu = ( m_sWindowArgs.hMenu && 0 == ( m_sWindowArgs.dwStyle & WS_CHILD)) ? TRUE : FALSE;
+
+            if ( FALSE == AdjustWindowRectEx(
+                    &rcAdjWidth,
+                    m_sWindowArgs.dwStyle,
+                    hasMenu,
+                    m_sWindowArgs.dwExStyle))
+            {
+                MSG_ERROR( TEXT( "AdjustWindowRectEx failed with error = 0x%X"), GetLastError());
+            }
+            else
+            {
+                width = rcAdjWidth.right - rcAdjWidth.left;
+                height = rcAdjWidth.bottom - rcAdjWidth.top;
+            }
         }
 
         m_hWinHandle = CreateWindowEx(
@@ -88,8 +96,8 @@ void thWindow::create()
             m_sWindowArgs.dwStyle,
             m_sWindowArgs.nX,
             m_sWindowArgs.nY,
-            rcAdjWidth.right,
-            rcAdjWidth.bottom,
+            width,
+            height,
             m_sWindowArgs.hWndParent,
             m_sWindowArgs.hMenu,
             m_sWindowArgs.hInstance,
@@ -151,7 +159,7 @@ LRESULT thWindow::onDestroy()
 
         if ( 0 != tResult)
         {
-            PostQuitMessage( 0);
+            PostQuitMessage( static_cast< int>( tResult));
         }
     }
 
@@ -223,7 +231,7 @@ LRESULT thWindow::onResize(HWND a_hwnd, WPARAM a_wParam, LPARAM a_lParam)
 
                 if ( i->m_pParent)
                 {
-                    rcCurPos.bottom = i->m_pParent->Height - ( newX + static_cast< LONG>( i->Height));
+                    rcCurPos.bottom = i->m_pParent->Height - ( newY + static_cast< LONG>( i->Height));
                 }
             }
 
@@ -266,13 +274,6 @@ LRESULT thWindow::onResize(HWND a_hwnd, WPARAM a_wParam, LPARAM a_lParam)
             }
 
             result = 1; // this will resize all children manually, so dont send WM_SIZE to children
-            
-            thMDIClient * mdi = dynamic_cast< thMDIClient*>( i);
-
-            if ( nullptr != mdi)
-            { 
-                return 1;
-            }
         }
         else
         {
@@ -401,6 +402,7 @@ LRESULT thWindow::processMessage( HWND a_hwnd, UINT a_uMsg, WPARAM a_wParam, LPA
             }
 
             result = this->onDestroy();
+            m_hWinHandle = NULL;
         }
         break;
     case WM_CREATE:
@@ -425,13 +427,9 @@ LRESULT thWindow::processMessage( HWND a_hwnd, UINT a_uMsg, WPARAM a_wParam, LPA
         result = this->onSetText( a_lParam);
         break;
     // http://msdn.microsoft.com/en-us/library/windows/desktop/ff468861%28v=vs.85%29.aspx
-#if 0
-    case WM_KEYUP:
-        break;
     case WM_KEYDOWN:
-        tResult = this->onKeyDown( a_wParam, a_lParam);
+        result = this->onKeyDown( a_wParam, a_lParam);
         break;
-#endif
     }
 
     return result;

@@ -31,7 +31,7 @@ int main()
     int code = app.Run();
 
     delete form;
-    return code; // today Run() always returns 0; see overhaul plan H7
+    return code;
 }
 ```
 

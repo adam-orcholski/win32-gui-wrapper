@@ -44,7 +44,7 @@ class thOpenDialog : public thCommonDialog
 {
 protected:
 private:
-    thString        getFilterString();
+    std::vector< TCHAR> getFilterString();
     bool_t          show();
 public:
                     thOpenDialog();

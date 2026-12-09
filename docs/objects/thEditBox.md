@@ -15,4 +15,4 @@ edit->OnKeyDown = [](thObject *, thEventParams_t) { return 0; };
 | `Text` | Contents |
 | `Font` | Inherited |
 | `SetCaretPosition(n)` | Move caret |
-| `OnKeyDown` | Key press — **not wired** today (`WM_KEYDOWN` is compiled out) |
+| `OnKeyDown` | Key press |

@@ -62,6 +62,7 @@ bool thFile::Open( thString a_filePath, thFile::DesiredAccess a_DesiredAccess, t
         {
             uint32_t u32Result = GetLastError();
             MSG_ERROR( TEXT( "CreateFile failed with error = 0x%X"), u32Result);
+            m_hHandle = NULL;
         }
         else
         {
@@ -112,8 +113,15 @@ bool thFile::Open( thString a_filePath, thFile::DesiredAccess a_DesiredAccess, t
 bool thFile::Write( uint8_t * const a_inputBuffer, size_t a_BytesToWrite)
 {
     TH_ENTER_FUNCTION;
+
+    if ( a_BytesToWrite > MAXDWORD)
+    {
+        TH_LEAVE_FUNCTION;
+        return false;
+    }
+
     DWORD dwBytesWritten = 0;
-    BOOL fResult = WriteFile( m_hHandle, a_inputBuffer, a_BytesToWrite, &dwBytesWritten, NULL);
+    BOOL fResult = WriteFile( m_hHandle, a_inputBuffer, static_cast< DWORD>( a_BytesToWrite), &dwBytesWritten, NULL);
 
     if ( FALSE == fResult)
     {
@@ -134,7 +142,15 @@ bool thFile::Read( uint8_t * const a_ouputBuffer, size_t a_bytesToRead, size_t &
 {
     TH_ENTER_FUNCTION;
 
-    BOOL fResult = ReadFile( m_hHandle, a_ouputBuffer, a_bytesToRead, (LPDWORD)&a_dwBytesRead, NULL);
+    if ( a_bytesToRead > MAXDWORD)
+    {
+        TH_LEAVE_FUNCTION;
+        return false;
+    }
+
+    DWORD bytesRead = 0;
+    BOOL fResult = ReadFile( m_hHandle, a_ouputBuffer, static_cast< DWORD>( a_bytesToRead), &bytesRead, NULL);
+    a_dwBytesRead = bytesRead;
 
     if ( FALSE == fResult)
     {
@@ -151,21 +167,21 @@ bool thFile::Read( uint8_t * const a_ouputBuffer, size_t a_bytesToRead, size_t &
     }
 }
 
-bool_t thFile::IsOpen()
+bool_t thFile::IsOpen() const
 {
-    bool_t fResult = FALSE;
-
-    if ( m_hHandle)
-    {
-        fResult = TRUE;
-    }
-
-    return fResult;
+    return ( NULL != m_hHandle && INVALID_HANDLE_VALUE != m_hHandle);
 }
 
 void thFile::Close()
 {
     TH_ENTER_FUNCTION;
+
+    if ( false == IsOpen())
+    {
+        TH_LEAVE_FUNCTION;
+        return;
+    }
+
     BOOL fResult = CloseHandle( m_hHandle);
 
     if ( 0 == fResult)
@@ -194,7 +210,7 @@ thString thFile::GetFilePath() const
     TH_ENTER_FUNCTION;
     thString    oFilePath;
     
-    if ( INVALID_HANDLE_VALUE != m_hHandle)
+    if ( IsOpen())
     {
         TCHAR sBuffer[ MAX_PATH];
 

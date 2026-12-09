@@ -2,6 +2,8 @@
 
 Inventory of Win32 GUI objects versus this wrapper. Status is from headers, constructors, and examples on `feature/ai_overhaul` (from `master`).
 
+Implementation log: [`ai_overhaul_impl.md`](ai_overhaul_impl.md).
+
 ## Status legend
 
 | Status | Meaning |
@@ -277,7 +279,7 @@ Check/radio have no `Checked`. Combo is dropdown-list only. List-view has no eve
 
 ### Phase 1 — tests for current code
 
-There is no test project today. Examples (`basic_components`, `calculator`) are the only runtime check.
+Layer A lives in `tests/win32_gui_tests` (CHECK macros). Examples (`basic_components`, `calculator`) remain the GUI smoke check until Layer B. GitHub Actions builds the solution and runs Layer A.
 
 #### Harness
 

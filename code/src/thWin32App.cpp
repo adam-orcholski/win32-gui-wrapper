@@ -45,7 +45,7 @@ namespace
     }
 }
 
-void thWin32App::Terminate( int a_nExitCode = 0)
+void thWin32App::Terminate( int a_nExitCode)
 {
     TH_ENTER_FUNCTION;
 
@@ -58,32 +58,24 @@ int thWin32App::Run()
 {
     TH_ENTER_FUNCTION;
 
-    bool        exit_application = false;
-    MSG         message = { 0 };
+    MSG message = { 0 };
 
-    while ( false == exit_application)
+    for (;;)
     {
         BOOL is_message_received = GetMessage( &message, NULL, 0, 0);
 
         switch ( is_message_received)
         {
         case 0:
-            // WM_QUIT message.
-            exit_application = true;
-            break;
+            TH_LEAVE_FUNCTION;
+            return static_cast< int>( message.wParam);
         case -1:
-            // This is hilarious, but win32 BOOL can actually return -1,
-            // which indicate that error occurred.
             MSG_ERROR(TEXT("GetMessage failed with error = 0x%X"), GetLastError());
-            break;
+            TH_LEAVE_FUNCTION;
+            return -1;
         default:
-            // Normal message.
             translateMessage( message);
             break;
         }
-    };
-
-    TH_LEAVE_FUNCTION;
-
-    return 0;
+    }
 }

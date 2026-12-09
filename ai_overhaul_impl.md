@@ -1,0 +1,62 @@
+# Implementation notes
+
+Working log for `feature/ai_overhaul`. Plan: [`ai_overhaul_plan.md`](ai_overhaul_plan.md). Docs: [`docs/`](docs/README.md).
+
+## Current slice
+
+**Phase 0 — correctness** (blockers B1–B7, high H1–H12) is in. Phase 1 Layer A console tests and GitHub Actions CI are in. Layer B (hidden forms) is next. Do not start new controls until Layer B exists.
+
+## Decisions
+
+| Topic | Choice |
+|-------|--------|
+| `AdjustWindowRectEx` | Skip when width or height is `CW_USEDEFAULT` (toolbar). `bMenu` is true only for non-child windows that already have an `HMENU` (forms set menu after create, so first create stays `FALSE`). |
+| `thItemList::Remove` | Bounds-checked `erase(begin() + i)`. List-view/column native rows are **not** deleted here; that stays with a later list-view API pass. |
+| Open-dialog filter | `std::vector<TCHAR>` with an explicit trailing extra `\0`. Default `All Files` / `*.*` is a `TCHAR` blob, never a `thString`. |
+| `OnDestroy` / `Run` | Non-zero `OnDestroy` is both “quit” and the process exit code (`PostQuitMessage(result)`). `Run` returns `msg.wParam`. `GetMessage == -1` returns `-1`. |
+| `WM_KEYDOWN` | Dispatched. No callback → return 0 so `DefSubclassProc` still types into the edit. |
+| `~thWindow` | `DestroyWindow` if `IsWindow`. `WM_NCDESTROY` nulls `m_hWinHandle` so the dtor does not double-destroy. |
+| Form `Constraints` | Values are **client** sizes; convert with `AdjustWindowRectEx` into `MINMAXINFO` track sizes. |
+
+## ID checklist
+
+| ID | Status |
+|----|--------|
+| B1 create size | done |
+| B2 item-list erase | done |
+| B3 default open filter | done |
+| B4 `nMaxFile` chars | done |
+| B5 `Read` DWORD | done |
+| B6 failed-open handle | done |
+| B7 list box `LBS_NOTIFY` | done |
+| H1 form constraints | done |
+| H2 anchor `newY` | done |
+| H3 MDI resize siblings | done |
+| H4 `WM_KEYDOWN` | done |
+| H5 HWND lifetime | done |
+| H6 `ClearMenu` null | done |
+| H7 `Run` exit code | done |
+| H8 `GetMessage` -1 | done |
+| H9 list-view ICC | done |
+| H10 `COLOR_WINDOW+1` | done |
+| H11 edit debug index | done |
+| H12 style Get/Set last error | done |
+| M1–M12 | not started |
+| Phase 1 tests Layer A | done (CHECK harness, no gtest fetch) |
+| Phase 1 tests Layer B | not started |
+
+## Build
+
+VS 18 on this machine has toolset `v145`; projects were pinned to `v143` (MSB8020). All `.vcxproj` files now use `$(DefaultPlatformToolset)` so VS 2022 and VS 18 both pick their default. Debug|x64 solution build succeeded.
+
+## Tests and CI
+
+`tests/win32_gui_tests` is a console exe (small CHECK macros, no Google Test download). Layer A covers `thString`, `thObject` IDs, `thItemList`/`thItemList2` Remove, `thFile` I/O, and `thOpenDialog::Filter`. `getFilterString` stays private; the default `*.*` packing is still untested until a public getter or friend is added.
+
+GitHub Actions `.github/workflows/ci.yml`: job `build` (Debug and Release x64 of the full solution) and job `test` (Debug x64 build + `x64\Debug\win32_gui_tests.exe`).
+
+## Follow-ups
+
+- Phase 1 Layer B: hidden `thForm` and control events; still skip `thWin32App::Run()`.
+- List-view `Remove` should `ListView_DeleteItem` / `DeleteColumn`.
+- `g_forms` / `g_pMDI_client` into `thWin32App` (M1, phase 5).
