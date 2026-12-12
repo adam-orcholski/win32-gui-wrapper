@@ -55,6 +55,7 @@ void test_thGroupBox();
 void test_thAnchors();
 void test_thMDI();
 void test_thMDI_closeChild();
+void test_thMDI_destroyClient();
 void test_thWin32App();
 void test_thRichEdit();
 void test_thStringGrid();

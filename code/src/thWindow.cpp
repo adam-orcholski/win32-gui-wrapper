@@ -437,8 +437,9 @@ LRESULT thWindow::processMessage( HWND a_hwnd, UINT a_uMsg, WPARAM a_wParam, LPA
                 m_pParent->removeChildrenWindow( this);
             }
 
-            result = this->onDestroy();
+            this->onDestroy();
             m_hWinHandle = NULL;
+            result = 0;
         }
         break;
     case WM_CREATE:
@@ -785,7 +786,7 @@ LRESULT CALLBACK WinProc( HWND a_hwnd, UINT a_uMsg, WPARAM a_wParam, LPARAM a_lP
             // Messages passed to MDIClient must be passed to DefFrameProc.
             const thForm * const pForm = dynamic_cast< thForm*>( pWindow);
 
-            if ( pForm && pForm->m_hMDIClient)
+            if ( pForm && pForm->m_hMDIClient && IsWindow( pForm->m_hMDIClient))
             {
                 result = DefFrameProc( a_hwnd, pForm->m_hMDIClient, a_uMsg, a_wParam, a_lParam);
             }

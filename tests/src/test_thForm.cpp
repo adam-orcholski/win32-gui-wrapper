@@ -37,10 +37,20 @@ void test_thForm()
 
     form.Constraints.MinWidth = 220;
     form.Constraints.MinHeight = 160;
+    form.Constraints.MaxWidth = 500;
+    form.Constraints.MaxHeight = 400;
     MINMAXINFO info{};
     SendMessage( form.GetHandle(), WM_GETMINMAXINFO, 0, reinterpret_cast< LPARAM>( &info));
     CHECK( info.ptMinTrackSize.x >= 220);
     CHECK( info.ptMinTrackSize.y >= 160);
+
+    const DWORD style = static_cast< DWORD>( GetWindowLongPtr( form.GetHandle(), GWL_STYLE));
+    const DWORD exStyle = static_cast< DWORD>( GetWindowLongPtr( form.GetHandle(), GWL_EXSTYLE));
+    const BOOL hasMenu = GetMenu( form.GetHandle()) ? TRUE : FALSE;
+    RECT rcMax = { 0, 0, 500, 400 };
+    AdjustWindowRectEx( &rcMax, style, hasMenu, exStyle);
+    CHECK( info.ptMaxTrackSize.x == ( rcMax.right - rcMax.left));
+    CHECK( info.ptMaxTrackSize.y == ( rcMax.bottom - rcMax.top));
 
     int ctx_x = 0;
     int ctx_y = 0;

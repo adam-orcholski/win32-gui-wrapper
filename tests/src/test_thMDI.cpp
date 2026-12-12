@@ -80,3 +80,25 @@ void test_thMDI_closeChild()
     }
     thTestPump::Drain();
 }
+
+void test_thMDI_destroyClient()
+{
+    thForm form( nullptr, 0, 0);
+    form.Width = 500;
+    form.Height = 400;
+
+    thMDIClient client( &form, 0, 0);
+    CHECK( form.GetMDIClientHandle() == client.GetHandle());
+
+    client.Destroy();
+    thTestPump::Drain();
+
+    CHECK( NULL == client.GetHandle());
+    CHECK( NULL == form.GetMDIClientHandle());
+
+    if ( form.GetHandle())
+    {
+        form.Destroy();
+    }
+    thTestPump::Drain();
+}

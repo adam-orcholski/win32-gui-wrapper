@@ -46,6 +46,10 @@ void test_thWin32App()
     app.OnIdle = [ &]() -> int
     {
         ++idle_calls;
+        if ( form.GetHandle())
+        {
+            form.Destroy();
+        }
         app.Terminate( 42);
         return 0;
     };
@@ -53,9 +57,6 @@ void test_thWin32App()
     const int rc = app.Run();
     CHECK( 42 == rc);
     CHECK( idle_calls >= 1);
-    if ( form.GetHandle())
-    {
-        form.Destroy();
-    }
+    CHECK( NULL == form.GetHandle());
     thTestPump::Drain();
 }

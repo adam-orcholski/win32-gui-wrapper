@@ -26,6 +26,7 @@ void thWin32App::translateMessage( MSG & a_message)
 {
     BOOL message_translated = FALSE;
 
+    const std::vector< thForm *> forms = s_forms;
     const HACCEL accel = this->Accelerators.GetHandle();
 
     if ( accel)
@@ -37,12 +38,19 @@ void thWin32App::translateMessage( MSG & a_message)
             target = GetAncestor( target, GA_ROOT);
         }
 
-        if (( NULL == target) && ( false == s_forms.empty()))
+        if ( NULL == target)
         {
-            target = s_forms.front()->GetHandle();
+            for ( thForm * form : forms)
+            {
+                if ( form && form->GetHandle() && IsWindow( form->GetHandle()))
+                {
+                    target = form->GetHandle();
+                    break;
+                }
+            }
         }
 
-        if ( target)
+        if ( target && IsWindow( target))
         {
             message_translated = TranslateAccelerator( target, accel, &a_message);
         }
@@ -50,7 +58,7 @@ void thWin32App::translateMessage( MSG & a_message)
 
     if ( FALSE == message_translated)
     {
-        for ( thForm * form : s_forms)
+        for ( thForm * form : forms)
         {
             if ( nullptr == form)
             {
@@ -59,7 +67,7 @@ void thWin32App::translateMessage( MSG & a_message)
 
             const HWND mdi_client = form->GetMDIClientHandle();
 
-            if ( mdi_client)
+            if ( mdi_client && IsWindow( mdi_client))
             {
                 message_translated = TranslateMDISysAccel( mdi_client, &a_message);
 
@@ -73,14 +81,20 @@ void thWin32App::translateMessage( MSG & a_message)
 
     if ( FALSE == message_translated)
     {
-        for ( thForm * form : s_forms)
+        for ( thForm * form : forms)
         {
             if ( nullptr == form)
             {
                 continue;
             }
 
-            HWND form_handle = form->GetHandle();
+            const HWND form_handle = form->GetHandle();
+
+            if (( NULL == form_handle) || ( FALSE == IsWindow( form_handle)))
+            {
+                continue;
+            }
+
             message_translated = IsDialogMessage( form_handle, &a_message);
 
             if ( FALSE != message_translated)

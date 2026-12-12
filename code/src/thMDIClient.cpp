@@ -46,6 +46,7 @@ thMDIClient::thMDIClient( thForm * a_pParent, int a_posX, int a_posY)
         else
         {
             a_pParent->m_hMDIClient = this->m_hWinHandle;
+            this->m_hRegisteredClient = this->m_hWinHandle;
         }
     }
 
@@ -59,16 +60,29 @@ thMDIClient::thMDIClient( thForm * a_pParent, int a_posX, int a_posY)
     TH_LEAVE_FUNCTION;
 }
 
+void thMDIClient::clearFormClient()
+{
+    thForm * parent = dynamic_cast< thForm *>( this->m_pParent);
+
+    if ( parent && this->m_hRegisteredClient && ( parent->m_hMDIClient == this->m_hRegisteredClient))
+    {
+        parent->m_hMDIClient = nullptr;
+    }
+
+    this->m_hRegisteredClient = NULL;
+}
+
+LRESULT thMDIClient::onDestroy()
+{
+    this->clearFormClient();
+    return thWindow::onDestroy();
+}
+
 thMDIClient::~thMDIClient()
 {
     TH_ENTER_FUNCTION;
 
-    thForm * parent = dynamic_cast< thForm *>( this->m_pParent);
-
-    if ( parent && ( parent->m_hMDIClient == this->m_hWinHandle))
-    {
-        parent->m_hMDIClient = nullptr;
-    }
+    this->clearFormClient();
 
     TH_LEAVE_FUNCTION;
 }

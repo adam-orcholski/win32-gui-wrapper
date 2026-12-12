@@ -133,6 +133,12 @@ LRESULT thForm::onClose()
     return tResult;
 }
 
+LRESULT thForm::onDestroy()
+{
+    thWin32App::unregisterForm( this);
+    return thWindow::onDestroy();
+}
+
 // Constraints are client sizes; MINMAXINFO is outer window size.
 LRESULT thForm::onGetMinMax( LPARAM a_lParam)
 {
@@ -158,30 +164,30 @@ LRESULT thForm::onGetMinMax( LPARAM a_lParam)
         return size;
     };
 
-    LRESULT result = message_proccessed;
+    LRESULT result = message_not_proccessed;
 
     if ( Constraints.MaxWidth)
     {
         sInfo->ptMaxTrackSize.x = clientToOuter( Constraints.MaxWidth, 100).cx;
-        result = message_not_proccessed;
+        result = message_proccessed;
     }
 
     if ( Constraints.MaxHeight)
     {
         sInfo->ptMaxTrackSize.y = clientToOuter( 100, Constraints.MaxHeight).cy;
-        result = message_not_proccessed;
+        result = message_proccessed;
     }
 
     if ( Constraints.MinWidth)
     {
         sInfo->ptMinTrackSize.x = clientToOuter( Constraints.MinWidth, 100).cx;
-        result = message_not_proccessed;
+        result = message_proccessed;
     }
 
     if ( Constraints.MinHeight)
     {
         sInfo->ptMinTrackSize.y = clientToOuter( 100, Constraints.MinHeight).cy;
-        result = message_not_proccessed;
+        result = message_proccessed;
     }
 
     return result;

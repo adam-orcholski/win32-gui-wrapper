@@ -46,6 +46,7 @@ int main()
         { "thAnchors", test_thAnchors },
         { "thMDI", test_thMDI },
         { "thMDI close child", test_thMDI_closeChild },
+        { "thMDI destroy client", test_thMDI_destroyClient },
         { "thWin32App", test_thWin32App },
         { "thRichEdit", test_thRichEdit },
         { "thStringGrid", test_thStringGrid },
