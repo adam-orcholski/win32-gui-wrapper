@@ -126,6 +126,7 @@ Example int32 calculator.
 
 ### Notepad
 Example using `thRichEdit` (Scintilla): open/save, toolbar, and an Options window with C/C++ syntax coloring and a style configurator (colors, font, live preview). Project: **example\\notepad**, solution target `notepad_example`.
+![Alt arch](/doc/notepade_example.png?raw=true)
 
 ### solution_template
 Located in **example\solution_template** is an empty, buildable from source template (not a static lib) to experiment upon.
