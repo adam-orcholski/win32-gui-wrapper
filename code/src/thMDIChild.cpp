@@ -271,6 +271,7 @@ LRESULT CALLBACK MDIChildProc(HWND a_hwnd, UINT a_uMsg, WPARAM a_wParam, LPARAM 
             || WM_CHILDACTIVATE == a_uMsg || WM_GETMINMAXINFO == a_uMsg
             || WM_MENUCHAR == a_uMsg || WM_MOVE == a_uMsg
             || WM_SETFOCUS == a_uMsg || WM_SYSCOMMAND == a_uMsg
+            || WM_NCCREATE == a_uMsg || WM_NCDESTROY == a_uMsg
             ) {
             tResult = DefMDIChildProc(a_hwnd, a_uMsg, a_wParam, a_lParam);
         }

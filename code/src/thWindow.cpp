@@ -253,6 +253,11 @@ LRESULT thWindow::onResize(HWND a_hwnd, WPARAM a_wParam, LPARAM a_lParam)
                 }
             }
 
+            if ( NULL == i->m_hWinHandle)
+            {
+                continue;
+            }
+
             BOOL fResult = SetWindowPos(
                 i->m_hWinHandle,
                 NULL,
@@ -779,21 +784,52 @@ LRESULT CALLBACK WinProc( HWND a_hwnd, UINT a_uMsg, WPARAM a_wParam, LPARAM a_lP
 
     if ( pWindow)
     {
-        result = pWindow->processMessage(a_hwnd, a_uMsg, a_wParam, a_lParam);
+        result = pWindow->processMessage( a_hwnd, a_uMsg, a_wParam, a_lParam);
 
-        if ( message_not_proccessed == result)
+        const thForm * const pForm = dynamic_cast< thForm *>( pWindow);
+        const HWND mdi_client = pForm ? pForm->m_hMDIClient : NULL;
+        const bool live_mdi = mdi_client && IsWindow( mdi_client);
+
+        // MDI frames must call DefFrameProc for size/focus even when child layout already ran.
+        const bool need_frame_proc = live_mdi && (
+            ( message_not_proccessed == result) ||
+            ( WM_SIZE == a_uMsg) ||
+            ( WM_SETFOCUS == a_uMsg) ||
+            ( WM_NCACTIVATE == a_uMsg));
+
+        if ( need_frame_proc)
         {
-            // Messages passed to MDIClient must be passed to DefFrameProc.
-            const thForm * const pForm = dynamic_cast< thForm*>( pWindow);
+            RECT mdi_bounds{};
+            BOOL have_mdi_bounds = FALSE;
 
-            if ( pForm && pForm->m_hMDIClient && IsWindow( pForm->m_hMDIClient))
+            if ( WM_SIZE == a_uMsg)
             {
-                result = DefFrameProc( a_hwnd, pForm->m_hMDIClient, a_uMsg, a_wParam, a_lParam);
+                have_mdi_bounds = GetWindowRect( mdi_client, &mdi_bounds);
+                MapWindowPoints( HWND_DESKTOP, a_hwnd, reinterpret_cast< POINT *>( &mdi_bounds), 2);
             }
-            else
+
+            const LRESULT frame_result = DefFrameProc( a_hwnd, mdi_client, a_uMsg, a_wParam, a_lParam);
+
+            if ( WM_SIZE == a_uMsg && have_mdi_bounds && IsWindow( mdi_client))
             {
-                result = DefWindowProc( a_hwnd, a_uMsg, a_wParam, a_lParam);
+                SetWindowPos(
+                    mdi_client,
+                    NULL,
+                    mdi_bounds.left,
+                    mdi_bounds.top,
+                    mdi_bounds.right - mdi_bounds.left,
+                    mdi_bounds.bottom - mdi_bounds.top,
+                    SWP_NOZORDER);
             }
+
+            if ( message_not_proccessed == result)
+            {
+                result = frame_result;
+            }
+        }
+        else if ( message_not_proccessed == result)
+        {
+            result = DefWindowProc( a_hwnd, a_uMsg, a_wParam, a_lParam);
         }
     }
     else
