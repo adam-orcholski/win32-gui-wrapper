@@ -14,6 +14,18 @@ void test_thRichEdit()
     CHECK( IsWindow( edit.GetHandle()));
 
     CHECK( thRichEdit::eLexer::cpp == edit.GetLexer());
+    CHECK( thRichEdit::eTheme::dark == edit.GetTheme());
+    CHECK( RGB( 0x1E, 0x1E, 0x1E) == edit.GetStyle( thRichEdit::StyleId::Default).Background);
+    CHECK( RGB( 0xD4, 0xD4, 0xD4) == edit.GetStyle( thRichEdit::StyleId::Default).Foreground);
+
+    edit.SetTheme( thRichEdit::eTheme::light);
+    CHECK( thRichEdit::eTheme::light == edit.GetTheme());
+    CHECK( RGB( 0xFF, 0xFF, 0xFF) == edit.GetStyle( thRichEdit::StyleId::Default).Background);
+    CHECK( RGB( 0x00, 0x00, 0x00) == edit.GetStyle( thRichEdit::StyleId::Default).Foreground);
+
+    edit.SetTheme( thRichEdit::eTheme::dark);
+    CHECK( thRichEdit::eTheme::dark == edit.GetTheme());
+    CHECK( RGB( 0x1E, 0x1E, 0x1E) == edit.GetStyle( thRichEdit::StyleId::Default).Background);
 
     edit.Text = TEXT( "int main() { return 0; }");
     thTestPump::Drain();

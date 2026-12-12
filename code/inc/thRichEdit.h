@@ -3,6 +3,19 @@
 
 class thRichEdit : public thWindow
 {
+public:
+    enum class eLexer
+    {
+        none,
+        cpp
+    };
+
+    enum class eTheme
+    {
+        dark,
+        light
+    };
+
 protected:
     virtual int             getDebugIndex();
 private:
@@ -11,17 +24,15 @@ private:
     void                    registerClass();
     void                    SetAStyle( int, COLORREF, COLORREF, int, const char *);
     void                    applyCppLexer();
+    void                    applyTheme();
+
+    eTheme                  m_theme{ eTheme::dark };
 
     LRESULT                 onSetText( LPARAM);
     LRESULT                 onContextMenu( WPARAM a_wParam, LPARAM a_lParam);
     LRESULT                 processCommandMessage( HWND, UINT, WPARAM, LPARAM);
     LRESULT                 processNotifyMessage( HWND, UINT, WPARAM, LPARAM);
 public:
-    enum class eLexer
-    {
-        none,
-        cpp
-    };
 
     struct StyleId
     {
@@ -41,12 +52,12 @@ public:
 
     struct StyleSettings
     {
-        COLORREF                Foreground{ RGB( 255, 255, 255) };
-        COLORREF                Background{ RGB( 0, 0, 0) };
+        COLORREF                Foreground{ RGB( 0xD4, 0xD4, 0xD4) };
+        COLORREF                Background{ RGB( 0x1E, 0x1E, 0x1E) };
         int                     Size{ 10 };
         bool                    Bold{ false };
         bool                    Italic{ false };
-        thString                Font{ TEXT( "Courier New") };
+        thString                Font{ TEXT( "Consolas") };
     };
 
                             thRichEdit() = delete;
@@ -57,6 +68,9 @@ public:
 
     void                    SetLexer( eLexer a_lexer);
     eLexer                  GetLexer() const;
+
+    void                    SetTheme( eTheme a_theme);
+    eTheme                  GetTheme() const;
 
     void                    SetStyle( int a_style, const StyleSettings & a_settings);
     StyleSettings           GetStyle( int a_style) const;

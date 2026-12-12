@@ -37,14 +37,27 @@ class MainWindow
         std::unique_ptr< thMenu>                        m_mainMenu;
         std::unique_ptr< thMenu>                        m_windowsSubMenu;
 
+        std::unique_ptr< thImageList>                   m_toolbarImages;
+        std::unique_ptr< thToolbar>                     m_toolbar;
         std::unique_ptr< thMDIClient>                   m_mdiClient;
         std::unique_ptr< thButton>                      m_openButton;
 
+        std::unique_ptr< thForm>                        m_optionsForm;
+        std::unique_ptr< thGroupBox>                    m_styleGroup;
+        std::unique_ptr< thRadioButton>                 m_radioLight;
+        std::unique_ptr< thRadioButton>                 m_radioDark;
+        std::unique_ptr< thButton>                      m_optionsApply;
+
         std::vector< std::unique_ptr< thMDIChild>>      m_emptyMdiChilds;
         std::vector< TextMdiData>                       m_textMdiChilds;
+        thRichEdit::eTheme                              m_richEditTheme{ thRichEdit::eTheme::light };
 
     private:
         void       reapClosedMdiChildren();
+        void       createToolbar();
+        void       createOptionsForm();
+        void       applyRichEditTheme();
+        void       addToolbarButton( const thString & a_text, int a_image, thEventCallbackFunc_t a_fn);
         thResult_t CreateMdiChild_onClick( thObject * sender, thEventParams_t info);
         thResult_t ShowSecondForm_onClick( thObject * sender, thEventParams_t info);
         thResult_t ShowThirdForm_onClick( thObject * sender, thEventParams_t info);
@@ -54,6 +67,10 @@ class MainWindow
         thResult_t MenuArrange_onClick( thObject * sender, thEventParams_t info);
         thResult_t FileOpen_onClick( thObject * sender, thEventParams_t info);
         thResult_t FileSave_onClick( thObject * sender, thEventParams_t info);
+        thResult_t Options_onClick( thObject * sender, thEventParams_t info);
+        thResult_t OptionsClose_onClick( thObject * sender, thEventParams_t info);
+        thResult_t OptionsApply_onClick( thObject * sender, thEventParams_t info);
+        thResult_t Form_onDestroy( thObject * sender, thEventParams_t info);
 };
 
 // Define second program window. It is responsible for creating all window items and memory managment.
@@ -147,6 +164,48 @@ int WinMain( _In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _In_ LP
     return app.Run();
 }
 
+static HBITMAP makeGlyphBitmap( const wchar_t * a_glyph)
+{
+    const int cx = 16;
+    const int cy = 16;
+    const COLORREF mask = RGB( 255, 0, 255);
+
+    HDC screen = GetDC( NULL);
+    HDC mem = CreateCompatibleDC( screen);
+    HBITMAP bmp = CreateCompatibleBitmap( screen, cx, cy);
+    HGDIOBJ oldBmp = SelectObject( mem, bmp);
+
+    RECT rc{ 0, 0, cx, cy };
+    HBRUSH brush = CreateSolidBrush( mask);
+    FillRect( mem, &rc, brush);
+    DeleteObject( brush);
+
+    HFONT font = CreateFont(
+        16, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
+        DEFAULT_CHARSET, OUT_TT_PRECIS, CLIP_DEFAULT_PRECIS,
+        NONANTIALIASED_QUALITY, DEFAULT_PITCH,
+        TEXT( "Segoe MDL2 Assets"));
+    HGDIOBJ oldFont = SelectObject( mem, font);
+    SetBkMode( mem, TRANSPARENT);
+    SetTextColor( mem, RGB( 32, 32, 32));
+    DrawText( mem, a_glyph, -1, &rc, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+
+    SelectObject( mem, oldFont);
+    DeleteObject( font);
+    SelectObject( mem, oldBmp);
+    DeleteDC( mem);
+    ReleaseDC( NULL, screen);
+    return bmp;
+}
+
+static int addGlyph( thImageList & a_list, const wchar_t * a_glyph)
+{
+    HBITMAP bmp = makeGlyphBitmap( a_glyph);
+    const int index = a_list.AddBitmap( bmp, RGB( 255, 0, 255));
+    DeleteObject( bmp);
+    return index;
+}
+
 MainWindow::MainWindow( MyApplication & a_myApp) : m_myApp{ a_myApp}
 {
     // Create window submenu.
@@ -188,6 +247,9 @@ MainWindow::MainWindow( MyApplication & a_myApp) : m_myApp{ a_myApp}
     m_mainMenu->Items.Add( TEXT( "Show &Third form"));
     m_mainMenu->Items[ 5]->OnClick = std::bind( &MainWindow::ShowThirdForm_onClick, this, std::placeholders::_1, std::placeholders::_2);
 
+    m_mainMenu->Items.Add( TEXT( "&Options"));
+    m_mainMenu->Items[ 6]->OnClick = std::bind( &MainWindow::Options_onClick, this, std::placeholders::_1, std::placeholders::_2);
+
     // Create main window object.
     m_mainForm = std::make_unique< thForm>();
             
@@ -207,12 +269,12 @@ MainWindow::MainWindow( MyApplication & a_myApp) : m_myApp{ a_myApp}
     accels[ 1].cmd = static_cast< WORD>( GetMenuItemID( m_mainMenu->m_hMenuHandle, 1));
     m_myApp.Accelerators = thAcceleratorTable( accels, 2);
 
-    m_mainForm->OnDestroy = []( thObject *, thEventParams_t)
-    {
-        // OnDestroy callback must return 1 to close application.
-        constexpr const thResult_t quit_application = 1;
-        return quit_application;
-    };
+    m_mainForm->OnDestroy = std::bind( &MainWindow::Form_onDestroy, this, std::placeholders::_1, std::placeholders::_2);
+
+    createToolbar();
+    createOptionsForm();
+
+    const int toolbar_h = ( m_toolbar && ( m_toolbar->Height > 0)) ? static_cast< int>( m_toolbar->Height) : 28;
 
     // Main button
     m_openButton = std::make_unique< thButton>( m_mainForm.get(), 0, m_mainForm->Height - 30);
@@ -224,10 +286,10 @@ MainWindow::MainWindow( MyApplication & a_myApp) : m_myApp{ a_myApp}
     m_openButton->Anchors.Right = true;
     m_openButton->OnClick = std::bind( &MainWindow::FileOpen_onClick, this, std::placeholders::_1, std::placeholders::_2);
 
-    // Create Mdi client.
-    m_mdiClient = std::make_unique< thMDIClient>( m_mainForm.get());
+    // Create Mdi client below the toolbar and above the Open button.
+    m_mdiClient = std::make_unique< thMDIClient>( m_mainForm.get(), 0, toolbar_h);
     m_mdiClient->Width = m_mainForm->Width;
-    m_mdiClient->Height = m_mainForm->Height - 30;
+    m_mdiClient->Height = m_mainForm->Height - toolbar_h - 30;
     m_mdiClient->Anchors.Right = true;
     m_mdiClient->Anchors.Bottom = true;
 
@@ -261,6 +323,121 @@ void MainWindow::reapClosedMdiChildren()
                 return !data.m_MdiChild || NULL == data.m_MdiChild->GetHandle();
             }),
         m_textMdiChilds.end());
+}
+
+void MainWindow::addToolbarButton( const thString & a_text, int a_image, thEventCallbackFunc_t a_fn)
+{
+    m_toolbar->Items.Add( a_text);
+    thToolbarItem * item = m_toolbar->Items[ static_cast< uint32_t>( m_toolbar->Items.Size() - 1)];
+    if ( item)
+    {
+        item->SetImageIndex( a_image);
+        item->OnClick = a_fn;
+    }
+}
+
+void MainWindow::createToolbar()
+{
+    m_toolbarImages = std::make_unique< thImageList>( 16, 16);
+
+    const int imgOpen    = addGlyph( *m_toolbarImages, L"\uE8E5");
+    const int imgSave    = addGlyph( *m_toolbarImages, L"\uE74E");
+    const int imgMdi     = addGlyph( *m_toolbarImages, L"\uE8A5");
+    const int imgOptions = addGlyph( *m_toolbarImages, L"\uE713");
+
+    m_toolbar = std::make_unique< thToolbar>( m_mainForm.get());
+    m_toolbar->SetImageList( m_toolbarImages.get());
+
+    addToolbarButton( TEXT( "Open"),    imgOpen,    std::bind( &MainWindow::FileOpen_onClick, this, std::placeholders::_1, std::placeholders::_2));
+    addToolbarButton( TEXT( "Save"),    imgSave,    std::bind( &MainWindow::FileSave_onClick, this, std::placeholders::_1, std::placeholders::_2));
+    m_toolbar->Items.Add( TEXT( "-"));
+    addToolbarButton( TEXT( "Add MDI"), imgMdi,     std::bind( &MainWindow::CreateMdiChild_onClick, this, std::placeholders::_1, std::placeholders::_2));
+    addToolbarButton( TEXT( "Options"), imgOptions, std::bind( &MainWindow::Options_onClick, this, std::placeholders::_1, std::placeholders::_2));
+
+    SendMessage( m_toolbar->GetHandle(), TB_SETMAXTEXTROWS, 0, 0);
+    SendMessage( m_toolbar->GetHandle(), TB_AUTOSIZE, 0, 0);
+}
+
+void MainWindow::createOptionsForm()
+{
+    m_optionsForm = std::make_unique< thForm>();
+    m_optionsForm->Width = 320;
+    m_optionsForm->Height = 200;
+    m_optionsForm->Text = TEXT( "Options");
+    m_optionsForm->Resizable = false;
+    m_optionsForm->OnClose = std::bind( &MainWindow::OptionsClose_onClick, this, std::placeholders::_1, std::placeholders::_2);
+
+    m_styleGroup = std::make_unique< thGroupBox>( m_optionsForm.get(), 12, 12);
+    m_styleGroup->Width = 290;
+    m_styleGroup->Height = 100;
+    m_styleGroup->Text = TEXT( "Rich edit style");
+
+    m_radioLight = std::make_unique< thRadioButton>( m_optionsForm.get(), 28, 40);
+    m_radioLight->Text = TEXT( "Light");
+    m_radioLight->Width = 240;
+    SetWindowLongPtr( m_radioLight->GetHandle(), GWL_STYLE,
+        GetWindowLongPtr( m_radioLight->GetHandle(), GWL_STYLE) | WS_GROUP);
+    m_radioLight->SetChecked( true);
+
+    m_radioDark = std::make_unique< thRadioButton>( m_optionsForm.get(), 28, 72);
+    m_radioDark->Text = TEXT( "Dark");
+    m_radioDark->Width = 240;
+
+    m_optionsApply = std::make_unique< thButton>( m_optionsForm.get(), 28, 128);
+    m_optionsApply->Text = TEXT( "Apply");
+    m_optionsApply->Width = 90;
+    m_optionsApply->OnClick = std::bind( &MainWindow::OptionsApply_onClick, this, std::placeholders::_1, std::placeholders::_2);
+}
+
+void MainWindow::applyRichEditTheme()
+{
+    for ( TextMdiData & data : m_textMdiChilds)
+    {
+        if ( data.m_RichEdit && data.m_RichEdit->GetHandle())
+        {
+            data.m_RichEdit->SetTheme( m_richEditTheme);
+        }
+    }
+}
+
+thResult_t MainWindow::Form_onDestroy( thObject *, thEventParams_t)
+{
+    if ( m_optionsForm && m_optionsForm->GetHandle())
+    {
+        m_optionsForm->Destroy();
+    }
+    return 1;
+}
+
+thResult_t MainWindow::Options_onClick( thObject *, thEventParams_t)
+{
+    if ( thRichEdit::eTheme::dark == m_richEditTheme)
+    {
+        m_radioDark->SetChecked( true);
+    }
+    else
+    {
+        m_radioLight->SetChecked( true);
+    }
+
+    m_optionsForm->X = m_mainForm->X + 80L;
+    m_optionsForm->Y = m_mainForm->Y + 80L;
+    m_optionsForm->Show();
+    m_optionsForm->SetFocus();
+    return 1;
+}
+
+thResult_t MainWindow::OptionsClose_onClick( thObject *, thEventParams_t)
+{
+    m_optionsForm->Hide();
+    return 1;
+}
+
+thResult_t MainWindow::OptionsApply_onClick( thObject *, thEventParams_t)
+{
+    m_richEditTheme = m_radioDark->GetChecked() ? thRichEdit::eTheme::dark : thRichEdit::eTheme::light;
+    applyRichEditTheme();
+    return 1;
 }
 
 thResult_t MainWindow::CreateMdiChild_onClick( thObject * const sender, thEventParams_t info)
@@ -361,6 +538,7 @@ thResult_t MainWindow::FileOpen_onClick( thObject * sender, thEventParams_t info
 
             // Create reference for ease-of-use
             thRichEdit & newRichEdit= *textMdiData.m_RichEdit.get();
+            newRichEdit.SetTheme( m_richEditTheme);
 
             newRichEdit.Width = textMdiData.m_MdiChild->Width - 20;
             newRichEdit.Height = textMdiData.m_MdiChild->Height - 50;

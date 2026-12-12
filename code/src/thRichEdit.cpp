@@ -97,29 +97,79 @@ static const char g_cppKeyWords[] =
 struct SScintillaColors
 {
     int         iItem;
-    COLORREF    rgb;
+    COLORREF    fore;
 };
 
-const COLORREF black = RGB( 0, 0, 0);
-const COLORREF white = RGB( 255, 255, 255);
-const COLORREF green = RGB( 0, 255, 0);
-const COLORREF red = RGB( 255, 0, 0);
-const COLORREF yellow = RGB( 255, 255, 0);
-const COLORREF magenta = RGB( 255, 0, 255);
-const COLORREF cyan = RGB( 0, 255, 255);
-
-static SScintillaColors g_rgbSyntaxCpp[] =
+static COLORREF hexRgb( unsigned int a_hex)
 {
-    { SCE_C_COMMENT, green },
-    { SCE_C_COMMENTLINE, green },
-    { SCE_C_COMMENTDOC, green },
-    { SCE_C_NUMBER, magenta },
-    { SCE_C_STRING, yellow },
-    { SCE_C_CHARACTER, yellow },
-    { SCE_C_UUID, cyan },
-    { SCE_C_OPERATOR, red },
-    { SCE_C_PREPROCESSOR, cyan },
-    { SCE_C_WORD, cyan },
+    return RGB( ( a_hex >> 16) & 0xFFu, ( a_hex >> 8) & 0xFFu, a_hex & 0xFFu);
+}
+
+// VS Code Dark+ token colors
+static const COLORREF kDarkBg = hexRgb( 0x1E1E1E);
+static const COLORREF kDarkFg = hexRgb( 0xD4D4D4);
+static const COLORREF kDarkComment = hexRgb( 0x6A9955);
+static const COLORREF kDarkKeyword = hexRgb( 0x569CD6);
+static const COLORREF kDarkString = hexRgb( 0xCE9178);
+static const COLORREF kDarkNumber = hexRgb( 0xB5CEA8);
+static const COLORREF kDarkPreprocessor = hexRgb( 0xC586C0);
+static const COLORREF kDarkIdentifier = hexRgb( 0x9CDCFE);
+static const COLORREF kDarkType = hexRgb( 0x4EC9B0);
+static const COLORREF kDarkCaret = hexRgb( 0xAEAFAD);
+static const COLORREF kDarkSel = hexRgb( 0x264F78);
+
+// VS Code Light+ token colors
+static const COLORREF kLightBg = hexRgb( 0xFFFFFF);
+static const COLORREF kLightFg = hexRgb( 0x000000);
+static const COLORREF kLightComment = hexRgb( 0x008000);
+static const COLORREF kLightKeyword = hexRgb( 0x0000FF);
+static const COLORREF kLightString = hexRgb( 0xA31515);
+static const COLORREF kLightNumber = hexRgb( 0x098658);
+static const COLORREF kLightPreprocessor = hexRgb( 0xAF00DB);
+static const COLORREF kLightIdentifier = hexRgb( 0x001080);
+static const COLORREF kLightType = hexRgb( 0x267F99);
+static const COLORREF kLightCaret = hexRgb( 0x000000);
+static const COLORREF kLightSel = hexRgb( 0xADD6FF);
+
+static const SScintillaColors g_syntaxDark[] =
+{
+    { SCE_C_DEFAULT, kDarkFg },
+    { SCE_C_COMMENT, kDarkComment },
+    { SCE_C_COMMENTLINE, kDarkComment },
+    { SCE_C_COMMENTDOC, kDarkComment },
+    { SCE_C_COMMENTLINEDOC, kDarkComment },
+    { SCE_C_NUMBER, kDarkNumber },
+    { SCE_C_WORD, kDarkKeyword },
+    { SCE_C_WORD2, kDarkType },
+    { SCE_C_STRING, kDarkString },
+    { SCE_C_CHARACTER, kDarkString },
+    { SCE_C_UUID, kDarkType },
+    { SCE_C_PREPROCESSOR, kDarkPreprocessor },
+    { SCE_C_OPERATOR, kDarkFg },
+    { SCE_C_IDENTIFIER, kDarkIdentifier },
+    { SCE_C_STRINGEOL, kDarkString },
+    { SCE_C_GLOBALCLASS, kDarkType },
+    { -1, 0 }
+};
+
+static const SScintillaColors g_syntaxLight[] =
+{
+    { SCE_C_DEFAULT, kLightFg },
+    { SCE_C_COMMENT, kLightComment },
+    { SCE_C_COMMENTLINE, kLightComment },
+    { SCE_C_COMMENTDOC, kLightComment },
+    { SCE_C_COMMENTLINEDOC, kLightComment },
+    { SCE_C_NUMBER, kLightNumber },
+    { SCE_C_WORD, kLightKeyword },
+    { SCE_C_WORD2, kLightType },
+    { SCE_C_STRING, kLightString },
+    { SCE_C_CHARACTER, kLightString },
+    { SCE_C_UUID, kLightType },
+    { SCE_C_PREPROCESSOR, kLightPreprocessor },
+    { SCE_C_OPERATOR, kLightFg },
+    { SCE_C_IDENTIFIER, kLightIdentifier },
+    { SCE_C_STRINGEOL, kLightString },
+    { SCE_C_GLOBALCLASS, kLightType },
     { -1, 0 }
 };
 
@@ -160,6 +210,38 @@ void thRichEdit::applyCppLexer()
 {
     SendMessage( this->m_hWinHandle, SCI_SETLEXER, SCLEX_CPP, 0);
     SendMessage( this->m_hWinHandle, SCI_SETKEYWORDS, 0, reinterpret_cast< LPARAM>( g_cppKeyWords));
+}
+
+void thRichEdit::applyTheme()
+{
+    const bool dark = ( eTheme::dark == this->m_theme);
+    const COLORREF background = dark ? kDarkBg : kLightBg;
+    const COLORREF foreground = dark ? kDarkFg : kLightFg;
+    const COLORREF caret = dark ? kDarkCaret : kLightCaret;
+    const COLORREF selection = dark ? kDarkSel : kLightSel;
+    const SScintillaColors * const table = dark ? g_syntaxDark : g_syntaxLight;
+
+    SetAStyle( STYLE_DEFAULT, foreground, background, 10, "Consolas");
+    SendMessage( this->m_hWinHandle, SCI_STYLECLEARALL, 0, 0);
+    SendMessage( this->m_hWinHandle, SCI_SETCARETFORE, caret, 0);
+    SendMessage( this->m_hWinHandle, SCI_SETSELFORE, FALSE, 0);
+    SendMessage( this->m_hWinHandle, SCI_SETSELBACK, TRUE, selection);
+
+    for ( long i = 0; table[ i].iItem != -1; i++)
+    {
+        SetAStyle( table[ i].iItem, table[ i].fore, background);
+    }
+}
+
+void thRichEdit::SetTheme( eTheme a_theme)
+{
+    this->m_theme = a_theme;
+    this->applyTheme();
+}
+
+thRichEdit::eTheme thRichEdit::GetTheme() const
+{
+    return this->m_theme;
 }
 
 void thRichEdit::SetStyle( int a_style, const StyleSettings & a_settings)
@@ -237,18 +319,10 @@ thRichEdit::thRichEdit( thWindow * a_pParent, int a_posX, int a_posY)
 
     SendMessage( this->m_hWinHandle, SCI_SETSTYLEBITS, 5, 0);
     SendMessage( this->m_hWinHandle, SCI_SETTABWIDTH, 4, 0);
-
-    SetAStyle( STYLE_DEFAULT, white, black, 10, "Courier New");
-    SendMessage( this->m_hWinHandle, SCI_SETCARETFORE, RGB( 255, 255, 255), 0);
-    SendMessage( this->m_hWinHandle, SCI_STYLECLEARALL, 0, 0);
-    SendMessage( this->m_hWinHandle, SCI_SETSELBACK, TRUE, RGB( 0, 0, 255));
     SendMessage( this->m_hWinHandle, SCI_SETVSCROLLBAR, TRUE, 0);
 
     this->applyCppLexer();
-    for ( long i = 0; g_rgbSyntaxCpp[ i].iItem != -1; i++)
-    {
-        SetAStyle( g_rgbSyntaxCpp[ i].iItem, g_rgbSyntaxCpp[ i].rgb);
-    }
+    this->SetTheme( eTheme::dark);
     keepVerticalScrollBarVisible( this->m_hWinHandle);
 
     fResult = SetWindowSubclass( this->m_hWinHandle, ChildWindProc, 0, ( DWORD_PTR)this);

@@ -18,6 +18,7 @@ edit->SetReadOnly(true);
 | `Text` | Set buffer (`SCI_SETTEXT`) |
 | `GetText()` | Read buffer (`SCI_GETTEXT`) |
 | `SetLexer` / `GetLexer` | `eLexer::cpp` or `eLexer::none`. Lexer change keeps current styles. |
+| `SetTheme` / `GetTheme` | VS Code Dark+ or Light+ syntax colors. Default is `eTheme::dark`. |
 | `SetStyle` / `GetStyle` | Foreground, background, size, bold, italic, font for a Scintilla style id (`StyleId`) |
 | `CopyDefaultStyleToAll` | Copy `StyleId::Default` onto every style (`SCI_STYLECLEARALL`) |
 | `SetCaretColor` / `GetCaretColor` | Caret color |
