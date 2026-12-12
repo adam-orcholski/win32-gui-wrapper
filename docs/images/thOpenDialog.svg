@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240" viewBox="0 0 400 240" role="img" aria-label="thOpenDialog">
+  <rect width="400" height="240" fill="#f7f7f7"/>
+  
+  <rect x="20" y="12" width="360" height="216" fill="#ece9d8"/>
+  <path d="M20 228 L20 12 L380 12" fill="none" stroke="#ffffff" stroke-width="1"/>
+  <path d="M20 228 L380 228 L380 12" fill="none" stroke="#404040" stroke-width="1"/>
+  <path d="M21 227 L379 227 L379 13" fill="none" stroke="#808080" stroke-width="1"/>
+
+  <rect x="23" y="15" width="354" height="18" fill="#0a246a"/>
+  <text x="29" y="28" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" fill="#ffffff">Open</text>
+  <rect x="361" y="18" width="12" height="12" fill="#d4d0c8" stroke="#000000" stroke-width="0.5"/>
+  <text x="364" y="27" font-family="Tahoma, sans-serif" font-size="9" fill="#000000">x</text>
+<rect x="23" y="34" width="354" height="190" fill="#ece9d8"/><text x="36" y="52" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" font-weight="normal" fill="#000000" text-anchor="start">Look in:</text>
+  <rect x="100" y="40" width="200" height="20" fill="#ffffff"/>
+  <path d="M100 60 L100 40 L300 40" fill="none" stroke="#808080" stroke-width="1"/>
+  <path d="M101 59 L101 41 L299 41" fill="none" stroke="#404040" stroke-width="1"/>
+  <path d="M100 60 L300 60 L300 40" fill="none" stroke="#ffffff" stroke-width="1"/>
+<text x="108" y="54" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" font-weight="normal" fill="#000000" text-anchor="start">Documents</text>
+  <rect x="36" y="68" width="328" height="90" fill="#ffffff"/>
+  <path d="M36 158 L36 68 L364 68" fill="none" stroke="#808080" stroke-width="1"/>
+  <path d="M37 157 L37 69 L363 69" fill="none" stroke="#404040" stroke-width="1"/>
+  <path d="M36 158 L364 158 L364 68" fill="none" stroke="#ffffff" stroke-width="1"/>
+<text x="44" y="86" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" font-weight="normal" fill="#000000" text-anchor="start">notes.txt</text><text x="44" y="102" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" font-weight="normal" fill="#000000" text-anchor="start">main.cpp</text><text x="36" y="176" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" font-weight="normal" fill="#000000" text-anchor="start">File name:</text>
+  <rect x="110" y="164" width="180" height="20" fill="#ffffff"/>
+  <path d="M110 184 L110 164 L290 164" fill="none" stroke="#808080" stroke-width="1"/>
+  <path d="M111 183 L111 165 L289 165" fill="none" stroke="#404040" stroke-width="1"/>
+  <path d="M110 184 L290 184 L290 164" fill="none" stroke="#ffffff" stroke-width="1"/>
+<text x="118" y="178" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" font-weight="normal" fill="#000000" text-anchor="start">notes.txt</text>
+  <rect x="300" y="162" width="64" height="24" fill="#ece9d8"/>
+  <path d="M300 186 L300 162 L364 162" fill="none" stroke="#ffffff" stroke-width="1"/>
+  <path d="M300 186 L364 186 L364 162" fill="none" stroke="#404040" stroke-width="1"/>
+  <path d="M301 185 L363 185 L363 163" fill="none" stroke="#808080" stroke-width="1"/>
+<text x="332" y="178" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" font-weight="normal" fill="#000000" text-anchor="middle">Open</text>
+</svg>

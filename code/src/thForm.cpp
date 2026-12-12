@@ -1,4 +1,5 @@
 #include "thForm.h"
+#include "thWin32App.h"
 
 /* Defines */
 #define CLASS_NAME TEXT( "thForm")
@@ -13,10 +14,6 @@ int thForm::m_indexPool = 1;
 
 /* Prototypes */
 LRESULT CALLBACK WinProc(HWND, UINT, WPARAM, LPARAM);
-
-// TODO: fix this.
-// Main window pointer workaround.
-std::vector< thForm*> g_forms;
 
 // keep dx and dy after thForm resize
 typedef struct
@@ -62,7 +59,7 @@ void thForm::registerClass()
         window_class_ex.hInstance =      this->m_sWindowArgs.hInstance;
         window_class_ex.hIcon =          NULL;
         window_class_ex.hCursor =        LoadCursor( NULL, IDC_ARROW);
-        window_class_ex.hbrBackground =  reinterpret_cast< HBRUSH>( COLOR_WINDOW);
+        window_class_ex.hbrBackground =  reinterpret_cast< HBRUSH>( COLOR_WINDOW + 1);
         window_class_ex.lpszMenuName =   NULL;
         window_class_ex.lpszClassName =  this->m_sWindowArgs.lpClassName;
         window_class_ex.hIconSm =        NULL;
@@ -91,7 +88,7 @@ thForm::thForm( thWindow * a_pParent, int a_posX, int a_posY)
     this->init();
     this->registerClass();
 
-    g_forms.push_back( this);
+    thWin32App::registerForm( this);
 
     this->create();
 
@@ -102,20 +99,14 @@ thForm::~thForm()
 {
     TH_ENTER_OBJECT_FUNCTION;
 
-    auto position = 0;
-
-    for ( const auto i: g_forms)
-    {
-        if ( i == this)
-        {
-            g_forms.erase( g_forms.begin() + position);
-            break;
-        }
-
-        position++;
-    }
+    thWin32App::unregisterForm( this);
 
     TH_LEAVE_OBJECT_FUNCTION;
+}
+
+HWND thForm::GetMDIClientHandle() const
+{
+    return this->m_hMDIClient;
 }
 
 LRESULT thForm::onCreate()
@@ -142,44 +133,64 @@ LRESULT thForm::onClose()
     return tResult;
 }
 
-// thForm use client size instead of window size
-// Because of that it need specialized onGetMinMax
+LRESULT thForm::onDestroy()
+{
+    thWin32App::unregisterForm( this);
+    return thWindow::onDestroy();
+}
+
+// Constraints are client sizes; MINMAXINFO is outer window size.
 LRESULT thForm::onGetMinMax( LPARAM a_lParam)
 {
-    //TH_ENTER_OBJECT_FUNCTION;
-    LRESULT      tResult = 1;
-    MINMAXINFO * sInfo = 0;
+    constexpr LRESULT message_not_proccessed{ 0U};
+    constexpr LRESULT message_proccessed{ 1U};
 
-    //TODO: change this->Constraints variables to window sizes as user is expecting client sizes
-#if 0
-    sInfo = reinterpret_cast <MINMAXINFO*>( a_lParam);
+    MINMAXINFO * sInfo = reinterpret_cast< MINMAXINFO*>( a_lParam);
 
-    if ( sInfo)
+    if ( nullptr == sInfo)
     {
-        if ( this->Constraints.MaxWidth)
-        {
-            sInfo->ptMaxTrackSize.x = this->Constraints.MaxWidth;
-            tResult = 0;
-        }
-
-        if ( this->Constraints.MaxHeight) {
-            sInfo->ptMaxTrackSize.y = this->Constraints.MaxHeight;
-            tResult = 0;
-        }
-
-        if ( this->Constraints.MinWidth) {
-            sInfo->ptMinTrackSize.x = this->Constraints.MinWidth;
-            tResult = 0;
-        }
-
-        if ( this->Constraints.MinHeight) {
-            sInfo->ptMinTrackSize.y = this->Constraints.MinHeight;
-            tResult = 0;
-        }
+        return message_proccessed;
     }
-#endif 
-    //TH_LEAVE_OBJECT_FUNCTION;
-    return tResult;
+
+    const DWORD style = static_cast< DWORD>( GetWindowLongPtr( m_hWinHandle, GWL_STYLE));
+    const DWORD exStyle = static_cast< DWORD>( GetWindowLongPtr( m_hWinHandle, GWL_EXSTYLE));
+    const BOOL hasMenu = GetMenu( m_hWinHandle) ? TRUE : FALSE;
+
+    auto clientToOuter = [ style, exStyle, hasMenu]( int clientW, int clientH) -> SIZE
+    {
+        RECT rc = { 0, 0, clientW, clientH };
+        AdjustWindowRectEx( &rc, style, hasMenu, exStyle);
+        SIZE size = { rc.right - rc.left, rc.bottom - rc.top };
+        return size;
+    };
+
+    LRESULT result = message_not_proccessed;
+
+    if ( Constraints.MaxWidth)
+    {
+        sInfo->ptMaxTrackSize.x = clientToOuter( Constraints.MaxWidth, 100).cx;
+        result = message_proccessed;
+    }
+
+    if ( Constraints.MaxHeight)
+    {
+        sInfo->ptMaxTrackSize.y = clientToOuter( 100, Constraints.MaxHeight).cy;
+        result = message_proccessed;
+    }
+
+    if ( Constraints.MinWidth)
+    {
+        sInfo->ptMinTrackSize.x = clientToOuter( Constraints.MinWidth, 100).cx;
+        result = message_proccessed;
+    }
+
+    if ( Constraints.MinHeight)
+    {
+        sInfo->ptMinTrackSize.y = clientToOuter( 100, Constraints.MinHeight).cy;
+        result = message_proccessed;
+    }
+
+    return result;
 }
 
 LRESULT thForm::processMenuCommandMessage( HWND a_hwnd, UINT a_uMsg, WPARAM a_wParam, LPARAM a_lParam)
@@ -255,13 +266,19 @@ void thForm::ClearMenu()
 {
     TH_ENTER_OBJECT_FUNCTION;
 
+    if ( nullptr == m_menu)
+    {
+        TH_LEAVE_OBJECT_FUNCTION;
+        return;
+    }
+
     if ( FALSE == ::SetMenu(this->m_hWinHandle, NULL))
     {
         MSG_ERROR( TEXT( "SetMenu failed with error =  0x%X"), GetLastError());
     }
     else
     {
-        this->m_menu->m_hParentWindow = NULL;
+        m_menu->m_hParentWindow = NULL;
         m_menu = NULL;
     }
 

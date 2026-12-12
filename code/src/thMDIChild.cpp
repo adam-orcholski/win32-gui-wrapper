@@ -44,7 +44,7 @@ void thMDIChild::registerClass()
         wClass.hInstance =      this->m_sWindowArgs.hInstance;
         wClass.hIcon =          NULL;
         wClass.hCursor =        LoadCursor(NULL, IDC_ARROW);
-        wClass.hbrBackground =  (HBRUSH)COLOR_WINDOW;
+        wClass.hbrBackground =  reinterpret_cast< HBRUSH>( COLOR_WINDOW + 1);
         wClass.lpszMenuName =   NULL;
         wClass.lpszClassName =  this->m_sWindowArgs.lpClassName;
         wClass.hIconSm =        NULL;
@@ -271,6 +271,7 @@ LRESULT CALLBACK MDIChildProc(HWND a_hwnd, UINT a_uMsg, WPARAM a_wParam, LPARAM 
             || WM_CHILDACTIVATE == a_uMsg || WM_GETMINMAXINFO == a_uMsg
             || WM_MENUCHAR == a_uMsg || WM_MOVE == a_uMsg
             || WM_SETFOCUS == a_uMsg || WM_SYSCOMMAND == a_uMsg
+            || WM_NCCREATE == a_uMsg || WM_NCDESTROY == a_uMsg
             ) {
             tResult = DefMDIChildProc(a_hwnd, a_uMsg, a_wParam, a_lParam);
         }

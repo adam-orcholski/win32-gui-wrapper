@@ -19,9 +19,11 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="..\..\code\src\thAcceleratorTable.cpp" />
     <ClCompile Include="..\..\code\src\thApplication.cpp" />
     <ClCompile Include="..\..\code\src\thButton.cpp" />
     <ClCompile Include="..\..\code\src\thCheckBox.cpp" />
+    <ClCompile Include="..\..\code\src\thColor.cpp" />
     <ClCompile Include="..\..\code\src\thComboBox.cpp" />
     <ClCompile Include="..\..\code\src\thComboBoxItems.cpp" />
     <ClCompile Include="..\..\code\src\thCommonDialog.cpp" />
@@ -42,16 +44,23 @@
     <ClCompile Include="..\..\code\src\thMDIChild.cpp" />
     <ClCompile Include="..\..\code\src\thMDIClient.cpp" />
     <ClCompile Include="..\..\code\src\thMemo.cpp" />
+    <ClCompile Include="..\..\code\src\thMessageBox.cpp" />
     <ClCompile Include="..\..\code\src\thMenu.cpp" />
     <ClCompile Include="..\..\code\src\thMenuCommon.cpp" />
     <ClCompile Include="..\..\code\src\thObject.cpp" />
     <ClCompile Include="..\..\code\src\thPopupMenu.cpp" />
+    <ClCompile Include="..\..\code\src\thProgressBar.cpp" />
     <ClCompile Include="..\..\code\src\thPosX.cpp" />
     <ClCompile Include="..\..\code\src\thPosY.cpp" />
     <ClCompile Include="..\..\code\src\thRadioButton.cpp" />
+    <ClCompile Include="..\..\code\src\thStatusBar.cpp" />
     <ClCompile Include="..\..\code\src\thString.cpp" />
+    <ClCompile Include="..\..\code\src\thTabControl.cpp" />
     <ClCompile Include="..\..\code\src\thText.cpp" />
     <ClCompile Include="..\..\code\src\thToolbar.cpp" />
+    <ClCompile Include="..\..\code\src\thTooltip.cpp" />
+    <ClCompile Include="..\..\code\src\thTrackBar.cpp" />
+    <ClCompile Include="..\..\code\src\thTreeView.cpp" />
     <ClCompile Include="..\..\code\src\thWidth.cpp" />
     <ClCompile Include="..\..\code\src\thWin32App.cpp" />
     <ClCompile Include="..\..\code\src\thWin32Logger.cpp" />
@@ -59,9 +68,11 @@
     <ClCompile Include="source\main.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="..\..\code\inc\thAcceleratorTable.h" />
     <ClInclude Include="..\..\code\inc\thApplication.h" />
     <ClInclude Include="..\..\code\inc\thButton.h" />
     <ClInclude Include="..\..\code\inc\thCheckBox.h" />
+    <ClInclude Include="..\..\code\inc\thColor.h" />
     <ClInclude Include="..\..\code\inc\thComboBox.h" />
     <ClInclude Include="..\..\code\inc\thComboBoxItems.h" />
     <ClInclude Include="..\..\code\inc\thCommonDialog.h" />
@@ -84,18 +95,25 @@
     <ClInclude Include="..\..\code\inc\thMDIChild.h" />
     <ClInclude Include="..\..\code\inc\thMDIClient.h" />
     <ClInclude Include="..\..\code\inc\thMemo.h" />
+    <ClInclude Include="..\..\code\inc\thMessageBox.h" />
     <ClInclude Include="..\..\code\inc\thMenu.h" />
     <ClInclude Include="..\..\code\inc\thMenuCommon.h" />
     <ClInclude Include="..\..\code\inc\thObject.h" />
     <ClInclude Include="..\..\code\inc\thParam.h" />
     <ClInclude Include="..\..\code\inc\thPopupMenu.h" />
+    <ClInclude Include="..\..\code\inc\thProgressBar.h" />
     <ClInclude Include="..\..\code\inc\thPosX.h" />
     <ClInclude Include="..\..\code\inc\thPosY.h" />
     <ClInclude Include="..\..\code\inc\thRadioButton.h" />
     <ClInclude Include="..\..\code\inc\thResizable.h" />
+    <ClInclude Include="..\..\code\inc\thStatusBar.h" />
     <ClInclude Include="..\..\code\inc\thString.h" />
+    <ClInclude Include="..\..\code\inc\thTabControl.h" />
     <ClInclude Include="..\..\code\inc\thText.h" />
     <ClInclude Include="..\..\code\inc\thToolbar.h" />
+    <ClInclude Include="..\..\code\inc\thTooltip.h" />
+    <ClInclude Include="..\..\code\inc\thTrackBar.h" />
+    <ClInclude Include="..\..\code\inc\thTreeView.h" />
     <ClInclude Include="..\..\code\inc\thTypes.h" />
     <ClInclude Include="..\..\code\inc\thWidth.h" />
     <ClInclude Include="..\..\code\inc\thWin32App.h" />
@@ -114,26 +132,26 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
-    <PlatformToolset>v143</PlatformToolset>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
-    <PlatformToolset>v143</PlatformToolset>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
     <WholeProgramOptimization>true</WholeProgramOptimization>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
-    <PlatformToolset>v143</PlatformToolset>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
-    <PlatformToolset>v143</PlatformToolset>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
     <WholeProgramOptimization>true</WholeProgramOptimization>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>

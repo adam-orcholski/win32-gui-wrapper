@@ -119,23 +119,20 @@ thString thComboBoxItem::GetText(void)
 {
     TH_ENTER_FUNCTION;
     thString    result;
-    TCHAR *     pBuffer = 0;
     int         nLen = 0;
 
     nLen = ComboBox_GetLBTextLen(this->m_pParent.GetHandle(), m_nIndex);
 
     if (nLen > 0)
     {
-        pBuffer = new TCHAR[nLen + 1]; //+1 for '\0'
+        std::vector< TCHAR> buffer( static_cast< size_t>( nLen) + 1, TEXT( '\0'));
 
-        if (CB_ERR == ComboBox_GetLBText(this->m_pParent.GetHandle(), m_nIndex, pBuffer)) {
+        if (CB_ERR == ComboBox_GetLBText(this->m_pParent.GetHandle(), m_nIndex, buffer.data())) {
             MSG_ERROR(TEXT("ComboBox_GetLBText failed with error = 0x%X"), GetLastError());
         }
         else {
-            result = thString(pBuffer, nLen);
+            result = thString(buffer.data(), nLen);
         }
-
-        delete[] pBuffer;
     }
 
     TH_LEAVE_FUNCTION;

@@ -6,19 +6,35 @@
 
 /* Callback event parameters */
 
-// TODO: dont use windows specyfic types in output API!
-typedef struct
+struct thEventParams_t
 {
     UINT    msg;
     WPARAM  wParam;
     LPARAM  lParam;
-} thEventParams_t;
+};
+
+struct thKeyEvent
+{
+    UINT            virtualKey;
+    LPARAM          keyData;
+    thEventParams_t native;
+};
+
+struct thMouseEvent
+{
+    int             x;
+    int             y;
+    UINT            keys;
+    thEventParams_t native;
+};
 
 typedef LRESULT thResult_t;
 
 class thObject;
 
 typedef std::function<thResult_t (thObject * const sender, thEventParams_t info)> thEventCallbackFunc_t;
+typedef std::function<thResult_t (thObject * const sender, thKeyEvent info)> thKeyEventCallback_t;
+typedef std::function<thResult_t (thObject * const sender, thMouseEvent info)> thMouseEventCallback_t;
 
 class thObject
 {

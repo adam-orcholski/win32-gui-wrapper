@@ -34,7 +34,7 @@ const int thHeight::getValue(void) const
     TH_LEAVE_FUNCTION;
     return returnValue;
 }
-void thHeight::setValue(int newValue)
+bool thHeight::setValue(int newValue)
 {
     TH_ENTER_FUNCTION;
     RECT     rcClient = { 0 };
@@ -91,6 +91,7 @@ void thHeight::setValue(int newValue)
     }
 
     TH_LEAVE_FUNCTION;
+    return FALSE != fResult;
 }
 
 thHeight::thHeight(thWindow & a_pParent) : thParam(a_pParent)

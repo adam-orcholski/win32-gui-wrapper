@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="140" viewBox="0 0 320 140" role="img" aria-label="thGroupBox">
+  <rect width="320" height="140" fill="#f7f7f7"/>
+  <rect x="24" y="28" width="272" height="96" fill="none" stroke="#808080"/><rect x="40" y="20" width="70" height="16" fill="#ece9d8"/><text x="44" y="32" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" font-weight="normal" fill="#000000" text-anchor="start">Caption</text><text x="44" y="64" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" font-weight="normal" fill="#000000" text-anchor="start">Child controls go here</text>
+</svg>

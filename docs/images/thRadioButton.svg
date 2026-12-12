@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="110" viewBox="0 0 280 110" role="img" aria-label="thRadioButton">
+  <rect width="280" height="110" fill="#f7f7f7"/>
+  <circle cx="48" cy="36" r="8" fill="#ffffff" stroke="#808080" stroke-width="1"/><circle cx="48" cy="36" r="4" fill="#000000"/><text x="64" y="40" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" font-weight="normal" fill="#000000" text-anchor="start">Option A</text><circle cx="48" cy="68" r="8" fill="#ffffff" stroke="#808080" stroke-width="1"/><text x="64" y="72" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" font-weight="normal" fill="#000000" text-anchor="start">Option B</text>
+</svg>

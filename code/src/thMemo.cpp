@@ -55,6 +55,56 @@ void thMemo::ScrollDown()
     SendMessage(this->m_hWinHandle, LOWORD(WM_VSCROLL), SB_BOTTOM, 0);
 }
 
+bool thMemo::GetReadOnly() const
+{
+    return 0 != ( GetWindowLongPtr( m_hWinHandle, GWL_STYLE) & ES_READONLY);
+}
+
+void thMemo::SetReadOnly( bool a_readOnly)
+{
+    SendMessage( m_hWinHandle, EM_SETREADONLY, a_readOnly ? TRUE : FALSE, 0);
+}
+
+uint32_t thMemo::GetMaxLength() const
+{
+    return static_cast< uint32_t>( SendMessage( m_hWinHandle, EM_GETLIMITTEXT, 0, 0));
+}
+
+void thMemo::SetMaxLength( uint32_t a_maxLength)
+{
+    SendMessage( m_hWinHandle, EM_SETLIMITTEXT, a_maxLength, 0);
+}
+
+void thMemo::GetSelection( uint32_t & a_start, uint32_t & a_end) const
+{
+    DWORD start = 0;
+    DWORD end = 0;
+    SendMessage( m_hWinHandle, EM_GETSEL, reinterpret_cast< WPARAM>( &start), reinterpret_cast< LPARAM>( &end));
+    a_start = start;
+    a_end = end;
+}
+
+void thMemo::SetSelection( uint32_t a_start, uint32_t a_end)
+{
+    SendMessage( m_hWinHandle, EM_SETSEL, a_start, a_end);
+}
+
+LRESULT thMemo::onKeyDown( WPARAM a_wParam, LPARAM a_lParam)
+{
+    LRESULT tResult = 0;
+
+    if ( OnKeyDown)
+    {
+        thKeyEvent key{};
+        key.virtualKey = static_cast< UINT>( a_wParam);
+        key.keyData = a_lParam;
+        key.native = { WM_KEYDOWN, a_wParam, a_lParam };
+        tResult = OnKeyDown( this, key);
+    }
+
+    return tResult;
+}
+
 int thMemo::getDebugIndex()
 {
     TH_ENTER_OBJECT_FUNCTION;

@@ -39,7 +39,7 @@ public:
     bool                Write( uint8_t * const, size_t);
     bool                Read( uint8_t * const, size_t, size_t &);
 
-    bool                IsOpen();
+    bool                IsOpen() const;
     void                Close();
     // deletefile
 

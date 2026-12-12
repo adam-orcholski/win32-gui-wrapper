@@ -6,7 +6,7 @@ class thPosX : public thParam<LONG>
 protected:
 private:
     const LONG  getValue(void) const;
-    void        setValue(LONG);
+    bool        setValue(LONG);
 public:
                 thPosX() = delete;
                 thPosX(thWindow & a_pParent);

@@ -14,6 +14,7 @@ protected:
     virtual int             getDebugIndex();
 private:
     static int              m_indexPool;
+    bool                    m_editEnabled{ false};
 
     LRESULT                 processCommandMessage(HWND, UINT, WPARAM, LPARAM);
     LRESULT                 processNotifyMessage(HWND, UINT, WPARAM, LPARAM);
@@ -21,6 +22,20 @@ public:
                             thStringGrid() = delete;
                             thStringGrid(thWindow * a_pParent, int a_posX = CW_USEDEFAULT, int a_posY = CW_USEDEFAULT);
                             ~thStringGrid();
+
+    int                     GetColumnCount() const;
+    int                     GetRowCount() const;
+    void                    SetColumnCount( int a_count);
+    void                    SetRowCount( int a_count);
+
+    void                    AddColumn( thString a_header);
+    void                    AddRow();
+
+    thString                GetCell( int a_col, int a_row) const;
+    void                    SetCell( int a_col, int a_row, const thString & a_text);
+
+    bool                    GetEditEnabled() const;
+    void                    SetEditEnabled( bool a_enabled);
 
     //thBS_DefaultPush        DefaultPushStyle; // Change Button look
 

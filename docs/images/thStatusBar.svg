@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="70" viewBox="0 0 420 70" role="img" aria-label="thStatusBar">
+  <rect width="420" height="70" fill="#f7f7f7"/>
+  
+  <rect x="12" y="24" width="396" height="22" fill="#ece9d8"/>
+  <path d="M12 46 L12 24 L408 24" fill="none" stroke="#808080" stroke-width="1"/>
+  <path d="M13 45 L13 25 L407 25" fill="none" stroke="#404040" stroke-width="1"/>
+  <path d="M12 46 L408 46 L408 24" fill="none" stroke="#ffffff" stroke-width="1"/>
+<line x1="140" y1="26" x2="140" y2="44" stroke="#808080"/><line x1="280" y1="26" x2="280" y2="44" stroke="#808080"/><text x="20" y="40" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" font-weight="normal" fill="#000000" text-anchor="start">Ready</text><text x="152" y="40" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" font-weight="normal" fill="#000000" text-anchor="start">INS</text><text x="292" y="40" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" font-weight="normal" fill="#000000" text-anchor="start">Ln 1</text>
+  <rect x="388" y="28" width="16" height="14" fill="#d4d0c8"/>
+  <path d="M388 42 L388 28 L404 28" fill="none" stroke="#ffffff" stroke-width="1"/>
+  <path d="M388 42 L404 42 L404 28" fill="none" stroke="#404040" stroke-width="1"/>
+  <path d="M389 41 L403 41 L403 29" fill="none" stroke="#808080" stroke-width="1"/>
+
+</svg>

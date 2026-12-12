@@ -42,10 +42,9 @@ public:
     thListViewSubItemList   SubItems;
 
     void                    SetText( const thString & a_itemText);
-
-#if 0
-    thString                GetText();
-#endif
+    thString                GetText() const;
+    void                    SetImageIndex( int a_index);
+    int                     GetImageIndex() const;
 };
 
 
@@ -62,8 +61,5 @@ public:
                             thListViewSubItem( thListViewItem & a_Parent, int a_nColumn);
 
     void                    SetText( const thString & a_itemText);
-
-#if 0
-    thString                GetText();
-#endif
+    thString                GetText() const;
 };

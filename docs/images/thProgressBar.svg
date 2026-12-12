@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="70" viewBox="0 0 360 70" role="img" aria-label="thProgressBar">
+  <rect width="360" height="70" fill="#f7f7f7"/>
+  
+  <rect x="24" y="24" width="312" height="22" fill="#ffffff"/>
+  <path d="M24 46 L24 24 L336 24" fill="none" stroke="#808080" stroke-width="1"/>
+  <path d="M25 45 L25 25 L335 25" fill="none" stroke="#404040" stroke-width="1"/>
+  <path d="M24 46 L336 46 L336 24" fill="none" stroke="#ffffff" stroke-width="1"/>
+<rect x="26" y="26" width="124" height="18" fill="#0a246a"/>
+</svg>

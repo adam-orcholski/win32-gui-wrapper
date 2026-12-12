@@ -1,6 +1,8 @@
 #pragma once
 #include "thObject.h"
 
+#include <memory>
+
 class thWindow;
 class thMenu;
 class thMenuItem;
@@ -78,6 +80,11 @@ public:
     thMenuSubMenu           SubMenu;
 
     thEventCallbackFunc_t   OnClick;
+
+    bool                    GetEnabled() const;
+    void                    SetEnabled( bool a_enabled);
+    bool                    GetChecked() const;
+    void                    SetChecked( bool a_checked);
 };
 
 class thMenuItemList
@@ -85,7 +92,7 @@ class thMenuItemList
     friend class                thMenuCommon;
 private:
     thMenuCommon &              m_pParent;
-    std::vector<thMenuItem *>   m_items;
+    std::vector< std::unique_ptr< thMenuItem>> m_items;
 
     thMenuItem *                findItemById(UINT_PTR);
 public:
@@ -94,8 +101,7 @@ public:
                                 ~thMenuItemList();
 
     void                        Add(thString);
- // void                        Insert(thMenuItem&);
- // void                        Remove(uint32_t);
+    void                        Remove(uint32_t);
     uint32_t                    Size();
     int                         LastIndex;
 
@@ -107,6 +113,7 @@ class thMenuCommon : public thObject
     friend class        thMenuText;
     friend class        thMenuSubMenu;
     friend class        thMenuItemList;
+    friend class        thMenuItem;
 private:
 protected:
     //HMENU               m_hMenuHandle;

@@ -9,8 +9,12 @@ class thMDIClient : public thWindow
     //friend LRESULT CALLBACK MDIClientWindProc(HWND, UINT, WPARAM, LPARAM, UINT_PTR, DWORD_PTR);
 protected:
     virtual int         getDebugIndex();
+    virtual LRESULT     onDestroy();
 private:
     static int          m_indexPool;
+    HWND                m_hRegisteredClient{ NULL };
+
+    void                clearFormClient();
 
 public:
                         thMDIClient() = delete;

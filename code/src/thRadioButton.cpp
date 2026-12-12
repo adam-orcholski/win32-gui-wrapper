@@ -47,6 +47,16 @@ thRadioButton::~thRadioButton()
     TH_LEAVE_OBJECT_FUNCTION;
 }
 
+bool thRadioButton::GetChecked() const
+{
+    return BST_CHECKED == SendMessage( m_hWinHandle, BM_GETCHECK, 0, 0);
+}
+
+void thRadioButton::SetChecked( bool a_checked)
+{
+    SendMessage( m_hWinHandle, BM_SETCHECK, a_checked ? BST_CHECKED : BST_UNCHECKED, 0);
+}
+
 int thRadioButton::getDebugIndex()
 {
     TH_ENTER_OBJECT_FUNCTION;

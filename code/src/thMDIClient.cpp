@@ -12,13 +12,8 @@
 /* Local Memory */
 int thMDIClient::m_indexPool = 1;
 
-// TODO: fix this workaound, because Win32 message dispatcher was designed for only 1 MDI Client.
-thMDIClient * g_pMDI_client = nullptr;
-
 /* Prototypes */
 LRESULT CALLBACK ChildWindProc(HWND, UINT, WPARAM, LPARAM, UINT_PTR, DWORD_PTR);
-
-// TODO: Creating protection for creating only 1 MDI client.
 
 thMDIClient::thMDIClient( thForm * a_pParent, int a_posX, int a_posY)
     : thWindow(a_pParent, a_posX, a_posY)
@@ -44,10 +39,16 @@ thMDIClient::thMDIClient( thForm * a_pParent, int a_posX, int a_posY)
 
     if ( a_pParent)
     {
-        a_pParent->m_hMDIClient = this->m_hWinHandle;
+        if ( a_pParent->m_hMDIClient)
+        {
+            MSG_ERROR( TEXT( "thForm already has an MDI client; only one MDICLIENT per frame is used"));
+        }
+        else
+        {
+            a_pParent->m_hMDIClient = this->m_hWinHandle;
+            this->m_hRegisteredClient = this->m_hWinHandle;
+        }
     }
-
-    g_pMDI_client = this;
 
     fResult = SetWindowSubclass(this->m_hWinHandle, ChildWindProc, 0, (DWORD_PTR)this);
 
@@ -59,18 +60,30 @@ thMDIClient::thMDIClient( thForm * a_pParent, int a_posX, int a_posY)
     TH_LEAVE_FUNCTION;
 }
 
+void thMDIClient::clearFormClient()
+{
+    thForm * parent = dynamic_cast< thForm *>( this->m_pParent);
+
+    if ( parent && this->m_hRegisteredClient && ( parent->m_hMDIClient == this->m_hRegisteredClient))
+    {
+        parent->m_hMDIClient = nullptr;
+    }
+
+    this->m_hRegisteredClient = NULL;
+}
+
+LRESULT thMDIClient::onDestroy()
+{
+    this->clearFormClient();
+    return thWindow::onDestroy();
+}
+
 thMDIClient::~thMDIClient()
 {
     TH_ENTER_FUNCTION;
-#if 0
-    // when parent change this should be done
-    thForm * pParent = NULL;
 
-    pParent = dynamic_cast<thForm*>(m_pParent);
-    if (pParent) {
-        pParent->m_hMDIClient = NULL;
-    }
-#endif
+    this->clearFormClient();
+
     TH_LEAVE_FUNCTION;
 }
 

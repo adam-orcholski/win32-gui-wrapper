@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="160" viewBox="0 0 320 160" role="img" aria-label="thMemo">
+  <rect width="320" height="160" fill="#f7f7f7"/>
+  
+  <rect x="24" y="16" width="272" height="128" fill="#ffffff"/>
+  <path d="M24 144 L24 16 L296 16" fill="none" stroke="#808080" stroke-width="1"/>
+  <path d="M25 143 L25 17 L295 17" fill="none" stroke="#404040" stroke-width="1"/>
+  <path d="M24 144 L296 144 L296 16" fill="none" stroke="#ffffff" stroke-width="1"/>
+<text x="32" y="36" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" font-weight="normal" fill="#000000" text-anchor="start">Line 1</text><text x="32" y="52" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" font-weight="normal" fill="#000000" text-anchor="start">Line 2</text><text x="32" y="68" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" font-weight="normal" fill="#000000" text-anchor="start">Line 3</text><rect x="280" y="18" width="14" height="124" fill="#d4d0c8"/>
+  <rect x="280" y="18" width="14" height="20" fill="#ece9d8"/>
+  <path d="M280 38 L280 18 L294 18" fill="none" stroke="#ffffff" stroke-width="1"/>
+  <path d="M280 38 L294 38 L294 18" fill="none" stroke="#404040" stroke-width="1"/>
+  <path d="M281 37 L293 37 L293 19" fill="none" stroke="#808080" stroke-width="1"/>
+
+</svg>

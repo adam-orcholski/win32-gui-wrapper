@@ -3,6 +3,10 @@ This is a fun little project that I created around 2011, while I was learning wi
 Even though it is just a **prove of concept** learning material that was never supposed to reach 1.0, it is still a good source of win32 API usage examples.
 I remember being the most proud about re-sizing of dynamically created objects and working MDI :).
 
+## Warning - AI remake
+I had some grok tokens left, so I tasked it with finishing the wrapper :P.
+If you want to experience hand made version go back to commit 49d380999a233cd4807812848691813f36f095e8
+
 
 ## Goal
 Normally win32 applications are built around sequential message dispatcher.
@@ -46,11 +50,10 @@ form->Show();
 
 ## TODO
 - ~~architecture overview~~
-- documentation
+- ~~documentation~~
 - ~~create examples (calculator)~~
-- implement proper error handling
 - ~~change function pointer to std::function~~
-- change raw pointers to smart pointers
+- ~~change raw pointers to smart pointers~~
 
 ## How to use
 Project is using external components which are built into static libraries. Win32 Gui itself is also built into library.
@@ -64,6 +67,10 @@ Since this is Windows only, use free Visual Studio Community to open solution fi
 Note1: win32 code is using many different static libraries (configuration-properties->linker->input):
 Win32_gui.lib;SciLexer.lib;imm32.lib;winmm.lib;Ws2_32.lib
 Note2: the project is using C++17
+
+### Continuous integration
+
+GitHub Actions (`.github/workflows/ci.yml`) builds `Win32_gui_wrapper.sln` for Debug and Release x64, then runs `win32_gui_tests.exe` on Debug x64. See [`tests/README.md`](tests/README.md).
 
 I have also added project template in **example\solution_template** which is building code directly from source (not as a lib). This project is not including thObjects based on external source: thRichEdit and thStringGrid.
 
@@ -117,11 +124,20 @@ Example using different kind of windows objects, like: MDI, buttons, combobox, e
 Example int32 calculator.
 ![Alt arch](/doc/calc_example.png?raw=true)
 
+### Notepad
+Example using `thRichEdit` (Scintilla): open/save, toolbar, and an Options window with C/C++ syntax coloring and a style configurator (colors, font, live preview). Project: **example\\notepad**, solution target `notepad_example`.
+![Alt arch](/doc/notepade_example.png?raw=true)
+
 ### solution_template
 Located in **example\solution_template** is an empty, buildable from source template (not a static lib) to experiment upon.
 
 ## External
 Program uses Scintilla as thRichEdit component and SimpleGrid as thStringGrid.
+
+## Documentation
+User-facing docs (getting started, architecture, per-object pictures and settable settings) are in **[docs/](docs/README.md)**.
+
+Coverage of Win32 GUI objects vs this wrapper: **[ai_overhaul_plan.md](ai_overhaul_plan.md)**.
 
 ## Architecture
 This is architecture overview just to have an idea what is going on.

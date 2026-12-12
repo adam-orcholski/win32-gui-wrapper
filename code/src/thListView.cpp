@@ -1,4 +1,5 @@
 #include "thListView.h"
+#include "thImageList.h"
 
 #include <array>
 
@@ -26,11 +27,11 @@ thListView::thListView( thWindow * a_pParent, int a_posX, int a_posY)
     INITCOMMONCONTROLSEX iccx = { 0 };
 
     iccx.dwSize = sizeof( INITCOMMONCONTROLSEX);
-    iccx.dwICC = ICC_BAR_CLASSES;
+    iccx.dwICC = ICC_LISTVIEW_CLASSES;
 
     if ( FALSE == InitCommonControlsEx( &iccx))
     {
-        MSG_ERROR( TEXT( "InitCommonControlsEx ICC_BAR_CLASSES failed with error = 0x%X"), GetLastError());
+        MSG_ERROR( TEXT( "InitCommonControlsEx ICC_LISTVIEW_CLASSES failed with error = 0x%X"), GetLastError());
     }
 
     this->m_name = CLASS_NAME;
@@ -69,6 +70,22 @@ int thListView::getDebugIndex()
     return dReturn;
 }
 
+void thListView::SetImageList( thImageList * a_list, eImageList a_kind)
+{
+    int which = LVSIL_SMALL;
+
+    if ( eImageList::normal == a_kind)
+    {
+        which = LVSIL_NORMAL;
+    }
+    else if ( eImageList::state == a_kind)
+    {
+        which = LVSIL_STATE;
+    }
+
+    ListView_SetImageList( this->m_hWinHandle, a_list ? a_list->GetHandle() : NULL, which);
+}
+
 void thListView::SetView( eViewType_t a_eViewType)
 {
     constexpr std::array< DWORD, 5U> underlying_value{
@@ -101,12 +118,36 @@ LRESULT thListView::processNotifyMessage(HWND a_hwnd, UINT a_uMsg, WPARAM a_wPar
 
     NMHDR * pData = reinterpret_cast< NMHDR*>( a_lParam);
 
-    if ( pData)
+    if ( nullptr == pData)
     {
-        // Hide notification messages spam.
-        #if 0
-        MSG_ERROR( TEXT( "WM_NOTIFY: hwndFrom=0x%X, idFrom=%d, code=0x%X"), pData->hwndFrom, pData->idFrom, pData->code);
-        #endif
+        return message_not_proccessed;
+    }
+
+    switch ( pData->code)
+    {
+    case LVN_ITEMCHANGED:
+        {
+            const NMLISTVIEW * const change = reinterpret_cast< NMLISTVIEW *>( a_lParam);
+
+            if ( change
+                && ( change->uChanged & LVIF_STATE)
+                && ( change->uNewState & LVIS_SELECTED)
+                && 0 == ( change->uOldState & LVIS_SELECTED)
+                && change->iItem >= 0
+                && OnItemSelect)
+            {
+                OnItemSelect( this, { a_uMsg, a_wParam, a_lParam });
+            }
+        }
+        break;
+    case NM_DBLCLK:
+        if ( OnDoubleClick)
+        {
+            OnDoubleClick( this, { a_uMsg, a_wParam, a_lParam });
+        }
+        break;
+    default:
+        break;
     }
 
     return message_not_proccessed;

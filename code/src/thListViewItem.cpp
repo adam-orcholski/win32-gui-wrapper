@@ -1,6 +1,33 @@
 #include "thListViewItem.h"
 #include "thListView.h"
 
+#include <vector>
+
+namespace
+{
+    thString listViewGetText( HWND a_hwnd, int a_item, int a_subItem)
+    {
+        std::vector< TCHAR> buffer( 256);
+
+        for ( ;;)
+        {
+            LVITEM item{};
+            item.iSubItem = a_subItem;
+            item.pszText = buffer.data();
+            item.cchTextMax = static_cast< int>( buffer.size());
+
+            const int copied = static_cast< int>( SendMessage( a_hwnd, LVM_GETITEMTEXT, a_item, reinterpret_cast< LPARAM>( &item)));
+
+            if ( copied + 1 < static_cast< int>( buffer.size()))
+            {
+                return thString( buffer.data());
+            }
+
+            buffer.resize( buffer.size() * 2);
+        }
+    }
+}
+
 thListViewItem::thListViewItem( thListView & a_Parent, const thString & a_itemText)
     :
     m_Parent( a_Parent),
@@ -15,11 +42,12 @@ thListViewItem::thListViewItem( thListView & a_Parent, const thString & a_itemTe
 
     int dItemCount = ListView_GetItemCount( this->m_Parent.GetHandle());
 
-    lvItem.mask = LVIF_TEXT; // set text mask
+    lvItem.mask = LVIF_TEXT | LVIF_IMAGE;
     lvItem.cchTextMax = static_cast< int>( m_text.size()); // buffer size
     lvItem.iItem = dItemCount; // insert new item at the end
     lvItem.iSubItem = 0; // must be 0
     lvItem.pszText = const_cast< LPTSTR>( m_text.c_str());
+    lvItem.iImage = I_IMAGENONE;
 
     LRESULT result = ListView_InsertItem( this->m_Parent.GetHandle(), &lvItem);
 
@@ -74,6 +102,38 @@ void thListViewItem::SetText( const thString & a_itemText)
     }
 
     TH_LEAVE_FUNCTION;
+}
+
+thString thListViewItem::GetText() const
+{
+    return listViewGetText( m_Parent.GetHandle(), m_index, 0);
+}
+
+void thListViewItem::SetImageIndex( int a_index)
+{
+    LVITEM lvItem = { 0 };
+    lvItem.mask = LVIF_IMAGE;
+    lvItem.iItem = m_index;
+    lvItem.iImage = a_index;
+
+    if ( FALSE == ListView_SetItem( this->m_Parent.GetHandle(), &lvItem))
+    {
+        MSG_ERROR( TEXT( "ListView_SetItem image failed with error = 0x%X"), GetLastError());
+    }
+}
+
+int thListViewItem::GetImageIndex() const
+{
+    LVITEM lvItem = { 0 };
+    lvItem.mask = LVIF_IMAGE;
+    lvItem.iItem = m_index;
+
+    if ( FALSE == ListView_GetItem( this->m_Parent.GetHandle(), &lvItem))
+    {
+        return I_IMAGENONE;
+    }
+
+    return lvItem.iImage;
 }
 
 // Sub item list.
@@ -132,4 +192,9 @@ void thListViewSubItem::SetText( const thString & a_itemText)
     }
 
     TH_LEAVE_FUNCTION;
+}
+
+thString thListViewSubItem::GetText() const
+{
+    return listViewGetText( m_Parent.GetParent().GetHandle(), m_Parent.GetIndex(), m_nParentColumn);
 }

@@ -32,7 +32,7 @@ const int thWidth::getValue(void) const
     return returnValue;
 }
 
-void thWidth::setValue(int newValue)
+bool thWidth::setValue(int newValue)
 {
     TH_ENTER_FUNCTION;
     RECT     rcClient = { 0 };
@@ -85,6 +85,7 @@ void thWidth::setValue(int newValue)
     }
 
     TH_LEAVE_FUNCTION;
+    return FALSE != fResult;
 }
 
 thWidth::thWidth(thWindow & a_pParent) : thParam(a_pParent)

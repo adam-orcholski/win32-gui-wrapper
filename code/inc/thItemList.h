@@ -32,7 +32,12 @@ public:
 
     void Remove( int a_nIndex)
     {
-        m_items.erase( a_nIndex);
+        if ( a_nIndex < 0 || static_cast< size_t>( a_nIndex) >= m_items.size())
+        {
+            return;
+        }
+
+        m_items.erase( m_items.begin() + a_nIndex);
     }
 
     size_t  GetCount() const
@@ -64,7 +69,12 @@ public:
 
     void Remove( int a_nIndex)
     {
-        m_items.erase( a_nIndex);
+        if ( a_nIndex < 0 || static_cast< size_t>( a_nIndex) >= m_items.size())
+        {
+            return;
+        }
+
+        m_items.erase( m_items.begin() + a_nIndex);
     }
 
     size_t GetCount() const

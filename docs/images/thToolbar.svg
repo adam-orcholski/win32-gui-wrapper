@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="80" viewBox="0 0 400 80" role="img" aria-label="thToolbar">
+  <rect width="400" height="80" fill="#f7f7f7"/>
+  
+  <rect x="12" y="20" width="376" height="40" fill="#ece9d8"/>
+  <path d="M12 60 L12 20 L388 20" fill="none" stroke="#ffffff" stroke-width="1"/>
+  <path d="M12 60 L388 60 L388 20" fill="none" stroke="#404040" stroke-width="1"/>
+  <path d="M13 59 L387 59 L387 21" fill="none" stroke="#808080" stroke-width="1"/>
+
+  <rect x="20" y="26" width="56" height="28" fill="#ece9d8"/>
+  <path d="M20 54 L20 26 L76 26" fill="none" stroke="#ffffff" stroke-width="1"/>
+  <path d="M20 54 L76 54 L76 26" fill="none" stroke="#404040" stroke-width="1"/>
+  <path d="M21 53 L75 53 L75 27" fill="none" stroke="#808080" stroke-width="1"/>
+<text x="48" y="44" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" font-weight="normal" fill="#000000" text-anchor="middle">New</text>
+  <rect x="80" y="26" width="56" height="28" fill="#ece9d8"/>
+  <path d="M80 54 L80 26 L136 26" fill="none" stroke="#ffffff" stroke-width="1"/>
+  <path d="M80 54 L136 54 L136 26" fill="none" stroke="#404040" stroke-width="1"/>
+  <path d="M81 53 L135 53 L135 27" fill="none" stroke="#808080" stroke-width="1"/>
+<text x="108" y="44" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" font-weight="normal" fill="#000000" text-anchor="middle">Open</text>
+  <rect x="140" y="26" width="56" height="28" fill="#ece9d8"/>
+  <path d="M140 54 L140 26 L196 26" fill="none" stroke="#ffffff" stroke-width="1"/>
+  <path d="M140 54 L196 54 L196 26" fill="none" stroke="#404040" stroke-width="1"/>
+  <path d="M141 53 L195 53 L195 27" fill="none" stroke="#808080" stroke-width="1"/>
+<text x="168" y="44" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" font-weight="normal" fill="#000000" text-anchor="middle">Save</text>
+</svg>

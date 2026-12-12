@@ -15,6 +15,9 @@ public:
                             thRadioButton(thWindow * a_pParent, int a_posX = CW_USEDEFAULT, int a_posY = CW_USEDEFAULT);
                             ~thRadioButton();
 
+    bool                    GetChecked() const;
+    void                    SetChecked( bool a_checked);
+
     thEventCallbackFunc_t   OnClick{nullptr};
     thEventCallbackFunc_t   OnDisable{nullptr};
     thEventCallbackFunc_t   OnDoubleClicked{nullptr};

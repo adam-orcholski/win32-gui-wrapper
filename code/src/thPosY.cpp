@@ -20,7 +20,7 @@ const LONG thPosY::getValue(void) const
     TH_LEAVE_FUNCTION;
     return rcClient.top;
 }
-void thPosY::setValue( LONG a_dNewY)
+bool thPosY::setValue( LONG a_dNewY)
 {
     TH_ENTER_FUNCTION;
     const thForm * const pForm = dynamic_cast< thForm*>( &m_pParent);
@@ -50,6 +50,7 @@ void thPosY::setValue( LONG a_dNewY)
     }
 
     TH_LEAVE_FUNCTION;
+    return FALSE != result;
 }
 
 thPosY & thPosY::operator=(const LONG & a_arg)

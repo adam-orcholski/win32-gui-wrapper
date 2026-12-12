@@ -6,7 +6,7 @@ class thWidth : public thParam<int>
 private:
 protected:
     const int   getValue(void) const;
-    void        setValue(int);
+    bool        setValue(int);
 public:
                 thWidth() = delete;
                 thWidth(thWindow & a_pParent);
