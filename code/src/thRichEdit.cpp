@@ -160,11 +160,56 @@ void thRichEdit::applyCppLexer()
 {
     SendMessage( this->m_hWinHandle, SCI_SETLEXER, SCLEX_CPP, 0);
     SendMessage( this->m_hWinHandle, SCI_SETKEYWORDS, 0, reinterpret_cast< LPARAM>( g_cppKeyWords));
+}
 
-    for ( long i = 0; g_rgbSyntaxCpp[ i].iItem != -1; i++)
+void thRichEdit::SetStyle( int a_style, const StyleSettings & a_settings)
+{
+    SendMessage( this->m_hWinHandle, SCI_STYLESETFORE, a_style, a_settings.Foreground);
+    SendMessage( this->m_hWinHandle, SCI_STYLESETBACK, a_style, a_settings.Background);
+    SendMessage( this->m_hWinHandle, SCI_STYLESETSIZE, a_style, a_settings.Size > 0 ? a_settings.Size : 10);
+    SendMessage( this->m_hWinHandle, SCI_STYLESETBOLD, a_style, a_settings.Bold ? 1 : 0);
+    SendMessage( this->m_hWinHandle, SCI_STYLESETITALIC, a_style, a_settings.Italic ? 1 : 0);
+
+    const std::string face = WStringToString( a_settings.Font);
+    SendMessage( this->m_hWinHandle, SCI_STYLESETFONT, a_style, reinterpret_cast< LPARAM>( face.c_str()));
+}
+
+thRichEdit::StyleSettings thRichEdit::GetStyle( int a_style) const
+{
+    StyleSettings settings;
+    settings.Foreground = static_cast< COLORREF>( SendMessage( this->m_hWinHandle, SCI_STYLEGETFORE, a_style, 0));
+    settings.Background = static_cast< COLORREF>( SendMessage( this->m_hWinHandle, SCI_STYLEGETBACK, a_style, 0));
+    settings.Size = static_cast< int>( SendMessage( this->m_hWinHandle, SCI_STYLEGETSIZE, a_style, 0));
+    settings.Bold = 0 != SendMessage( this->m_hWinHandle, SCI_STYLEGETBOLD, a_style, 0);
+    settings.Italic = 0 != SendMessage( this->m_hWinHandle, SCI_STYLEGETITALIC, a_style, 0);
+
+    char face[ 128 ]{};
+    SendMessage( this->m_hWinHandle, SCI_STYLEGETFONT, a_style, reinterpret_cast< LPARAM>( face));
+    settings.Font = StringToWString( face);
+    if ( settings.Size < 1)
     {
-        SetAStyle( g_rgbSyntaxCpp[ i].iItem, g_rgbSyntaxCpp[ i].rgb);
+        settings.Size = 10;
     }
+    if ( settings.Font.empty())
+    {
+        settings.Font = TEXT( "Courier New");
+    }
+    return settings;
+}
+
+void thRichEdit::CopyDefaultStyleToAll()
+{
+    SendMessage( this->m_hWinHandle, SCI_STYLECLEARALL, 0, 0);
+}
+
+void thRichEdit::SetCaretColor( COLORREF a_color)
+{
+    SendMessage( this->m_hWinHandle, SCI_SETCARETFORE, a_color, 0);
+}
+
+COLORREF thRichEdit::GetCaretColor() const
+{
+    return static_cast< COLORREF>( SendMessage( this->m_hWinHandle, SCI_GETCARETFORE, 0, 0));
 }
 
 thRichEdit::thRichEdit( thWindow * a_pParent, int a_posX, int a_posY)
@@ -200,6 +245,10 @@ thRichEdit::thRichEdit( thWindow * a_pParent, int a_posX, int a_posY)
     SendMessage( this->m_hWinHandle, SCI_SETVSCROLLBAR, TRUE, 0);
 
     this->applyCppLexer();
+    for ( long i = 0; g_rgbSyntaxCpp[ i].iItem != -1; i++)
+    {
+        SetAStyle( g_rgbSyntaxCpp[ i].iItem, g_rgbSyntaxCpp[ i].rgb);
+    }
     keepVerticalScrollBarVisible( this->m_hWinHandle);
 
     fResult = SetWindowSubclass( this->m_hWinHandle, ChildWindProc, 0, ( DWORD_PTR)this);

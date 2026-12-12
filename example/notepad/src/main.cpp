@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cwctype>
+#include <tchar.h>
 #include <vector>
 
 #pragma comment( linker, "/manifestdependency:\"type='win32' \
@@ -10,6 +11,71 @@ processorArchitecture='*' publicKeyToken='6595b64144ccf1df' \
 language='*'\"")
 
 class NotepadApp;
+
+class ColorSwatch
+{
+public:
+    std::unique_ptr< thLabel>   Label;
+    COLORREF                    Color{ RGB( 0, 0, 0) };
+
+    void Create( thWindow * a_parent, int a_x, int a_y, int a_size);
+    void SetColor( COLORREF a_color);
+};
+
+static LRESULT CALLBACK ColorSwatchProc(
+    HWND a_hWnd,
+    UINT a_uMsg,
+    WPARAM a_wParam,
+    LPARAM a_lParam,
+    UINT_PTR a_uIdSubclass,
+    DWORD_PTR a_dwRefData)
+{
+    if ( WM_NCDESTROY == a_uMsg)
+    {
+        RemoveWindowSubclass( a_hWnd, ColorSwatchProc, a_uIdSubclass);
+    }
+
+    ColorSwatch * const swatch = reinterpret_cast< ColorSwatch *>( a_dwRefData);
+
+    if (( WM_PAINT == a_uMsg) && swatch)
+    {
+        PAINTSTRUCT paint{};
+        HDC hdc = BeginPaint( a_hWnd, &paint);
+        RECT rc{};
+        GetClientRect( a_hWnd, &rc);
+        HBRUSH fill = CreateSolidBrush( swatch->Color);
+        FillRect( hdc, &rc, fill);
+        DeleteObject( fill);
+        FrameRect( hdc, &rc, static_cast< HBRUSH>( GetStockObject( BLACK_BRUSH)));
+        EndPaint( a_hWnd, &paint);
+        return 0;
+    }
+
+    if ( WM_ERASEBKGND == a_uMsg)
+    {
+        return 1;
+    }
+
+    return DefSubclassProc( a_hWnd, a_uMsg, a_wParam, a_lParam);
+}
+
+void ColorSwatch::Create( thWindow * a_parent, int a_x, int a_y, int a_size)
+{
+    Label = std::make_unique< thLabel>( a_parent, a_x, a_y);
+    Label->Width = a_size;
+    Label->Height = a_size;
+    Label->Text = TEXT( "");
+    SetWindowSubclass( Label->GetHandle(), ColorSwatchProc, 2, reinterpret_cast< DWORD_PTR>( this));
+}
+
+void ColorSwatch::SetColor( COLORREF a_color)
+{
+    Color = a_color;
+    if ( Label && Label->GetHandle())
+    {
+        InvalidateRect( Label->GetHandle(), NULL, TRUE);
+    }
+}
 
 class NotepadWindow
 {
@@ -31,16 +97,61 @@ public:
     std::unique_ptr< thGroupBox>    m_syntaxGroup;
     std::unique_ptr< thRadioButton> m_radioNone;
     std::unique_ptr< thRadioButton> m_radioCpp;
+    std::unique_ptr< thGroupBox>    m_styleGroup;
+    std::unique_ptr< thLabel>       m_languageLabel;
+    std::unique_ptr< thListBox>     m_languageList;
+    std::unique_ptr< thLabel>       m_styleLabel;
+    std::unique_ptr< thListBox>     m_styleList;
+    std::unique_ptr< thLabel>       m_foreLabel;
+    std::unique_ptr< ColorSwatch>   m_foreSwatch;
+    std::unique_ptr< thButton>      m_foreButton;
+    std::unique_ptr< thLabel>       m_backLabel;
+    std::unique_ptr< ColorSwatch>   m_backSwatch;
+    std::unique_ptr< thButton>      m_backButton;
+    std::unique_ptr< thLabel>       m_fontLabel;
+    std::unique_ptr< thComboBox>    m_fontCombo;
+    std::unique_ptr< thLabel>       m_sizeLabel;
+    std::unique_ptr< thComboBox>    m_sizeCombo;
+    std::unique_ptr< thCheckBox>    m_boldCheck;
+    std::unique_ptr< thCheckBox>    m_italicCheck;
+    std::unique_ptr< thButton>      m_fontDialogButton;
+    std::unique_ptr< thLabel>       m_previewLabel;
+    std::unique_ptr< thRichEdit>    m_preview;
     std::unique_ptr< thButton>      m_applyButton;
+    std::unique_ptr< thButton>      m_resetButton;
 
     thString                        m_filePath;
 
     void                updateCaption();
 
 private:
+    struct StyleItem
+    {
+        thString                    Name;
+        int                         Id;
+        thRichEdit::StyleSettings   Settings;
+    };
+
+    std::vector< StyleItem>         m_globalStyles;
+    std::vector< StyleItem>         m_cppStyles;
+    bool                            m_loadingStyleUi{ false };
+
     void                addFileFilters( thDialogFilter & a_filter);
     void                addToolbarButton( const thString & a_text, int a_image, thEventCallbackFunc_t a_fn);
     void                createToolbar();
+    void                createOptionsForm();
+    void                initFactoryStyles();
+    void                loadStylesFromEditor();
+    void                fillStyleList();
+    void                loadSelectedStyleToUi();
+    void                saveUiToSelectedStyle();
+    void                selectComboText( thComboBox & a_combo, const thString & a_text);
+    void                applyStylesTo( thRichEdit & a_edit, thRichEdit::eLexer a_lexer);
+    void                fillPreviewText();
+    void                refreshPreview();
+    StyleItem *         selectedStyle();
+    void                updateColorButton( thButton & a_button, ColorSwatch & a_swatch, COLORREF a_color);
+    static thString     colorToText( COLORREF a_color);
     void                updateStatus();
     void                applyLexer( thRichEdit::eLexer a_lexer);
     void                syncOptionsRadios();
@@ -66,6 +177,15 @@ private:
     thResult_t          Options_onClick( thObject *, thEventParams_t);
     thResult_t          OptionsClose_onClick( thObject *, thEventParams_t);
     thResult_t          OptionsApply_onClick( thObject *, thEventParams_t);
+    thResult_t          OptionsReset_onClick( thObject *, thEventParams_t);
+    thResult_t          LanguageList_onChange( thObject *, thEventParams_t);
+    thResult_t          StyleList_onChange( thObject *, thEventParams_t);
+    thResult_t          ForeColor_onClick( thObject *, thEventParams_t);
+    thResult_t          BackColor_onClick( thObject *, thEventParams_t);
+    thResult_t          FontCombo_onChange( thObject *, thEventParams_t);
+    thResult_t          SizeCombo_onChange( thObject *, thEventParams_t);
+    thResult_t          StyleFlag_onClick( thObject *, thEventParams_t);
+    thResult_t          FontDialog_onClick( thObject *, thEventParams_t);
 };
 
 class NotepadApp : public thWin32App
@@ -264,33 +384,7 @@ NotepadWindow::NotepadWindow( NotepadApp & a_app)
     m_editor->Anchors.Bottom = true;
     m_editor->SetLexer( thRichEdit::eLexer::none);
 
-    m_optionsForm = std::make_unique< thForm>();
-    m_optionsForm->Width = 320;
-    m_optionsForm->Height = 220;
-    m_optionsForm->Text = TEXT( "Options");
-    m_optionsForm->Resizable = false;
-    m_optionsForm->OnClose = std::bind( &NotepadWindow::OptionsClose_onClick, this, std::placeholders::_1, std::placeholders::_2);
-
-    m_syntaxGroup = std::make_unique< thGroupBox>( m_optionsForm.get(), 12, 12);
-    m_syntaxGroup->Width = 290;
-    m_syntaxGroup->Height = 110;
-    m_syntaxGroup->Text = TEXT( "Syntax coloring");
-
-    m_radioNone = std::make_unique< thRadioButton>( m_optionsForm.get(), 28, 40);
-    m_radioNone->Text = TEXT( "None");
-    m_radioNone->Width = 240;
-    SetWindowLongPtr( m_radioNone->GetHandle(), GWL_STYLE,
-        GetWindowLongPtr( m_radioNone->GetHandle(), GWL_STYLE) | WS_GROUP);
-    m_radioNone->SetChecked( true);
-
-    m_radioCpp = std::make_unique< thRadioButton>( m_optionsForm.get(), 28, 72);
-    m_radioCpp->Text = TEXT( "C / C++  (.c .cpp .h .hpp)");
-    m_radioCpp->Width = 260;
-
-    m_applyButton = std::make_unique< thButton>( m_optionsForm.get(), 28, 140);
-    m_applyButton->Text = TEXT( "Apply");
-    m_applyButton->Width = 90;
-    m_applyButton->OnClick = std::bind( &NotepadWindow::OptionsApply_onClick, this, std::placeholders::_1, std::placeholders::_2);
+    createOptionsForm();
 
     applyLexer( thRichEdit::eLexer::none);
     m_editor->EmptyUndoBuffer();
@@ -352,6 +446,191 @@ void NotepadWindow::createToolbar()
 
     SendMessage( m_toolbar->GetHandle(), TB_SETMAXTEXTROWS, 0, 0);
     SendMessage( m_toolbar->GetHandle(), TB_AUTOSIZE, 0, 0);
+}
+
+static thRichEdit::StyleSettings makeStyle( COLORREF a_fore, COLORREF a_back = RGB( 0, 0, 0))
+{
+    thRichEdit::StyleSettings style;
+    style.Foreground = a_fore;
+    style.Background = a_back;
+    style.Size = 10;
+    style.Font = TEXT( "Courier New");
+    return style;
+}
+
+void NotepadWindow::initFactoryStyles()
+{
+    const COLORREF white = RGB( 255, 255, 255);
+    const COLORREF black = RGB( 0, 0, 0);
+    const COLORREF green = RGB( 0, 255, 0);
+    const COLORREF red = RGB( 255, 0, 0);
+    const COLORREF yellow = RGB( 255, 255, 0);
+    const COLORREF magenta = RGB( 255, 0, 255);
+    const COLORREF cyan = RGB( 0, 255, 255);
+
+    m_globalStyles = {
+        { TEXT( "Default"), thRichEdit::StyleId::Default, makeStyle( white, black) }
+    };
+
+    m_cppStyles = {
+        { TEXT( "Default"),        thRichEdit::StyleId::CppDefault,       makeStyle( white, black) },
+        { TEXT( "Comment"),        thRichEdit::StyleId::CppComment,       makeStyle( green) },
+        { TEXT( "Line comment"),   thRichEdit::StyleId::CppCommentLine,   makeStyle( green) },
+        { TEXT( "Doc comment"),    thRichEdit::StyleId::CppCommentDoc,    makeStyle( green) },
+        { TEXT( "Number"),         thRichEdit::StyleId::CppNumber,        makeStyle( magenta) },
+        { TEXT( "Keyword"),        thRichEdit::StyleId::CppWord,          makeStyle( cyan) },
+        { TEXT( "String"),         thRichEdit::StyleId::CppString,        makeStyle( yellow) },
+        { TEXT( "Character"),      thRichEdit::StyleId::CppCharacter,     makeStyle( yellow) },
+        { TEXT( "Preprocessor"),   thRichEdit::StyleId::CppPreprocessor,  makeStyle( cyan) },
+        { TEXT( "Operator"),       thRichEdit::StyleId::CppOperator,      makeStyle( red) },
+        { TEXT( "Identifier"),     thRichEdit::StyleId::CppIdentifier,    makeStyle( white) }
+    };
+}
+
+void NotepadWindow::createOptionsForm()
+{
+    initFactoryStyles();
+
+    m_optionsForm = std::make_unique< thForm>();
+    m_optionsForm->Width = 640;
+    m_optionsForm->Height = 560;
+    m_optionsForm->Text = TEXT( "Options");
+    m_optionsForm->Resizable = false;
+    m_optionsForm->OnClose = std::bind( &NotepadWindow::OptionsClose_onClick, this, std::placeholders::_1, std::placeholders::_2);
+
+    m_syntaxGroup = std::make_unique< thGroupBox>( m_optionsForm.get(), 12, 8);
+    m_syntaxGroup->Width = 616;
+    m_syntaxGroup->Height = 64;
+    m_syntaxGroup->Text = TEXT( "Language");
+
+    m_radioNone = std::make_unique< thRadioButton>( m_optionsForm.get(), 28, 32);
+    m_radioNone->Text = TEXT( "None");
+    m_radioNone->Width = 120;
+    SetWindowLongPtr( m_radioNone->GetHandle(), GWL_STYLE,
+        GetWindowLongPtr( m_radioNone->GetHandle(), GWL_STYLE) | WS_GROUP);
+    m_radioNone->SetChecked( true);
+
+    m_radioCpp = std::make_unique< thRadioButton>( m_optionsForm.get(), 160, 32);
+    m_radioCpp->Text = TEXT( "C / C++  (.c .cpp .h .hpp)");
+    m_radioCpp->Width = 280;
+
+    m_styleGroup = std::make_unique< thGroupBox>( m_optionsForm.get(), 12, 80);
+    m_styleGroup->Width = 616;
+    m_styleGroup->Height = 468;
+    m_styleGroup->Text = TEXT( "Style configurator");
+
+    m_languageLabel = std::make_unique< thLabel>( m_optionsForm.get(), 28, 104);
+    m_languageLabel->Text = TEXT( "Language");
+    m_languageLabel->Width = 160;
+
+    m_languageList = std::make_unique< thListBox>( m_optionsForm.get(), 28, 124);
+    m_languageList->Width = 160;
+    m_languageList->Height = 150;
+    m_languageList->Items.Add( TEXT( "Global"));
+    m_languageList->Items.Add( TEXT( "C / C++"));
+    m_languageList->Items.SetItemIndex( 0);
+    m_languageList->OnSelectionChange = std::bind( &NotepadWindow::LanguageList_onChange, this, std::placeholders::_1, std::placeholders::_2);
+
+    m_styleLabel = std::make_unique< thLabel>( m_optionsForm.get(), 200, 104);
+    m_styleLabel->Text = TEXT( "Style");
+    m_styleLabel->Width = 200;
+
+    m_styleList = std::make_unique< thListBox>( m_optionsForm.get(), 200, 124);
+    m_styleList->Width = 200;
+    m_styleList->Height = 150;
+    m_styleList->OnSelectionChange = std::bind( &NotepadWindow::StyleList_onChange, this, std::placeholders::_1, std::placeholders::_2);
+
+    m_foreLabel = std::make_unique< thLabel>( m_optionsForm.get(), 420, 104);
+    m_foreLabel->Text = TEXT( "Foreground");
+    m_foreLabel->Width = 180;
+
+    m_foreSwatch = std::make_unique< ColorSwatch>();
+    m_foreSwatch->Create( m_optionsForm.get(), 420, 124, 26);
+    m_foreSwatch->Label->OnClick = std::bind( &NotepadWindow::ForeColor_onClick, this, std::placeholders::_1, std::placeholders::_2);
+
+    m_foreButton = std::make_unique< thButton>( m_optionsForm.get(), 450, 124);
+    m_foreButton->Width = 150;
+    m_foreButton->Height = 26;
+    m_foreButton->OnClick = std::bind( &NotepadWindow::ForeColor_onClick, this, std::placeholders::_1, std::placeholders::_2);
+
+    m_backLabel = std::make_unique< thLabel>( m_optionsForm.get(), 420, 156);
+    m_backLabel->Text = TEXT( "Background");
+    m_backLabel->Width = 180;
+
+    m_backSwatch = std::make_unique< ColorSwatch>();
+    m_backSwatch->Create( m_optionsForm.get(), 420, 176, 26);
+    m_backSwatch->Label->OnClick = std::bind( &NotepadWindow::BackColor_onClick, this, std::placeholders::_1, std::placeholders::_2);
+
+    m_backButton = std::make_unique< thButton>( m_optionsForm.get(), 450, 176);
+    m_backButton->Width = 150;
+    m_backButton->Height = 26;
+    m_backButton->OnClick = std::bind( &NotepadWindow::BackColor_onClick, this, std::placeholders::_1, std::placeholders::_2);
+
+    m_fontLabel = std::make_unique< thLabel>( m_optionsForm.get(), 420, 210);
+    m_fontLabel->Text = TEXT( "Font");
+    m_fontLabel->Width = 80;
+
+    m_fontCombo = std::make_unique< thComboBox>( m_optionsForm.get(), 420, 230, thComboBox::eStyle::dropdown);
+    m_fontCombo->Width = 180;
+    m_fontCombo->Items.Add( TEXT( "Courier New"));
+    m_fontCombo->Items.Add( TEXT( "Consolas"));
+    m_fontCombo->Items.Add( TEXT( "Lucida Console"));
+    m_fontCombo->Items.Add( TEXT( "Cascadia Mono"));
+    m_fontCombo->Items.Add( TEXT( "Fixedsys"));
+    m_fontCombo->Items.Add( TEXT( "Segoe UI"));
+    m_fontCombo->OnSelectChange = std::bind( &NotepadWindow::FontCombo_onChange, this, std::placeholders::_1, std::placeholders::_2);
+
+    m_sizeLabel = std::make_unique< thLabel>( m_optionsForm.get(), 420, 262);
+    m_sizeLabel->Text = TEXT( "Size");
+    m_sizeLabel->Width = 80;
+
+    m_sizeCombo = std::make_unique< thComboBox>( m_optionsForm.get(), 420, 282, thComboBox::eStyle::dropdown);
+    m_sizeCombo->Width = 80;
+    const int sizes[] = { 8, 9, 10, 11, 12, 14, 16, 18, 20, 24 };
+    for ( int size : sizes)
+    {
+        m_sizeCombo->Items.Add( NumToString( size));
+    }
+    m_sizeCombo->OnSelectChange = std::bind( &NotepadWindow::SizeCombo_onChange, this, std::placeholders::_1, std::placeholders::_2);
+
+    m_boldCheck = std::make_unique< thCheckBox>( m_optionsForm.get(), 420, 316);
+    m_boldCheck->Text = TEXT( "Bold");
+    m_boldCheck->Width = 80;
+    m_boldCheck->OnClick = std::bind( &NotepadWindow::StyleFlag_onClick, this, std::placeholders::_1, std::placeholders::_2);
+
+    m_italicCheck = std::make_unique< thCheckBox>( m_optionsForm.get(), 510, 316);
+    m_italicCheck->Text = TEXT( "Italic");
+    m_italicCheck->Width = 90;
+    m_italicCheck->OnClick = std::bind( &NotepadWindow::StyleFlag_onClick, this, std::placeholders::_1, std::placeholders::_2);
+
+    m_fontDialogButton = std::make_unique< thButton>( m_optionsForm.get(), 420, 348);
+    m_fontDialogButton->Text = TEXT( "Font...");
+    m_fontDialogButton->Width = 90;
+    m_fontDialogButton->OnClick = std::bind( &NotepadWindow::FontDialog_onClick, this, std::placeholders::_1, std::placeholders::_2);
+
+    m_previewLabel = std::make_unique< thLabel>( m_optionsForm.get(), 28, 284);
+    m_previewLabel->Text = TEXT( "Preview");
+    m_previewLabel->Width = 120;
+
+    m_preview = std::make_unique< thRichEdit>( m_optionsForm.get(), 28, 304);
+    m_preview->Width = 372;
+    m_preview->Height = 168;
+    fillPreviewText();
+    m_preview->SetReadOnly( true);
+
+    m_applyButton = std::make_unique< thButton>( m_optionsForm.get(), 420, 440);
+    m_applyButton->Text = TEXT( "Apply");
+    m_applyButton->Width = 90;
+    m_applyButton->OnClick = std::bind( &NotepadWindow::OptionsApply_onClick, this, std::placeholders::_1, std::placeholders::_2);
+
+    m_resetButton = std::make_unique< thButton>( m_optionsForm.get(), 520, 440);
+    m_resetButton->Text = TEXT( "Reset");
+    m_resetButton->Width = 80;
+    m_resetButton->OnClick = std::bind( &NotepadWindow::OptionsReset_onClick, this, std::placeholders::_1, std::placeholders::_2);
+
+    fillStyleList();
+    loadSelectedStyleToUi();
+    refreshPreview();
 }
 
 void NotepadWindow::updateCaption()
@@ -640,9 +919,190 @@ thResult_t NotepadWindow::EditSelectAll_onClick( thObject *, thEventParams_t)
     return 1;
 }
 
+void NotepadWindow::loadStylesFromEditor()
+{
+    for ( StyleItem & item : m_globalStyles)
+    {
+        item.Settings = m_editor->GetStyle( item.Id);
+    }
+    for ( StyleItem & item : m_cppStyles)
+    {
+        item.Settings = m_editor->GetStyle( item.Id);
+    }
+}
+
+void NotepadWindow::fillStyleList()
+{
+    m_loadingStyleUi = true;
+    while ( m_styleList->Items.GetCount() > 0)
+    {
+        m_styleList->Items.Remove( 0);
+    }
+
+    const std::vector< StyleItem> & styles = ( 0 == m_languageList->Items.ItemIndex()) ? m_globalStyles : m_cppStyles;
+    for ( const StyleItem & item : styles)
+    {
+        m_styleList->Items.Add( item.Name);
+    }
+
+    if ( m_styleList->Items.GetCount() > 0)
+    {
+        m_styleList->Items.SetItemIndex( 0);
+    }
+    m_loadingStyleUi = false;
+}
+
+NotepadWindow::StyleItem * NotepadWindow::selectedStyle()
+{
+    const int language = m_languageList->Items.ItemIndex();
+    const int style = m_styleList->Items.ItemIndex();
+    std::vector< StyleItem> & styles = ( 0 == language) ? m_globalStyles : m_cppStyles;
+    if (( style < 0) || ( style >= static_cast< int>( styles.size())))
+    {
+        return nullptr;
+    }
+    return &styles[ static_cast< size_t>( style)];
+}
+
+thString NotepadWindow::colorToText( COLORREF a_color)
+{
+    TCHAR buffer[ 16 ]{};
+    _stprintf_s( buffer, TEXT( "#%02X%02X%02X"), GetRValue( a_color), GetGValue( a_color), GetBValue( a_color));
+    return thString( buffer);
+}
+
+void NotepadWindow::updateColorButton( thButton & a_button, ColorSwatch & a_swatch, COLORREF a_color)
+{
+    a_button.Text = colorToText( a_color);
+    a_swatch.SetColor( a_color);
+}
+
+void NotepadWindow::selectComboText( thComboBox & a_combo, const thString & a_text)
+{
+    const int count = a_combo.Items.GetCount();
+    for ( int i = 0; i < count; ++i)
+    {
+        if ( a_combo.Items[ i].GetText() == a_text)
+        {
+            a_combo.Items.SetItemIndex( i);
+            return;
+        }
+    }
+    a_combo.Items.Add( a_text);
+    a_combo.Items.SetItemIndex( a_combo.Items.GetCount() - 1);
+}
+
+void NotepadWindow::loadSelectedStyleToUi()
+{
+    StyleItem * item = selectedStyle();
+    if ( nullptr == item)
+    {
+        return;
+    }
+
+    m_loadingStyleUi = true;
+    updateColorButton( *m_foreButton, *m_foreSwatch, item->Settings.Foreground);
+    updateColorButton( *m_backButton, *m_backSwatch, item->Settings.Background);
+    selectComboText( *m_fontCombo, item->Settings.Font);
+    selectComboText( *m_sizeCombo, NumToString( item->Settings.Size));
+    m_boldCheck->SetChecked( item->Settings.Bold);
+    m_italicCheck->SetChecked( item->Settings.Italic);
+    m_loadingStyleUi = false;
+}
+
+void NotepadWindow::saveUiToSelectedStyle()
+{
+    if ( m_loadingStyleUi)
+    {
+        return;
+    }
+
+    StyleItem * item = selectedStyle();
+    if ( nullptr == item)
+    {
+        return;
+    }
+
+    const int fontIndex = m_fontCombo->Items.ItemIndex();
+    if ( fontIndex >= 0)
+    {
+        item->Settings.Font = m_fontCombo->Items[ fontIndex].GetText();
+    }
+    else
+    {
+        item->Settings.Font = static_cast< thString>( m_fontCombo->Text);
+    }
+
+    const int sizeIndex = m_sizeCombo->Items.ItemIndex();
+    if ( sizeIndex >= 0)
+    {
+        item->Settings.Size = _ttoi( m_sizeCombo->Items[ sizeIndex].GetText().c_str());
+    }
+    else
+    {
+        item->Settings.Size = _ttoi( static_cast< thString>( m_sizeCombo->Text).c_str());
+    }
+    if ( item->Settings.Size < 1)
+    {
+        item->Settings.Size = 10;
+    }
+
+    item->Settings.Bold = m_boldCheck->GetChecked();
+    item->Settings.Italic = m_italicCheck->GetChecked();
+}
+
+void NotepadWindow::applyStylesTo( thRichEdit & a_edit, thRichEdit::eLexer a_lexer)
+{
+    if ( false == m_globalStyles.empty())
+    {
+        a_edit.SetStyle( m_globalStyles[ 0].Id, m_globalStyles[ 0].Settings);
+        a_edit.CopyDefaultStyleToAll();
+        a_edit.SetCaretColor( m_globalStyles[ 0].Settings.Foreground);
+    }
+
+    for ( const StyleItem & item : m_cppStyles)
+    {
+        a_edit.SetStyle( item.Id, item.Settings);
+    }
+
+    a_edit.SetLexer( a_lexer);
+}
+
+void NotepadWindow::fillPreviewText()
+{
+    const bool readOnly = m_preview->GetReadOnly();
+    if ( readOnly)
+    {
+        m_preview->SetReadOnly( false);
+    }
+
+    m_preview->Text = TEXT(
+        "#include <stdio.h>\n"
+        "// line comment\n"
+        "int main() {\n"
+        "    const char *s = \"hi\";\n"
+        "    return 42;\n"
+        "}\n");
+
+    if ( readOnly)
+    {
+        m_preview->SetReadOnly( true);
+    }
+}
+
+void NotepadWindow::refreshPreview()
+{
+    fillPreviewText();
+    applyStylesTo( *m_preview, thRichEdit::eLexer::cpp);
+}
+
 thResult_t NotepadWindow::Options_onClick( thObject *, thEventParams_t)
 {
     syncOptionsRadios();
+    loadStylesFromEditor();
+    fillStyleList();
+    loadSelectedStyleToUi();
+    refreshPreview();
     m_optionsForm->X = m_form->X + 80L;
     m_optionsForm->Y = m_form->Y + 80L;
     m_optionsForm->Show();
@@ -658,6 +1118,127 @@ thResult_t NotepadWindow::OptionsClose_onClick( thObject *, thEventParams_t)
 
 thResult_t NotepadWindow::OptionsApply_onClick( thObject *, thEventParams_t)
 {
-    applyLexer( m_radioCpp->GetChecked() ? thRichEdit::eLexer::cpp : thRichEdit::eLexer::none);
+    saveUiToSelectedStyle();
+    const thRichEdit::eLexer lexer = m_radioCpp->GetChecked() ? thRichEdit::eLexer::cpp : thRichEdit::eLexer::none;
+    applyStylesTo( *m_editor, lexer);
+    applyLexer( lexer);
+    refreshPreview();
+    return 1;
+}
+
+thResult_t NotepadWindow::OptionsReset_onClick( thObject *, thEventParams_t)
+{
+    initFactoryStyles();
+    fillStyleList();
+    loadSelectedStyleToUi();
+    refreshPreview();
+    return 1;
+}
+
+thResult_t NotepadWindow::LanguageList_onChange( thObject *, thEventParams_t)
+{
+    if ( m_loadingStyleUi)
+    {
+        return 1;
+    }
+    saveUiToSelectedStyle();
+    fillStyleList();
+    loadSelectedStyleToUi();
+    return 1;
+}
+
+thResult_t NotepadWindow::StyleList_onChange( thObject *, thEventParams_t)
+{
+    if ( m_loadingStyleUi)
+    {
+        return 1;
+    }
+    saveUiToSelectedStyle();
+    loadSelectedStyleToUi();
+    return 1;
+}
+
+thResult_t NotepadWindow::ForeColor_onClick( thObject *, thEventParams_t)
+{
+    StyleItem * item = selectedStyle();
+    if ( nullptr == item)
+    {
+        return 1;
+    }
+
+    thColorDialog dialog;
+    dialog.Color = thColor( item->Settings.Foreground);
+    if ( dialog.Show( m_optionsForm.get()))
+    {
+        item->Settings.Foreground = dialog.Color.Native();
+        updateColorButton( *m_foreButton, *m_foreSwatch, item->Settings.Foreground);
+        refreshPreview();
+    }
+    return 1;
+}
+
+thResult_t NotepadWindow::BackColor_onClick( thObject *, thEventParams_t)
+{
+    StyleItem * item = selectedStyle();
+    if ( nullptr == item)
+    {
+        return 1;
+    }
+
+    thColorDialog dialog;
+    dialog.Color = thColor( item->Settings.Background);
+    if ( dialog.Show( m_optionsForm.get()))
+    {
+        item->Settings.Background = dialog.Color.Native();
+        updateColorButton( *m_backButton, *m_backSwatch, item->Settings.Background);
+        refreshPreview();
+    }
+    return 1;
+}
+
+thResult_t NotepadWindow::FontCombo_onChange( thObject *, thEventParams_t)
+{
+    saveUiToSelectedStyle();
+    refreshPreview();
+    return 1;
+}
+
+thResult_t NotepadWindow::SizeCombo_onChange( thObject *, thEventParams_t)
+{
+    saveUiToSelectedStyle();
+    refreshPreview();
+    return 1;
+}
+
+thResult_t NotepadWindow::StyleFlag_onClick( thObject *, thEventParams_t)
+{
+    saveUiToSelectedStyle();
+    refreshPreview();
+    return 1;
+}
+
+thResult_t NotepadWindow::FontDialog_onClick( thObject *, thEventParams_t)
+{
+    StyleItem * item = selectedStyle();
+    if ( nullptr == item)
+    {
+        return 1;
+    }
+
+    thFontDialog dialog;
+    dialog.FaceName = item->Settings.Font;
+    dialog.Size = item->Settings.Size;
+    dialog.Color = thColor( item->Settings.Foreground);
+    if ( dialog.Show( m_optionsForm.get()))
+    {
+        item->Settings.Font = dialog.FaceName;
+        if ( dialog.Size > 0)
+        {
+            item->Settings.Size = dialog.Size;
+        }
+        item->Settings.Foreground = dialog.Color.Native();
+        loadSelectedStyleToUi();
+        refreshPreview();
+    }
     return 1;
 }

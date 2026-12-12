@@ -30,6 +30,29 @@ void test_thRichEdit()
     edit.SetLexer( thRichEdit::eLexer::cpp);
     CHECK( thRichEdit::eLexer::cpp == edit.GetLexer());
 
+    thRichEdit::StyleSettings style;
+    style.Foreground = RGB( 1, 2, 3);
+    style.Background = RGB( 4, 5, 6);
+    style.Size = 12;
+    style.Bold = true;
+    style.Italic = true;
+    style.Font = TEXT( "Consolas");
+    edit.SetStyle( thRichEdit::StyleId::Default, style);
+    const thRichEdit::StyleSettings got = edit.GetStyle( thRichEdit::StyleId::Default);
+    CHECK( RGB( 1, 2, 3) == got.Foreground);
+    CHECK( RGB( 4, 5, 6) == got.Background);
+    CHECK( 12 == got.Size);
+    CHECK( got.Bold);
+    CHECK( got.Italic);
+    CHECK( got.Font == TEXT( "Consolas"));
+
+    edit.SetCaretColor( RGB( 9, 8, 7));
+    CHECK( RGB( 9, 8, 7) == edit.GetCaretColor());
+
+    edit.SetLexer( thRichEdit::eLexer::none);
+    edit.SetLexer( thRichEdit::eLexer::cpp);
+    CHECK( RGB( 1, 2, 3) == edit.GetStyle( thRichEdit::StyleId::Default).Foreground);
+
     edit.SetSavePoint();
     CHECK( false == edit.GetModified());
     edit.Text = TEXT( "int x = 1;");

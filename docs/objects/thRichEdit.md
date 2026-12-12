@@ -17,7 +17,10 @@ edit->SetReadOnly(true);
 |---------|-----|
 | `Text` | Set buffer (`SCI_SETTEXT`) |
 | `GetText()` | Read buffer (`SCI_GETTEXT`) |
-| `SetLexer` / `GetLexer` | `eLexer::cpp` or `eLexer::none` |
+| `SetLexer` / `GetLexer` | `eLexer::cpp` or `eLexer::none`. Lexer change keeps current styles. |
+| `SetStyle` / `GetStyle` | Foreground, background, size, bold, italic, font for a Scintilla style id (`StyleId`) |
+| `CopyDefaultStyleToAll` | Copy `StyleId::Default` onto every style (`SCI_STYLECLEARALL`) |
+| `SetCaretColor` / `GetCaretColor` | Caret color |
 | `SetReadOnly` / `GetReadOnly` | `SCI_SETREADONLY` |
 | `Undo` / `Redo` / `CanUndo` / `CanRedo` | Undo stack |
 | `Cut` / `Copy` / `Paste` / `Clear` / `SelectAll` | Clipboard and selection |
