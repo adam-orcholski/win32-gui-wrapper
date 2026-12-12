@@ -9,7 +9,7 @@ class thResizable : public thParam<bool_t>
 protected:
 private:
     const bool_t    getValue(void) const;
-    void            setValue(bool_t);
+    bool            setValue(bool_t);
 public:
                     thResizable();
                     ~thResizable();

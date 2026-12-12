@@ -47,6 +47,16 @@ thCheckBox::~thCheckBox()
     TH_LEAVE_OBJECT_FUNCTION;
 }
 
+bool thCheckBox::GetChecked() const
+{
+    return BST_CHECKED == SendMessage( m_hWinHandle, BM_GETCHECK, 0, 0);
+}
+
+void thCheckBox::SetChecked( bool a_checked)
+{
+    SendMessage( m_hWinHandle, BM_SETCHECK, a_checked ? BST_CHECKED : BST_UNCHECKED, 0);
+}
+
 int thCheckBox::getDebugIndex()
 {
     TH_ENTER_OBJECT_FUNCTION;

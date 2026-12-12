@@ -44,7 +44,7 @@ void thMDIChild::registerClass()
         wClass.hInstance =      this->m_sWindowArgs.hInstance;
         wClass.hIcon =          NULL;
         wClass.hCursor =        LoadCursor(NULL, IDC_ARROW);
-        wClass.hbrBackground =  (HBRUSH)COLOR_WINDOW;
+        wClass.hbrBackground =  reinterpret_cast< HBRUSH>( COLOR_WINDOW + 1);
         wClass.lpszMenuName =   NULL;
         wClass.lpszClassName =  this->m_sWindowArgs.lpClassName;
         wClass.hIconSm =        NULL;

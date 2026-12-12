@@ -18,6 +18,8 @@ public:
     BOOL                    IsMenuEnabled( void);
     void                    ClearMenu( void);
 
+    HWND                    GetMDIClientHandle() const;
+
     thEventCallbackFunc_t   OnClose{nullptr};
 
 private:
@@ -30,6 +32,7 @@ private:
 
     LRESULT                 onCreate();                 // WM_CREATE
     LRESULT                 onClose();                  // WM_CLOSE
+    LRESULT                 onDestroy();                // WM_NCDESTROY
     LRESULT                 onGetMinMax( LPARAM);    // WM_GETMINMAXINFO
 
     virtual LRESULT         processMenuCommandMessage( HWND, UINT, WPARAM, LPARAM);

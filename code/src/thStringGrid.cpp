@@ -56,11 +56,15 @@ BOOL Main_OnCreate(HWND hGrid, LPCREATESTRUCT lpCreateStruct, DWORD id)
     SimpleGrid_SetColsNumbered(hGrid, FALSE);
 
     //Column type, Column header text,  Optional data (ex: combobox choices)
+    TCHAR col1[] = TEXT("1");
+    TCHAR col2[] = TEXT("2");
+    TCHAR col3[] = TEXT("3");
+    TCHAR col4[] = TEXT("4");
     SGCOLUMN lpColumns[] = {
-        GCT_EDIT, TEXT("1"), NULL,
-        GCT_EDIT, TEXT("2"), NULL,
-        GCT_EDIT, TEXT("3"), NULL,
-        GCT_EDIT, TEXT("4"), NULL
+        GCT_EDIT, col1, NULL,
+        GCT_EDIT, col2, NULL,
+        GCT_EDIT, col3, NULL,
+        GCT_EDIT, col4, NULL
     };
 
     //Add the columns
@@ -132,6 +136,106 @@ int thStringGrid::getDebugIndex()
     this->m_indexPool++;
     TH_LEAVE_OBJECT_FUNCTION;
     return dReturn;
+}
+
+int thStringGrid::GetColumnCount() const
+{
+    return SimpleGrid_GetColCount( this->m_hWinHandle);
+}
+
+int thStringGrid::GetRowCount() const
+{
+    return SimpleGrid_GetRowCount( this->m_hWinHandle);
+}
+
+void thStringGrid::AddColumn( thString a_header)
+{
+    SGCOLUMN column = { 0 };
+    column.dwType = GCT_EDIT;
+    column.lpszHeader = const_cast< LPTSTR>( a_header.c_str());
+    column.pOptional = NULL;
+    SimpleGrid_AddColumn( this->m_hWinHandle, &column);
+}
+
+void thStringGrid::AddRow()
+{
+    SimpleGrid_AddRow( this->m_hWinHandle, 0);
+}
+
+void thStringGrid::SetColumnCount( int a_count)
+{
+    if ( a_count < 0)
+    {
+        MSG_ERROR( TEXT( "SetColumnCount count is negative"));
+        return;
+    }
+
+    int current = this->GetColumnCount();
+
+    if ( a_count < current)
+    {
+        MSG_ERROR( TEXT( "SetColumnCount cannot shrink the grid"));
+        return;
+    }
+
+    while ( current < a_count)
+    {
+        this->AddColumn( NumToString( current + 1));
+        current = this->GetColumnCount();
+    }
+}
+
+void thStringGrid::SetRowCount( int a_count)
+{
+    if ( a_count < 0)
+    {
+        MSG_ERROR( TEXT( "SetRowCount count is negative"));
+        return;
+    }
+
+    int current = this->GetRowCount();
+
+    if ( a_count < current)
+    {
+        MSG_ERROR( TEXT( "SetRowCount cannot shrink the grid"));
+        return;
+    }
+
+    while ( current < a_count)
+    {
+        this->AddRow();
+        current = this->GetRowCount();
+    }
+}
+
+thString thStringGrid::GetCell( int a_col, int a_row) const
+{
+    const int length = SimpleGrid_GetItemDataLen( this->m_hWinHandle, a_col, a_row);
+
+    if ( length < 0)
+    {
+        return thString();
+    }
+
+    std::vector< TCHAR> buffer( static_cast< size_t>( length) + 1, TEXT( '\0'));
+    SimpleGrid_GetItemText( this->m_hWinHandle, a_col, a_row, buffer.data());
+    return thString( buffer.data());
+}
+
+void thStringGrid::SetCell( int a_col, int a_row, const thString & a_text)
+{
+    SimpleGrid_SetItemText( this->m_hWinHandle, a_col, a_row, const_cast< LPTSTR>( a_text.c_str()));
+}
+
+bool thStringGrid::GetEditEnabled() const
+{
+    return this->m_editEnabled;
+}
+
+void thStringGrid::SetEditEnabled( bool a_enabled)
+{
+    this->m_editEnabled = a_enabled;
+    SimpleGrid_EnableEdit( this->m_hWinHandle, a_enabled ? TRUE : FALSE);
 }
 
 LRESULT thStringGrid::processCommandMessage(HWND a_hwnd, UINT a_uMsg, WPARAM a_wParam, LPARAM a_lParam)

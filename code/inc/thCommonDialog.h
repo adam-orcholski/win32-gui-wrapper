@@ -4,6 +4,7 @@
 #include "thTypes.h"
 #include "thConfig.h"
 #include "thItemList.h"
+#include "thColor.h"
 
 class thWindow;
 
@@ -44,7 +45,7 @@ class thOpenDialog : public thCommonDialog
 {
 protected:
 private:
-    thString        getFilterString();
+    std::vector< TCHAR> getFilterString();
     bool_t          show();
 public:
                     thOpenDialog();
@@ -55,6 +56,45 @@ public:
     */
     thDialogFilter  Filter;
     thString        FileName;
+};
+
+class thSaveDialog : public thCommonDialog
+{
+private:
+    std::vector< TCHAR> getFilterString();
+    bool_t          show();
+public:
+                    thSaveDialog();
+    virtual         ~thSaveDialog();
+
+    thDialogFilter  Filter;
+    thString        FileName;
+};
+
+class thFontDialog : public thCommonDialog
+{
+private:
+    bool_t          show();
+public:
+                    thFontDialog() = default;
+    virtual         ~thFontDialog() = default;
+
+    thString        FaceName;
+    int             Size{ 9};
+    thColor         Color;
+
+    void            ApplyTo( thWindow * a_window);
+};
+
+class thColorDialog : public thCommonDialog
+{
+private:
+    bool_t          show();
+public:
+                    thColorDialog() = default;
+    virtual         ~thColorDialog() = default;
+
+    thColor         Color;
 };
 
 // ------------------- thOpenDialog - end -------------------

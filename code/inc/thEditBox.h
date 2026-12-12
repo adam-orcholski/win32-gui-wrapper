@@ -18,5 +18,17 @@ public:
 
     void                    SetCaretPosition( uint32_t a_u32Position);
 
-    thEventCallbackFunc_t   OnKeyDown{ nullptr};
+    bool                    GetReadOnly() const;
+    void                    SetReadOnly( bool a_readOnly);
+
+    bool                    GetPassword() const;
+    void                    SetPassword( bool a_password);
+
+    uint32_t                GetMaxLength() const;
+    void                    SetMaxLength( uint32_t a_maxLength);
+
+    void                    GetSelection( uint32_t & a_start, uint32_t & a_end) const;
+    void                    SetSelection( uint32_t a_start, uint32_t a_end);
+
+    thKeyEventCallback_t    OnKeyDown{ nullptr};
 };

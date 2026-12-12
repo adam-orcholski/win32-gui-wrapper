@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="80" viewBox="0 0 320 80" role="img" aria-label="thEditBox">
+  <rect width="320" height="80" fill="#f7f7f7"/>
+  
+  <rect x="24" y="28" width="272" height="24" fill="#ffffff"/>
+  <path d="M24 52 L24 28 L296 28" fill="none" stroke="#808080" stroke-width="1"/>
+  <path d="M25 51 L25 29 L295 29" fill="none" stroke="#404040" stroke-width="1"/>
+  <path d="M24 52 L296 52 L296 28" fill="none" stroke="#ffffff" stroke-width="1"/>
+<text x="32" y="45" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" font-weight="normal" fill="#000000" text-anchor="start">editable text</text><rect x="118" y="32" width="1" height="16" fill="#000000"/>
+</svg>

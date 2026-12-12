@@ -4,6 +4,14 @@
 
 class thListBox : public thWindow
 {
+public:
+    enum class eSelectMode
+    {
+        single,     // default
+        multiple,   // LBS_MULTIPLESEL
+        extended    // LBS_EXTENDEDSEL
+    };
+
 protected:
     virtual int             getDebugIndex();
 private:
@@ -13,8 +21,13 @@ private:
     LRESULT                 processNotifyMessage(HWND, UINT, WPARAM, LPARAM);
 public:
                             thListBox() = delete;
-                            thListBox(thWindow * a_pParent, int a_posX = CW_USEDEFAULT, int a_posY = CW_USEDEFAULT);
+                            thListBox( thWindow * a_pParent, int a_posX = CW_USEDEFAULT, int a_posY = CW_USEDEFAULT, eSelectMode a_selectMode = eSelectMode::single);
                             ~thListBox();
+
+    eSelectMode             GetSelectMode() const;
+    bool                    GetSelected( int a_index) const;
+    void                    SetSelected( int a_index, bool a_selected);
+    int                     GetSelectedCount() const;
 
     thListBoxItems          Items;
 

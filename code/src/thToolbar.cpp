@@ -1,10 +1,8 @@
-//http://msdn.microsoft.com/en-us/library/windows/desktop/hh298386.aspx
+//http://msdn.microsoft.com/en-ms/library/windows/desktop/hh298386.aspx
 // styles http://msdn.microsoft.com/en-us/library/windows/desktop/bb760439%28v=vs.85%29.aspx
 
-//howto embed other windows to toolbar
-//http://msdn.microsoft.com/en-us/library/windows/desktop/hh298391%28v=vs.85%29.aspx
-
 #include "thToolbar.h"
+#include "thImageList.h"
 
 /* Defines */
 #define CLASS_NAME TEXT( "thToolbar")
@@ -50,6 +48,9 @@ thToolbar::thToolbar( thWindow * a_pParent, int a_posX, int a_posY)
 
     this->create();
 
+    SendMessage( this->m_hWinHandle, TB_BUTTONSTRUCTSIZE, static_cast< WPARAM>( sizeof( TBBUTTON)), 0);
+    SendMessage( this->m_hWinHandle, TB_SETBITMAPSIZE, 0, MAKELPARAM( 0, 0));
+
     this->Anchors.Right = true;
 
     if ( FALSE == SetWindowSubclass( this->m_hWinHandle, ChildWindProc, 0, reinterpret_cast< DWORD_PTR>( this)))
@@ -66,6 +67,24 @@ thToolbar::~thToolbar()
     TH_LEAVE_OBJECT_FUNCTION;
 }
 
+void thToolbar::SetImageList( thImageList * a_list)
+{
+    HIMAGELIST handle = a_list ? a_list->GetHandle() : NULL;
+    SendMessage( this->m_hWinHandle, TB_SETIMAGELIST, 0, reinterpret_cast< LPARAM>( handle));
+
+    if ( handle)
+    {
+        int cx = 0;
+        int cy = 0;
+        ImageList_GetIconSize( handle, &cx, &cy);
+        SendMessage( this->m_hWinHandle, TB_SETBITMAPSIZE, 0, MAKELPARAM( cx, cy));
+    }
+    else
+    {
+        SendMessage( this->m_hWinHandle, TB_SETBITMAPSIZE, 0, MAKELPARAM( 0, 0));
+    }
+}
+
 int thToolbar::getDebugIndex()
 {
     TH_ENTER_OBJECT_FUNCTION;
@@ -76,6 +95,7 @@ int thToolbar::getDebugIndex()
     TH_LEAVE_OBJECT_FUNCTION;
     return debugIndex;
 }
+
 
 LRESULT thToolbar::processCommandMessage( HWND a_hwnd, UINT a_uMsg, WPARAM a_wParam, LPARAM a_lParam)
 {
@@ -154,26 +174,23 @@ void thToolbarText::operator=( thString in)
 
 /* thToolbarItem */
 
-thToolbarItem::thToolbarItem( thToolbar & a_parent)
+thToolbarItem::thToolbarItem( thToolbar & a_parent, int a_index, bool a_separator)
     :
     m_parent( a_parent),
     m_data{},
     m_changedata{},
-    Text( *this)
+    Text( *this),
+    m_separator( a_separator)
 {
     TH_ENTER_OBJECT_FUNCTION;
 
-    m_data.idCommand = static_cast< int>( this->m_id);
-    m_data.iBitmap = 0;
-    m_data.fsState = TBSTATE_ENABLED;
-    m_data.fsStyle = BTNS_BUTTON; //BTNS_CHECK http://msdn.microsoft.com/en-us/library/windows/desktop/bb760439%28v=vs.85%29.aspx
-    m_data.iString = reinterpret_cast< INT_PTR>( TEXT( "TBButton"));
+    m_data.idCommand = a_separator ? 0 : static_cast< int>( this->m_id);
+    m_data.iBitmap = I_IMAGENONE;
+    m_data.fsState = a_separator ? 0 : TBSTATE_ENABLED;
+    m_data.fsStyle = a_separator ? BTNS_SEP : BTNS_BUTTON;
+    m_data.iString = 0;
 
-    //http://stackoverflow.com/questions/16883251/size-of-button-in-a-toolbar-win32-program
-    SendMessage( m_parent.m_hWinHandle, TB_BUTTONSTRUCTSIZE, static_cast< WPARAM>( sizeof( TBBUTTON)), 0);
-    //SendMessage(this->hWinHandle, TB_SETBUTTONSIZE, 0, MAKELPARAM(12, 12));
-    SendMessage( m_parent.m_hWinHandle, TB_SETBITMAPSIZE, 0, MAKELPARAM( 0, 0));
-    LRESULT result = SendMessage( m_parent.m_hWinHandle, TB_ADDBUTTONS, 1, reinterpret_cast< LPARAM>( &m_data));
+    SendMessage( m_parent.m_hWinHandle, TB_INSERTBUTTON, static_cast< WPARAM>( a_index), reinterpret_cast< LPARAM>( &m_data));
 
     TH_LEAVE_OBJECT_FUNCTION;
 }
@@ -182,6 +199,88 @@ thToolbarItem::~thToolbarItem()
 {
     TH_ENTER_OBJECT_FUNCTION;
     TH_LEAVE_OBJECT_FUNCTION;
+}
+
+bool thToolbarItem::IsSeparator() const
+{
+    return m_separator;
+}
+
+int thToolbarItem::GetImageIndex() const
+{
+    TBBUTTONINFO info{};
+    info.cbSize = sizeof( info);
+    info.dwMask = TBIF_IMAGE;
+
+    if ( -1 == SendMessage( m_parent.m_hWinHandle, TB_GETBUTTONINFO, static_cast< WPARAM>( m_data.idCommand), reinterpret_cast< LPARAM>( &info)))
+    {
+        return I_IMAGENONE;
+    }
+
+    return info.iImage;
+}
+
+void thToolbarItem::SetImageIndex( int a_index)
+{
+    if ( m_separator)
+    {
+        return;
+    }
+
+    m_changedata = {};
+    m_changedata.cbSize = sizeof( m_changedata);
+    m_changedata.dwMask = TBIF_IMAGE;
+    m_changedata.iImage = a_index;
+    m_data.iBitmap = a_index;
+
+    SendMessage( m_parent.m_hWinHandle, TB_SETBUTTONINFO, static_cast< WPARAM>( m_data.idCommand), reinterpret_cast< LPARAM>( &m_changedata));
+}
+
+bool thToolbarItem::GetEnabled() const
+{
+    const LRESULT state = SendMessage( m_parent.m_hWinHandle, TB_GETSTATE, static_cast< WPARAM>( m_data.idCommand), 0);
+    return ( -1 != state) && ( state & TBSTATE_ENABLED);
+}
+
+void thToolbarItem::SetEnabled( bool a_enabled)
+{
+    if ( m_separator)
+    {
+        return;
+    }
+
+    SendMessage( m_parent.m_hWinHandle, TB_ENABLEBUTTON, static_cast< WPARAM>( m_data.idCommand), MAKELONG( a_enabled ? TRUE : FALSE, 0));
+}
+
+bool thToolbarItem::GetChecked() const
+{
+    const LRESULT state = SendMessage( m_parent.m_hWinHandle, TB_GETSTATE, static_cast< WPARAM>( m_data.idCommand), 0);
+    return ( -1 != state) && ( state & TBSTATE_CHECKED);
+}
+
+void thToolbarItem::SetChecked( bool a_checked)
+{
+    if ( m_separator)
+    {
+        return;
+    }
+
+    TBBUTTONINFO info{};
+    info.cbSize = sizeof( info);
+    info.dwMask = TBIF_STYLE | TBIF_STATE;
+    SendMessage( m_parent.m_hWinHandle, TB_GETBUTTONINFO, static_cast< WPARAM>( m_data.idCommand), reinterpret_cast< LPARAM>( &info));
+    info.fsStyle |= BTNS_CHECK;
+    if ( a_checked)
+    {
+        info.fsState |= TBSTATE_CHECKED;
+    }
+    else
+    {
+        info.fsState = static_cast< BYTE>( info.fsState & ~TBSTATE_CHECKED);
+    }
+    SendMessage( m_parent.m_hWinHandle, TB_SETBUTTONINFO, static_cast< WPARAM>( m_data.idCommand), reinterpret_cast< LPARAM>( &info));
+    m_data.fsStyle = info.fsStyle;
+    m_data.fsState = info.fsState;
 }
 
 // thToolbarItem dont have any children windows on it, so function must return 1 (nonzero).
@@ -233,10 +332,7 @@ thToolbarItemList::~thToolbarItemList()
 {
     TH_ENTER_FUNCTION;
     
-    for ( auto & i: this->m_items)
-    {
-        delete i;
-    }
+
 
     TH_LEAVE_FUNCTION;
 }
@@ -249,7 +345,7 @@ thToolbarItem * thToolbarItemList::findItemById( WORD a_searchedId)
     {
         if ( a_searchedId == static_cast< WORD>( i->m_id))
         {
-            pFoundItem = i;
+            pFoundItem = i.get();
             break;
         }
     }
@@ -259,40 +355,49 @@ thToolbarItem * thToolbarItemList::findItemById( WORD a_searchedId)
 
 void thToolbarItemList::Add( thString a_text)
 {
+    Insert( static_cast< uint32_t>( m_items.size()), a_text);
+}
+
+void thToolbarItemList::Insert( uint32_t a_index, thString a_text)
+{
     TH_ENTER_FUNCTION;
-    thToolbarItem * newToolbar = new thToolbarItem( m_parent);
+
+    if ( a_index > m_items.size())
+    {
+        a_index = static_cast< uint32_t>( m_items.size());
+    }
+
+    const bool separator = ( 0 == a_text.compare( TEXT( "-")));
+    auto owned = std::make_unique< thToolbarItem>( m_parent, static_cast< int>( a_index), separator);
+    thToolbarItem * newToolbar = owned.get();
 
     if ( newToolbar)
     {
         MSG_SUCCESS( TEXT( "Toolbar item created with id=%d"), newToolbar->m_id);
-        m_items.push_back( newToolbar);
-        newToolbar->Text = a_text;
-        LastIndex++;
+        m_items.insert( m_items.begin() + static_cast< int>( a_index), std::move( owned));
+        LastIndex = static_cast< int>( m_items.size()) - 1;
+        if ( false == separator)
+        {
+            newToolbar->Text = a_text;
+        }
     }
+
     TH_LEAVE_FUNCTION;
 }
 
-#if 0
-void thToolbarItemList::Remove( uint32_t a_u32ItemIndex)
+void thToolbarItemList::Remove( uint32_t a_index)
 {
-    TH_ENTER_OBJECT_FUNCTION;
-    if ( a_u32ItemIndex < m_items.size())
+    TH_ENTER_FUNCTION;
+
+    if ( a_index < m_items.size())
     {
-        std::vector< thToolbarItem *>::iterator i;
-
-        if ( m_items.at(a_u32ItemIndex))
-        {
-            //todo: remove item from toolbar
-            delete m_items.at( a_u32ItemIndex);
-        }
-
-        i = m_items.begin() + a_u32ItemIndex; //unsigned to iterator workaround
-        m_items.erase(i);
-        LastIndex--;
+        SendMessage( m_parent.GetHandle(), TB_DELETEBUTTON, static_cast< WPARAM>( a_index), 0);
+        m_items.erase( m_items.begin() + static_cast< int>( a_index));
+        LastIndex = static_cast< int>( m_items.size()) - 1;
     }
-    TH_LEAVE_OBJECT_FUNCTION;
+
+    TH_LEAVE_FUNCTION;
 }
-#endif
 
 size_t thToolbarItemList::Size()
 {
@@ -309,7 +414,7 @@ thToolbarItem * const thToolbarItemList::operator[]( uint32_t a_index)
     {
         if ( m_items.at( a_index))
         {
-            p = m_items.at( a_index);
+            p = m_items.at( a_index).get();
         }
     }
 

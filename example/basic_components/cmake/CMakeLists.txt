@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON CACHE INTERNAL "")
 
 
-#find_package(simplegrid GLOBAL CONFIG REQUIRED NO_DEFAULT_PATH PATHS ../../../external/simple_grid)
+find_package(simplegrid GLOBAL CONFIG REQUIRED NO_DEFAULT_PATH PATHS ../../../external/simple_grid)
 find_package(scintilla GLOBAL CONFIG REQUIRED NO_DEFAULT_PATH PATHS ../../../external/)
 find_package(win32-gui-wrapper CONFIG REQUIRED NO_DEFAULT_PATH PATHS ../../../cmake)
 
@@ -21,7 +21,12 @@ target_sources(basic_components PRIVATE manifest.rc)
 set_source_files_properties(manifest.rc PROPERTIES OBJECT_DEPENDS ${CMAKE_SOURCE_DIR}/compatibility.manifest )
 
 target_compile_definitions(basic_components PUBLIC UNICODE _UNICODE)
-target_link_libraries(basic_components win32-gui-wrapper scintilla)
+target_link_libraries(basic_components win32-gui-wrapper)
 
-target_link_options(basic_components PUBLIC  "-Wl,-Bstatic")
+if (MSVC)
+    # manifest.rc already embeds the Common Controls 6 manifest
+    target_link_options(basic_components PRIVATE /MANIFEST:NO)
+else()
+    target_link_options(basic_components PUBLIC "-Wl,-Bstatic")
+endif()
 #target_link_options(basic_components PUBLIC  "-Wl,--strip-all" )

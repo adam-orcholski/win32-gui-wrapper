@@ -65,6 +65,10 @@ Note1: win32 code is using many different static libraries (configuration-proper
 Win32_gui.lib;SciLexer.lib;imm32.lib;winmm.lib;Ws2_32.lib
 Note2: the project is using C++17
 
+### Continuous integration
+
+GitHub Actions (`.github/workflows/ci.yml`) builds `Win32_gui_wrapper.sln` for Debug and Release x64, then runs `win32_gui_tests.exe` on Debug x64. See [`tests/README.md`](tests/README.md).
+
 I have also added project template in **example\solution_template** which is building code directly from source (not as a lib). This project is not including thObjects based on external source: thRichEdit and thStringGrid.
 
 ### Use in your project
@@ -122,6 +126,11 @@ Located in **example\solution_template** is an empty, buildable from source temp
 
 ## External
 Program uses Scintilla as thRichEdit component and SimpleGrid as thStringGrid.
+
+## Documentation
+User-facing docs (getting started, architecture, per-object pictures and settable settings) are in **[docs/](docs/README.md)**.
+
+Coverage of Win32 GUI objects vs this wrapper: **[ai_overhaul_plan.md](ai_overhaul_plan.md)**.
 
 ## Architecture
 This is architecture overview just to have an idea what is going on.

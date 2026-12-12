@@ -20,7 +20,24 @@ int thComboBox::m_indexPool = 1;
 /* Prototypes */
 LRESULT CALLBACK ChildWindProc(HWND, UINT, WPARAM, LPARAM, UINT_PTR, DWORD_PTR);
 
-thComboBox::thComboBox(thWindow * a_pParent, int a_posX, int a_posY)
+namespace
+{
+    DWORD comboTypeStyle( thComboBox::eStyle a_style)
+    {
+        switch ( a_style)
+        {
+        case thComboBox::eStyle::simple:
+            return CBS_SIMPLE;
+        case thComboBox::eStyle::dropdown:
+            return CBS_DROPDOWN;
+        case thComboBox::eStyle::list:
+        default:
+            return CBS_DROPDOWNLIST;
+        }
+    }
+}
+
+thComboBox::thComboBox(thWindow * a_pParent, int a_posX, int a_posY, eStyle a_style)
     :
     thWindow(a_pParent, a_posX, a_posY),
     Items(*this)
@@ -32,7 +49,7 @@ thComboBox::thComboBox(thWindow * a_pParent, int a_posX, int a_posY)
     this->m_sWindowArgs.dwExStyle =     0;
     this->m_sWindowArgs.lpClassName =   WIN32_CLASS_NAME;
     this->m_sWindowArgs.lpWindowName =  DEFAULT_TEXT;
-    this->m_sWindowArgs.dwStyle =       WS_TABSTOP | WS_VISIBLE | WS_CHILD | CBS_DROPDOWNLIST; // CBS_DROPDOWN for editable
+    this->m_sWindowArgs.dwStyle =       WS_TABSTOP | WS_VISIBLE | WS_CHILD | comboTypeStyle( a_style);
     this->m_sWindowArgs.nWidth =        DEFAULT_WIDTH;
     this->m_sWindowArgs.nHeight =       DEFAULT_HEIGHT;
     this->m_sWindowArgs.hMenu =         reinterpret_cast<HMENU>(this->m_id);
@@ -62,6 +79,23 @@ int thComboBox::getDebugIndex()
     this->m_indexPool++;
     TH_LEAVE_OBJECT_FUNCTION;
     return dReturn;
+}
+
+thComboBox::eStyle thComboBox::GetStyle() const
+{
+    const LONG_PTR type = GetWindowLongPtr( m_hWinHandle, GWL_STYLE) & CBS_DROPDOWNLIST;
+
+    if ( CBS_SIMPLE == type)
+    {
+        return eStyle::simple;
+    }
+
+    if ( CBS_DROPDOWN == type)
+    {
+        return eStyle::dropdown;
+    }
+
+    return eStyle::list;
 }
 
 LRESULT thComboBox::onErrorSpace(HWND a_hwnd, UINT a_uMsg, WPARAM a_wParam, LPARAM a_lParam)
@@ -118,8 +152,8 @@ LRESULT thComboBox::processCommandMessage(HWND a_hwnd, UINT a_uMsg, WPARAM a_wPa
             break;
         case CBN_KILLFOCUS:
             MSG_LOG(TEXT("CBN_KILLFOCUS"));
-            if (nullptr != OnSetFocus) {
-                OnSetFocus(this, { a_uMsg, a_wParam, a_lParam });
+            if (nullptr != OnKillFocus) {
+                OnKillFocus(this, { a_uMsg, a_wParam, a_lParam });
             }
             tResult = 1;
             break;
@@ -192,7 +226,10 @@ LRESULT thComboBox::processNotifyMessage(HWND a_hwnd, UINT a_uMsg, WPARAM a_wPar
 
     pData = reinterpret_cast<NMHDR*>(a_lParam);
 
-    MSG_LOG(TEXT("Not supported %X"), pData->code);
+    if ( pData)
+    {
+        MSG_LOG(TEXT("Not supported %X"), pData->code);
+    }
 
     //TH_LEAVE_OBJECT_FUNCTION;
     return tResult;

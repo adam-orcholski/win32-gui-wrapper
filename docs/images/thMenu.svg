@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="140" viewBox="0 0 400 140" role="img" aria-label="thMenu">
+  <rect width="400" height="140" fill="#f7f7f7"/>
+  
+  <rect x="16" y="12" width="368" height="116" fill="#ece9d8"/>
+  <path d="M16 128 L16 12 L384 12" fill="none" stroke="#ffffff" stroke-width="1"/>
+  <path d="M16 128 L384 128 L384 12" fill="none" stroke="#404040" stroke-width="1"/>
+  <path d="M17 127 L383 127 L383 13" fill="none" stroke="#808080" stroke-width="1"/>
+
+  <rect x="19" y="15" width="362" height="18" fill="#0a246a"/>
+  <text x="25" y="28" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" fill="#ffffff">thForm</text>
+  <rect x="365" y="18" width="12" height="12" fill="#d4d0c8" stroke="#000000" stroke-width="0.5"/>
+  <text x="368" y="27" font-family="Tahoma, sans-serif" font-size="9" fill="#000000">x</text>
+<rect x="19" y="34" width="362" height="90" fill="#ece9d8"/><rect x="19" y="34" width="362" height="20" fill="#ece9d8"/><text x="28" y="48" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" font-weight="normal" fill="#000000" text-anchor="start">File</text><text x="64" y="48" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" font-weight="normal" fill="#000000" text-anchor="start">Edit</text><text x="104" y="48" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" font-weight="normal" fill="#000000" text-anchor="start">Windows</text>
+  <rect x="24" y="54" width="120" height="64" fill="#ffffff"/>
+  <path d="M24 118 L24 54 L144 54" fill="none" stroke="#ffffff" stroke-width="1"/>
+  <path d="M24 118 L144 118 L144 54" fill="none" stroke="#404040" stroke-width="1"/>
+  <path d="M25 117 L143 117 L143 55" fill="none" stroke="#808080" stroke-width="1"/>
+<rect x="26" y="56" width="116" height="16" fill="#0a246a"/><text x="32" y="68" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" font-weight="normal" fill="#ffffff" text-anchor="start">Open...</text><text x="32" y="84" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" font-weight="normal" fill="#000000" text-anchor="start">Cascade</text><text x="32" y="100" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" font-weight="normal" fill="#000000" text-anchor="start">Exit</text>
+</svg>

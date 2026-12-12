@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="100" viewBox="0 0 300 100" role="img" aria-label="thImageList">
+  <rect width="300" height="100" fill="#f7f7f7"/>
+  
+  <rect x="24" y="28" width="32" height="32" fill="#ffffff"/>
+  <path d="M24 60 L24 28 L56 28" fill="none" stroke="#ffffff" stroke-width="1"/>
+  <path d="M24 60 L56 60 L56 28" fill="none" stroke="#404040" stroke-width="1"/>
+  <path d="M25 59 L55 59 L55 29" fill="none" stroke="#808080" stroke-width="1"/>
+<rect x="28" y="32" width="24" height="24" fill="#4e9a06"/>
+  <rect x="64" y="28" width="32" height="32" fill="#ffffff"/>
+  <path d="M64 60 L64 28 L96 28" fill="none" stroke="#ffffff" stroke-width="1"/>
+  <path d="M64 60 L96 60 L96 28" fill="none" stroke="#404040" stroke-width="1"/>
+  <path d="M65 59 L95 59 L95 29" fill="none" stroke="#808080" stroke-width="1"/>
+<rect x="68" y="32" width="24" height="24" fill="#204a87"/>
+  <rect x="104" y="28" width="32" height="32" fill="#ffffff"/>
+  <path d="M104 60 L104 28 L136 28" fill="none" stroke="#ffffff" stroke-width="1"/>
+  <path d="M104 60 L136 60 L136 28" fill="none" stroke="#404040" stroke-width="1"/>
+  <path d="M105 59 L135 59 L135 29" fill="none" stroke="#808080" stroke-width="1"/>
+<rect x="108" y="32" width="24" height="24" fill="#a40000"/><text x="150" y="48" font-family="Tahoma, Segoe UI, sans-serif" font-size="11" font-weight="normal" fill="#000000" text-anchor="start">HIMAGELIST</text>
+</svg>

@@ -60,25 +60,27 @@ void thWindow::create()
 
     if ( NULL == m_hWinHandle)
     {
-        // Set the size, but not the position.
-        RECT rcAdjWidth = {
-                0,
-                0,
-                m_sWindowArgs.nWidth,
-                m_sWindowArgs.nHeight
-        };
-        
-        // Calculate window client area (no borders) and adjust the size.
-        BOOL result = AdjustWindowRectEx(
-            &rcAdjWidth,
-            m_sWindowArgs.dwStyle,
-            FALSE,
-            m_sWindowArgs.dwExStyle
-            );
+        int width = m_sWindowArgs.nWidth;
+        int height = m_sWindowArgs.nHeight;
 
-        if ( FALSE == result)
+        if ( CW_USEDEFAULT != width && CW_USEDEFAULT != height)
         {
-            MSG_ERROR( TEXT( "AdjustWindowRectEx failed with error = 0x%X"), GetLastError());
+            RECT rcAdjWidth = { 0, 0, width, height };
+            const BOOL hasMenu = ( m_sWindowArgs.hMenu && 0 == ( m_sWindowArgs.dwStyle & WS_CHILD)) ? TRUE : FALSE;
+
+            if ( FALSE == AdjustWindowRectEx(
+                    &rcAdjWidth,
+                    m_sWindowArgs.dwStyle,
+                    hasMenu,
+                    m_sWindowArgs.dwExStyle))
+            {
+                MSG_ERROR( TEXT( "AdjustWindowRectEx failed with error = 0x%X"), GetLastError());
+            }
+            else
+            {
+                width = rcAdjWidth.right - rcAdjWidth.left;
+                height = rcAdjWidth.bottom - rcAdjWidth.top;
+            }
         }
 
         m_hWinHandle = CreateWindowEx(
@@ -88,8 +90,8 @@ void thWindow::create()
             m_sWindowArgs.dwStyle,
             m_sWindowArgs.nX,
             m_sWindowArgs.nY,
-            rcAdjWidth.right,
-            rcAdjWidth.bottom,
+            width,
+            height,
             m_sWindowArgs.hWndParent,
             m_sWindowArgs.hMenu,
             m_sWindowArgs.hInstance,
@@ -151,7 +153,7 @@ LRESULT thWindow::onDestroy()
 
         if ( 0 != tResult)
         {
-            PostQuitMessage( 0);
+            PostQuitMessage( static_cast< int>( tResult));
         }
     }
 
@@ -223,7 +225,7 @@ LRESULT thWindow::onResize(HWND a_hwnd, WPARAM a_wParam, LPARAM a_lParam)
 
                 if ( i->m_pParent)
                 {
-                    rcCurPos.bottom = i->m_pParent->Height - ( newX + static_cast< LONG>( i->Height));
+                    rcCurPos.bottom = i->m_pParent->Height - ( newY + static_cast< LONG>( i->Height));
                 }
             }
 
@@ -266,13 +268,6 @@ LRESULT thWindow::onResize(HWND a_hwnd, WPARAM a_wParam, LPARAM a_lParam)
             }
 
             result = 1; // this will resize all children manually, so dont send WM_SIZE to children
-            
-            thMDIClient * mdi = dynamic_cast< thMDIClient*>( i);
-
-            if ( nullptr != mdi)
-            { 
-                return 1;
-            }
         }
         else
         {
@@ -298,6 +293,22 @@ LRESULT thWindow::onContextMenu( WPARAM a_wParam, LPARAM a_lParam)
 
     hwnd = reinterpret_cast< HWND>( a_wParam);
     point = { GET_X_LPARAM( a_lParam), GET_Y_LPARAM( a_lParam) };
+
+    if ( this->OnContextMenu)
+    {
+        thMouseEvent mouse{};
+        mouse.x = point.x;
+        mouse.y = point.y;
+        mouse.keys = 0;
+        mouse.native = { WM_CONTEXTMENU, a_wParam, a_lParam };
+        const LRESULT callback_result = this->OnContextMenu( this, mouse);
+
+        if ( callback_result)
+        {
+            TH_LEAVE_OBJECT_FUNCTION;
+            return callback_result;
+        }
+    }
 
     if (PopupMenu)
     {
@@ -358,6 +369,28 @@ LRESULT thWindow::onKeyDown( WPARAM a_wParam, LPARAM a_lParam)
     return message_not_proccessed;
 }
 
+// Radio, checkbox, label, and group-box caption ask the parent for a fill brush.
+// Match the form class brush (COLOR_WINDOW) so they do not paint COLOR_BTNFACE.
+LRESULT thWindow::onCtlColorStatic( WPARAM a_wParam, LPARAM a_lParam)
+{
+    const HDC hdc = reinterpret_cast< HDC>( a_wParam);
+    const HWND child = reinterpret_cast< HWND>( a_lParam);
+
+    SetBkColor( hdc, GetSysColor( COLOR_WINDOW));
+    SetBkMode( hdc, OPAQUE);
+
+    if ( child && FALSE == IsWindowEnabled( child))
+    {
+        SetTextColor( hdc, GetSysColor( COLOR_GRAYTEXT));
+    }
+    else
+    {
+        SetTextColor( hdc, GetSysColor( COLOR_WINDOWTEXT));
+    }
+
+    return reinterpret_cast< LRESULT>( GetSysColorBrush( COLOR_WINDOW));
+}
+
 LRESULT thWindow::processMessage( HWND a_hwnd, UINT a_uMsg, WPARAM a_wParam, LPARAM a_lParam)
 {
     constexpr LRESULT message_not_proccessed{ 0U};
@@ -378,6 +411,10 @@ LRESULT thWindow::processMessage( HWND a_hwnd, UINT a_uMsg, WPARAM a_wParam, LPA
                 result = this->processMenuCommandMessage( a_hwnd, a_uMsg, a_wParam, a_lParam);
             }
         }
+        break;
+    case WM_HSCROLL:
+    case WM_VSCROLL:
+        result = this->processScrollMessage( a_hwnd, a_uMsg, a_wParam, a_lParam);
         break;
 #if 0
     case WM_MENUCOMMAND:
@@ -400,7 +437,9 @@ LRESULT thWindow::processMessage( HWND a_hwnd, UINT a_uMsg, WPARAM a_wParam, LPA
                 m_pParent->removeChildrenWindow( this);
             }
 
-            result = this->onDestroy();
+            this->onDestroy();
+            m_hWinHandle = NULL;
+            result = 0;
         }
         break;
     case WM_CREATE:
@@ -419,30 +458,40 @@ LRESULT thWindow::processMessage( HWND a_hwnd, UINT a_uMsg, WPARAM a_wParam, LPA
         result = this->onResize( a_hwnd, a_wParam, a_lParam);
         break;
     case WM_CTLCOLORSTATIC:
-        //MSG_ERROR(TEXT("WM_CTLCOLORSTATIC - not supported atm"));
+        result = this->onCtlColorStatic( a_wParam, a_lParam);
         break;
     case WM_SETTEXT:
         result = this->onSetText( a_lParam);
         break;
     // http://msdn.microsoft.com/en-us/library/windows/desktop/ff468861%28v=vs.85%29.aspx
-#if 0
-    case WM_KEYUP:
-        break;
     case WM_KEYDOWN:
-        tResult = this->onKeyDown( a_wParam, a_lParam);
+        result = this->onKeyDown( a_wParam, a_lParam);
         break;
-#endif
     }
 
     return result;
 }
 
-// Pass command message to children.
+// Pass command messages to children by HWND (M9). Messages are not sent back to the child.
 LRESULT thWindow::processCommandMessage( HWND a_hwnd, UINT a_uMsg, WPARAM a_wParam, LPARAM a_lParam)
 {
     TH_ENTER_OBJECT_FUNCTION;
 
-    LRESULT result = SendMessage( reinterpret_cast< HWND>( a_lParam), WM_COMMAND, a_wParam, a_lParam);
+    constexpr LRESULT message_not_proccessed{ 0U};
+    LRESULT result = message_not_proccessed;
+    const HWND from = reinterpret_cast< HWND>( a_lParam);
+
+    if ( from)
+    {
+        for ( thWindow * child : m_children)
+        {
+            if ( child && child->GetHandle() == from)
+            {
+                result = child->processCommandMessage( a_hwnd, a_uMsg, a_wParam, a_lParam);
+                break;
+            }
+        }
+    }
 
     TH_LEAVE_OBJECT_FUNCTION;
     return result;
@@ -471,12 +520,41 @@ LRESULT thWindow::processNotifyMessage(HWND a_hwnd, UINT a_uMsg, WPARAM a_wParam
     constexpr LRESULT message_not_proccessed{ 0U};
 
     LRESULT result = message_not_proccessed;
-
     const NMHDR * const pData = reinterpret_cast< NMHDR*>( a_lParam);
 
-    if ( pData)
+    if ( pData && pData->hwndFrom)
     {
-        result = SendMessage( pData->hwndFrom, WM_NOTIFY, a_wParam, a_lParam);
+        for ( thWindow * child : m_children)
+        {
+            if ( child && child->GetHandle() == pData->hwndFrom)
+            {
+                result = child->processNotifyMessage( a_hwnd, a_uMsg, a_wParam, a_lParam);
+                break;
+            }
+        }
+    }
+
+    return result;
+}
+
+// Pass WM_HSCROLL / WM_VSCROLL to the child HWND in lParam.
+LRESULT thWindow::processScrollMessage( HWND a_hwnd, UINT a_uMsg, WPARAM a_wParam, LPARAM a_lParam)
+{
+    constexpr LRESULT message_not_proccessed{ 0U};
+
+    LRESULT result = message_not_proccessed;
+    const HWND from = reinterpret_cast< HWND>( a_lParam);
+
+    if ( from)
+    {
+        for ( thWindow * child : m_children)
+        {
+            if ( child && child->GetHandle() == from)
+            {
+                result = child->processScrollMessage( a_hwnd, a_uMsg, a_wParam, a_lParam);
+                break;
+            }
+        }
     }
 
     return result;
@@ -708,7 +786,7 @@ LRESULT CALLBACK WinProc( HWND a_hwnd, UINT a_uMsg, WPARAM a_wParam, LPARAM a_lP
             // Messages passed to MDIClient must be passed to DefFrameProc.
             const thForm * const pForm = dynamic_cast< thForm*>( pWindow);
 
-            if ( pForm && pForm->m_hMDIClient)
+            if ( pForm && pForm->m_hMDIClient && IsWindow( pForm->m_hMDIClient))
             {
                 result = DefFrameProc( a_hwnd, pForm->m_hMDIClient, a_uMsg, a_wParam, a_lParam);
             }
