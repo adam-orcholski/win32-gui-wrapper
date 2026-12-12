@@ -16,4 +16,9 @@ void test_thLabel()
     CHECK( static_cast< thString>( label.Text) == TEXT( "Name:"));
     label.Text = TEXT( "Value");
     CHECK( static_cast< thString>( label.Text) == TEXT( "Value"));
+    if ( form.GetHandle())
+    {
+        form.Destroy();
+    }
+    thTestPump::Drain();
 }

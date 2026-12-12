@@ -44,4 +44,9 @@ void test_thMemo()
 
     memo.ScrollDown();
     thTestPump::Drain();
+    if ( form.GetHandle())
+    {
+        form.Destroy();
+    }
+    thTestPump::Drain();
 }

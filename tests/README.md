@@ -51,10 +51,10 @@ Layer B (hidden `thForm`, `thTestPump::Drain`):
 | `src/test_thImageList.cpp` | `AddIcon` / `AddBitmap`, attach to list-view and toolbar |
 | `src/test_thGroupBox.cpp` | caption; children parented to the form |
 | `src/test_thAnchors.cpp` | right stretch, top-unanchored Y |
-| `src/test_thMDI.cpp` | client + child, cascade/tile, one client per form |
+| `src/test_thMDI.cpp` | client + child, cascade/tile, one client per form, close child with `thRichEdit` |
 | `src/test_thWin32App.cpp` | accelerator table, `OnIdle` + `Run` exit code |
 | `src/test_thRichEdit.cpp` | `Text` / `GetText`, lexer, read-only |
 | `src/test_thStringGrid.cpp` | default 4×16, `GetCell` / `SetCell`, grow columns/rows |
-| `src/test_lifetime.cpp` | `unique_ptr` reset destroys HWND |
+| `src/test_lifetime.cpp` | `Destroy()` tears down HWND; destructor does not call `DestroyWindow` |
 
 GitHub Actions builds the solution (Debug and Release x64) and runs this executable on Debug x64.

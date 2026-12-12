@@ -7,18 +7,17 @@
 
 void test_lifetime()
 {
-    HWND hwnd = NULL;
+    auto form = std::make_unique< thForm>( nullptr, 0, 0);
+    form->Width = 200;
+    form->Height = 150;
+    const HWND hwnd = form->GetHandle();
+    CHECK( hwnd != NULL);
+    CHECK( IsWindow( hwnd));
 
-    {
-        auto form = std::make_unique< thForm>( nullptr, 0, 0);
-        form->Width = 200;
-        form->Height = 150;
-        hwnd = form->GetHandle();
-        CHECK( hwnd != NULL);
-        CHECK( IsWindow( hwnd));
-        form.reset();
-    }
-
+    form->Destroy();
     thTestPump::Drain();
     CHECK( FALSE == IsWindow( hwnd));
+    CHECK( NULL == form->GetHandle());
+
+    form.reset();
 }

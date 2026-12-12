@@ -60,4 +60,9 @@ void test_thToolbar()
     toolbar.Items[ 0]->SetImageIndex( 0);
     CHECK( 0 == toolbar.Items[ 0]->GetImageIndex());
     toolbar.SetImageList( nullptr);
+    if ( form.GetHandle())
+    {
+        form.Destroy();
+    }
+    thTestPump::Drain();
 }

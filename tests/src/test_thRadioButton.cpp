@@ -30,4 +30,9 @@ void test_thRadioButton()
     SendMessage( form.GetHandle(), WM_COMMAND, MAKEWPARAM( id, BN_CLICKED), reinterpret_cast< LPARAM>( b.GetHandle()));
     thTestPump::Drain();
     CHECK( clicked);
+    if ( form.GetHandle())
+    {
+        form.Destroy();
+    }
+    thTestPump::Drain();
 }

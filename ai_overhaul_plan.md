@@ -239,7 +239,7 @@ Findings from `code/src` and `code/inc` (not comments-only). Severity: **blocker
 | H2 | Anchor resize uses `newX` when computing the top-unanchored bottom inset (`parent->Height - (newX + Height)`). Should use `newY`. | `thWindow::onResize` | Use `newY`. Add a resize test with `Anchors.Top = false`. |
 | H3 | `onResize` returns immediately when it sees an `thMDIClient`, so later siblings are not anchored. | `thWindow::onResize` | Finish the child loop; do not `return` on MDI. |
 | H4 | `WM_KEYDOWN` handling is compiled out in `processMessage`. `thEditBox::OnKeyDown` is dead. | `thWindow.cpp`, `thEditBox.cpp` | Dispatch `WM_KEYDOWN` (and optionally `WM_KEYUP`). |
-| H5 | `~thWindow` does not `DestroyWindow`. Deleting a C++ object leaves an HWND with a dangling `GWLP_USERDATA`. | `thWindow` | Destroy the HWND in the destructor if still valid; clear the handle in `WM_NCDESTROY`. |
+| H5 | `~thWindow` does not `DestroyWindow`. Deleting a C++ object while the HWND still exists leaves a dangling `GWLP_USERDATA`. | `thWindow` | **Skipped.** HWND lifetime is Win32’s. `Destroy()` or the user/parent closes the window. `WM_NCDESTROY` clears the handle. The destructor stays empty so it cannot re-enter `WndProc`. |
 | H6 | `thForm::ClearMenu` dereferences `m_menu` with no null check. | `thForm.cpp` | No-op if `m_menu == nullptr`. |
 | H7 | `thWin32App::Run` always returns `0`. `PostQuitMessage(n)` / `OnDestroy` returning 1 do not become the process exit code. README claims return 1. | `thWin32App.cpp`, `thWindow::onDestroy` | Return `message.wParam`. Pass the callback result into `PostQuitMessage`. |
 | H8 | `GetMessage` returning `-1` logs and continues forever. | `thWin32App::Run` | Break the loop and return an error code. |
@@ -332,7 +332,7 @@ Create `thForm` 400×300 hidden. Assert `GetHandle() != NULL`.
 | `test_thToolbar.cpp` | add item, click via `WM_COMMAND` |
 | `test_thAnchors.cpp` | parent resize; right/bottom grow; top-unanchored uses Y (H2); MDI client plus a button both move (H3) |
 | `test_thMDI.cpp` | form + client + child; cascade/tile do not crash |
-| `test_lifetime.cpp` | `unique_ptr` reset destroys HWND (`IsWindow` false) after H5 |
+| `test_lifetime.cpp` | `Destroy()` then `WM_NCDESTROY` clears the handle; destructor does not `DestroyWindow` |
 
 Skip or isolate: `thOpenDialog` (modal UI).
 

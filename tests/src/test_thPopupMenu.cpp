@@ -29,4 +29,9 @@ void test_thPopupMenu()
     CHECK( clicked);
 
     form.PopupMenu = nullptr;
+    if ( form.GetHandle())
+    {
+        form.Destroy();
+    }
+    thTestPump::Drain();
 }

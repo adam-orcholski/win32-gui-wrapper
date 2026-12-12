@@ -50,12 +50,6 @@ thWindow::thWindow( thWindow * a_pParent, int a_posX, int a_posY)
 
 thWindow::~thWindow()
 {
-    if ( m_hWinHandle && IsWindow( m_hWinHandle))
-    {
-        DestroyWindow( m_hWinHandle);
-    }
-
-    m_hWinHandle = NULL;
 }
 
 void thWindow::create()

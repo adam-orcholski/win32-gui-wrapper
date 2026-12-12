@@ -32,4 +32,9 @@ void test_thButton()
     CHECK( static_cast< bool_t>( button.DefaultPushStyle));
     const LONG_PTR style = GetWindowLongPtr( button.GetHandle(), GWL_STYLE);
     CHECK( 0 != ( style & BS_DEFPUSHBUTTON));
+    if ( form.GetHandle())
+    {
+        form.Destroy();
+    }
+    thTestPump::Drain();
 }

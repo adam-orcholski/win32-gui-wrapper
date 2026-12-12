@@ -119,6 +119,13 @@ void thTabControl::RemovePage( int a_index)
     }
 
     TabCtrl_DeleteItem( this->m_hWinHandle, a_index);
+
+    // HWND must go while the page wrapper still exists. ~thWindow does not DestroyWindow.
+    if ( this->m_pages[ static_cast< size_t>( a_index)]->GetHandle())
+    {
+        this->m_pages[ static_cast< size_t>( a_index)]->Destroy();
+    }
+
     this->m_pages.erase( this->m_pages.begin() + a_index);
 
     if ( this->m_pages.empty())

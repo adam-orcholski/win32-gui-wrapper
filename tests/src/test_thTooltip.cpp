@@ -34,4 +34,9 @@ void test_thTooltip()
     tip.RemoveTool( &button);
     CHECK( 1 == SendMessage( tip.GetHandle(), TTM_GETTOOLCOUNT, 0, 0));
     CHECK( tip.GetText( &label) == TEXT( "Field caption"));
+    if ( form.GetHandle())
+    {
+        form.Destroy();
+    }
+    thTestPump::Drain();
 }

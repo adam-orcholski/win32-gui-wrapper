@@ -37,4 +37,9 @@ void test_thTrackBar()
         reinterpret_cast< LPARAM>( bar.GetHandle()));
     thTestPump::Drain();
     CHECK( changed);
+    if ( form.GetHandle())
+    {
+        form.Destroy();
+    }
+    thTestPump::Drain();
 }

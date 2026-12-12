@@ -53,4 +53,9 @@ void test_thListBox()
     CHECK( false == multi.GetSelected( 1));
     CHECK( multi.GetSelected( 2));
     CHECK( 2 == multi.GetSelectedCount());
+    if ( form.GetHandle())
+    {
+        form.Destroy();
+    }
+    thTestPump::Drain();
 }

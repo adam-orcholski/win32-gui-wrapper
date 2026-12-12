@@ -40,4 +40,9 @@ void test_thRichEdit()
     edit.EmptyUndoBuffer();
     CHECK( false == edit.CanUndo());
     edit.SelectAll();
+    if ( form.GetHandle())
+    {
+        form.Destroy();
+    }
+    thTestPump::Drain();
 }

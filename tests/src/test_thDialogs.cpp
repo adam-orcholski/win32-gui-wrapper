@@ -46,4 +46,9 @@ void test_thDialogs()
     CHECK( 1 == colorDlg.Color.R());
     CHECK( 2 == colorDlg.Color.G());
     CHECK( 3 == colorDlg.Color.B());
+    if ( form.GetHandle())
+    {
+        form.Destroy();
+    }
+    thTestPump::Drain();
 }

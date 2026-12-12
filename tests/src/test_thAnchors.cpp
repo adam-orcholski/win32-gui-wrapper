@@ -34,4 +34,9 @@ void test_thAnchors()
 
     CHECK( stretch.Width > oldStretchW);
     CHECK( unanchoredTop.Y > oldUnanchoredY);
+    if ( form.GetHandle())
+    {
+        form.Destroy();
+    }
+    thTestPump::Drain();
 }

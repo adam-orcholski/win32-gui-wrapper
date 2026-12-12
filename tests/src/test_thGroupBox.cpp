@@ -18,4 +18,9 @@ void test_thGroupBox()
     thCheckBox option( &form, 20, 30);
     CHECK( option.GetParent() == &form);
     CHECK( GetParent( option.GetHandle()) == form.GetHandle());
+    if ( form.GetHandle())
+    {
+        form.Destroy();
+    }
+    thTestPump::Drain();
 }

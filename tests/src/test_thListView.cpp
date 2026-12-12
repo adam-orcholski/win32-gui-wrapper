@@ -55,4 +55,9 @@ void test_thListView()
     SendMessage( form.GetHandle(), WM_NOTIFY, nm.hdr.idFrom, reinterpret_cast< LPARAM>( &nm));
     thTestPump::Drain();
     CHECK( dbl);
+    if ( form.GetHandle())
+    {
+        form.Destroy();
+    }
+    thTestPump::Drain();
 }

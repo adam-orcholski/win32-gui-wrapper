@@ -59,4 +59,9 @@ void test_thImageList()
 
     view.SetImageList( nullptr);
     toolbar.SetImageList( nullptr);
+    if ( form.GetHandle())
+    {
+        form.Destroy();
+    }
+    thTestPump::Drain();
 }

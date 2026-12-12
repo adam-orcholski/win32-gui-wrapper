@@ -48,4 +48,9 @@ void test_thMenu()
     CHECK( 2 == GetMenuItemCount( menu.m_hMenuHandle));
 
     form.ClearMenu();
+    if ( form.GetHandle())
+    {
+        form.Destroy();
+    }
+    thTestPump::Drain();
 }

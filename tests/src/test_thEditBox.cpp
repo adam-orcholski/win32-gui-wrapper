@@ -55,4 +55,9 @@ void test_thEditBox()
     thTestPump::Drain();
     CHECK( key);
     CHECK( 'A' == vk);
+    if ( form.GetHandle())
+    {
+        form.Destroy();
+    }
+    thTestPump::Drain();
 }

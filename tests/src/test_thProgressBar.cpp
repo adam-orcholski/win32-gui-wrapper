@@ -35,4 +35,9 @@ void test_thProgressBar()
     CHECK( false == bar.GetMarquee());
     bar.SetPosition( 75);
     CHECK( 75 == bar.GetPosition());
+    if ( form.GetHandle())
+    {
+        form.Destroy();
+    }
+    thTestPump::Drain();
 }

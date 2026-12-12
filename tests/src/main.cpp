@@ -45,6 +45,7 @@ int main()
         { "thGroupBox", test_thGroupBox },
         { "thAnchors", test_thAnchors },
         { "thMDI", test_thMDI },
+        { "thMDI close child", test_thMDI_closeChild },
         { "thWin32App", test_thWin32App },
         { "thRichEdit", test_thRichEdit },
         { "thStringGrid", test_thStringGrid },

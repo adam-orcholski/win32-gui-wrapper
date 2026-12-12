@@ -15,7 +15,7 @@ Working log for `feature/ai_overhaul`. Plan: [`ai_overhaul_plan.md`](ai_overhaul
 | Open-dialog filter | `std::vector<TCHAR>` with an explicit trailing extra `\0`. Default `All Files` / `*.*` is a `TCHAR` blob, never a `thString`. |
 | `OnDestroy` / `Run` | Non-zero `OnDestroy` is both “quit” and the process exit code (`PostQuitMessage(result)`). `Run` returns `msg.wParam`. `GetMessage == -1` returns `-1`. |
 | `WM_KEYDOWN` | Dispatched. No callback → return 0 so `DefSubclassProc` still types into the edit. |
-| `~thWindow` | `DestroyWindow` if `IsWindow`. `WM_NCDESTROY` nulls `m_hWinHandle` so the dtor does not double-destroy. |
+| `~thWindow` | Empty. HWND is destroyed by `Destroy()` or by Win32 (parent/user close). `WM_NCDESTROY` nulls `m_hWinHandle`. |
 | Form `Constraints` | Values are **client** sizes; convert with `AdjustWindowRectEx` into `MINMAXINFO` track sizes. |
 | Form registry | Static `s_forms` on `thWin32App` so tests can create `thForm` without an app instance. |
 | MDI client | One `MDICLIENT` HWND per form. A second `thMDIClient` logs `MSG_ERROR` and leaves the first attached. Destructor clears the form handle. |
@@ -43,7 +43,7 @@ Working log for `feature/ai_overhaul`. Plan: [`ai_overhaul_plan.md`](ai_overhaul
 | H2 anchor `newY` | done |
 | H3 MDI resize siblings | done |
 | H4 `WM_KEYDOWN` | done |
-| H5 HWND lifetime | done |
+| H5 HWND lifetime | skipped (`~thWindow` stays empty; `Destroy()` / Win32 close the HWND) |
 | H6 `ClearMenu` null | done |
 | H7 `Run` exit code | done |
 | H8 `GetMessage` -1 | done |

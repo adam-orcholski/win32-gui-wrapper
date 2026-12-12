@@ -38,4 +38,9 @@ void test_thComboBox()
     CHECK( thComboBox::eStyle::simple == simple.GetStyle());
     simple.Items.Add( TEXT( "a"));
     CHECK( 1 == simple.Items.GetCount());
+    if ( form.GetHandle())
+    {
+        form.Destroy();
+    }
+    thTestPump::Drain();
 }

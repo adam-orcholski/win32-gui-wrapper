@@ -29,4 +29,9 @@ void test_thCheckBox()
     SendMessage( form.GetHandle(), WM_COMMAND, MAKEWPARAM( id, BN_CLICKED), reinterpret_cast< LPARAM>( box.GetHandle()));
     thTestPump::Drain();
     CHECK( clicked);
+    if ( form.GetHandle())
+    {
+        form.Destroy();
+    }
+    thTestPump::Drain();
 }

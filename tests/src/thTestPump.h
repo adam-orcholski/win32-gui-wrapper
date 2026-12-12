@@ -1,6 +1,7 @@
 #pragma once
 
 #include <Windows.h>
+#include "thWindow.h"
 
 // Drive posted messages without thWin32App::Run().
 struct thTestPump
@@ -31,4 +32,21 @@ struct thTestPump
             DispatchMessage( &msg);
         }
     }
+
+    // HWND must be destroyed while the C++ wrapper is still alive.
+    struct AutoDestroy
+    {
+        thWindow & window;
+
+        explicit AutoDestroy( thWindow & a_window) : window( a_window) {}
+
+        ~AutoDestroy()
+        {
+            if ( window.GetHandle())
+            {
+                window.Destroy();
+            }
+            thTestPump::Drain();
+        }
+    };
 };

@@ -29,4 +29,9 @@ void test_thStatusBar()
     thTestPump::Drain();
     CHECK( bar.Y > oldY);
     CHECK( bar.Width > oldW);
+    if ( form.GetHandle())
+    {
+        form.Destroy();
+    }
+    thTestPump::Drain();
 }

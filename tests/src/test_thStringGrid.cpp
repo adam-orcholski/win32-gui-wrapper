@@ -43,4 +43,9 @@ void test_thStringGrid()
     CHECK( grid.GetEditEnabled());
     grid.SetEditEnabled( false);
     CHECK( false == grid.GetEditEnabled());
+    if ( form.GetHandle())
+    {
+        form.Destroy();
+    }
+    thTestPump::Drain();
 }

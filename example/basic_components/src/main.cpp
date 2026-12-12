@@ -1,5 +1,7 @@
 #include "thWin32App.h"
 
+#include <algorithm>
+
 // Enable Visual Styles from Common Controls 6 (ComCtl32).
 #pragma comment( linker, "/manifestdependency:\"type='win32' \
 name='Microsoft.Windows.Common-Controls' version='6.0.0.0' \
@@ -42,8 +44,8 @@ class MainWindow
         std::vector< TextMdiData>                       m_textMdiChilds;
 
     private:
+        void       reapClosedMdiChildren();
         thResult_t CreateMdiChild_onClick( thObject * sender, thEventParams_t info);
-        thResult_t MdiChild_onDestroy( thObject * sender, thEventParams_t info);
         thResult_t ShowSecondForm_onClick( thObject * sender, thEventParams_t info);
         thResult_t ShowThirdForm_onClick( thObject * sender, thEventParams_t info);
         thResult_t MenuCascade_onClick( thObject * sender, thEventParams_t info);
@@ -228,36 +230,48 @@ MainWindow::MainWindow( MyApplication & a_myApp) : m_myApp{ a_myApp}
     m_mdiClient->Height = m_mainForm->Height - 30;
     m_mdiClient->Anchors.Right = true;
     m_mdiClient->Anchors.Bottom = true;
+
+    // Drop C++ wrappers after WM_NCDESTROY returns. Deleting `this` from OnDestroy
+    // runs inside MDIChildProc and crashes.
+    m_myApp.OnIdle = [ this]()
+    {
+        this->reapClosedMdiChildren();
+        return 0;
+    };
+}
+
+void MainWindow::reapClosedMdiChildren()
+{
+    m_emptyMdiChilds.erase(
+        std::remove_if(
+            m_emptyMdiChilds.begin(),
+            m_emptyMdiChilds.end(),
+            []( const std::unique_ptr< thMDIChild> & child)
+            {
+                return !child || NULL == child->GetHandle();
+            }),
+        m_emptyMdiChilds.end());
+
+    m_textMdiChilds.erase(
+        std::remove_if(
+            m_textMdiChilds.begin(),
+            m_textMdiChilds.end(),
+            []( const TextMdiData & data)
+            {
+                return !data.m_MdiChild || NULL == data.m_MdiChild->GetHandle();
+            }),
+        m_textMdiChilds.end());
 }
 
 thResult_t MainWindow::CreateMdiChild_onClick( thObject * const sender, thEventParams_t info)
 {
+    reapClosedMdiChildren();
+
     // Create new thMDIChild object. Assign mdiclient as parent.
     m_emptyMdiChilds.push_back( std::make_unique< thMDIChild>( m_mdiClient.get()));
-
-    m_emptyMdiChilds.back()->OnDestroy = std::bind( &MainWindow::MdiChild_onDestroy, this, std::placeholders::_1, std::placeholders::_2);
     m_emptyMdiChilds.back()->Text =  TEXT( "Empty MDI");
     
     return 1;
-}
-
-// This is common callback for ALL MdiChildren.
-thResult_t MainWindow::MdiChild_onDestroy( thObject * pOwner, thEventParams_t info)
-{
-    int position = 0;
-    
-    // Find MDIChild that was just destroyed.
-    for ( const auto & i : m_textMdiChilds)
-    {
-        if ( i.m_MdiChild.get() == pOwner)
-        {
-            m_textMdiChilds.erase( m_textMdiChilds.begin() + position);
-            break;
-        }
-        ++position;
-    }
-
-    return 0;
 }
 
 thResult_t MainWindow::ShowSecondForm_onClick( thObject * sender, thEventParams_t info)
@@ -329,6 +343,8 @@ thResult_t MainWindow::FileOpen_onClick( thObject * sender, thEventParams_t info
 
         if ( file.IsOpen())
         {
+            reapClosedMdiChildren();
+
             // Create new TextMdiData object.
             m_textMdiChilds.push_back( { nullptr, nullptr } );
 
@@ -339,7 +355,6 @@ thResult_t MainWindow::FileOpen_onClick( thObject * sender, thEventParams_t info
 
             textMdiData.m_MdiChild->Width = ( int)( ( double) m_mdiClient->Width * 0.8f);
             textMdiData.m_MdiChild->Height = ( int)( ( double) m_mdiClient->Height * 0.8f);
-            textMdiData.m_MdiChild->OnDestroy = std::bind( &MainWindow::MdiChild_onDestroy, this, std::placeholders::_1, std::placeholders::_2);
 
             // Create thRichEdit (Scintilla) in new MDI child Window.
             textMdiData.m_RichEdit = std::make_unique< thRichEdit>( textMdiData.m_MdiChild.get());

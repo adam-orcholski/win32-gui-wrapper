@@ -62,4 +62,9 @@ void test_thTabControl()
     tabs.RemovePage( 1);
     CHECK( 1 == tabs.GetPageCount());
     CHECK( tabs.GetPage( 0) == page0);
+    if ( form.GetHandle())
+    {
+        form.Destroy();
+    }
+    thTestPump::Drain();
 }

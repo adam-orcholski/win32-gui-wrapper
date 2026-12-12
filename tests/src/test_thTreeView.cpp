@@ -48,4 +48,9 @@ void test_thTreeView()
     CHECK( 1 == tree.GetCount());
     tree.Remove( root);
     CHECK( 0 == tree.GetCount());
+    if ( form.GetHandle())
+    {
+        form.Destroy();
+    }
+    thTestPump::Drain();
 }
