@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 16
-VisualStudioVersion = 16.0.29424.173
+# Visual Studio Version 18
+VisualStudioVersion = 18.13.12503.80 stable
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Win32_gui", "msvc\Win32_gui.vcxproj", "{EA56CF28-F62A-44FB-86A4-00858A043516}"
 	ProjectSection(ProjectDependencies) = postProject
@@ -17,6 +17,12 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "basic_components_example", 
 	EndProjectSection
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "calculator_example", "example\calculator\msvc\project1.vcxproj", "{39F70F34-A863-4F2D-9559-E320DAA47291}"
+	ProjectSection(ProjectDependencies) = postProject
+		{EA56CF28-F62A-44FB-86A4-00858A043516} = {EA56CF28-F62A-44FB-86A4-00858A043516}
+		{FBE04237-9C7B-4973-9C60-505975998B39} = {FBE04237-9C7B-4973-9C60-505975998B39}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "notepad_example", "example\notepad\msvc\project.vcxproj", "{C8D4E1A0-3F27-4B91-9A55-6E2C8D1F4B33}"
 	ProjectSection(ProjectDependencies) = postProject
 		{EA56CF28-F62A-44FB-86A4-00858A043516} = {EA56CF28-F62A-44FB-86A4-00858A043516}
 		{FBE04237-9C7B-4973-9C60-505975998B39} = {FBE04237-9C7B-4973-9C60-505975998B39}
@@ -68,6 +74,14 @@ Global
 		{39F70F34-A863-4F2D-9559-E320DAA47291}.Release|x64.Build.0 = Release|x64
 		{39F70F34-A863-4F2D-9559-E320DAA47291}.Release|x86.ActiveCfg = Release|Win32
 		{39F70F34-A863-4F2D-9559-E320DAA47291}.Release|x86.Build.0 = Release|Win32
+		{C8D4E1A0-3F27-4B91-9A55-6E2C8D1F4B33}.Debug|x64.ActiveCfg = Debug|x64
+		{C8D4E1A0-3F27-4B91-9A55-6E2C8D1F4B33}.Debug|x64.Build.0 = Debug|x64
+		{C8D4E1A0-3F27-4B91-9A55-6E2C8D1F4B33}.Debug|x86.ActiveCfg = Debug|Win32
+		{C8D4E1A0-3F27-4B91-9A55-6E2C8D1F4B33}.Debug|x86.Build.0 = Debug|Win32
+		{C8D4E1A0-3F27-4B91-9A55-6E2C8D1F4B33}.Release|x64.ActiveCfg = Release|x64
+		{C8D4E1A0-3F27-4B91-9A55-6E2C8D1F4B33}.Release|x64.Build.0 = Release|x64
+		{C8D4E1A0-3F27-4B91-9A55-6E2C8D1F4B33}.Release|x86.ActiveCfg = Release|Win32
+		{C8D4E1A0-3F27-4B91-9A55-6E2C8D1F4B33}.Release|x86.Build.0 = Release|Win32
 		{B8E4D2A1-7C35-4F19-9A6E-2D4F8C1B0E77}.Debug|x64.ActiveCfg = Debug|x64
 		{B8E4D2A1-7C35-4F19-9A6E-2D4F8C1B0E77}.Debug|x64.Build.0 = Debug|x64
 		{B8E4D2A1-7C35-4F19-9A6E-2D4F8C1B0E77}.Debug|x86.ActiveCfg = Debug|Win32

@@ -3,6 +3,9 @@
 #include "Scintilla.h"
 
 #include <cstring>
+#include <uxtheme.h>
+
+#pragma comment( lib, "uxtheme.lib")
 
 /* Defines */
 #define CLASS_NAME TEXT( "thRichEdit")
@@ -17,6 +20,55 @@ int thRichEdit::m_indexPool = 1;
 
 /* Prototypes */
 LRESULT CALLBACK ChildWindProc( HWND, UINT, WPARAM, LPARAM, UINT_PTR, DWORD_PTR);
+
+static void keepVerticalScrollBarVisible( HWND a_hwnd)
+{
+    if (( NULL == a_hwnd) || ( FALSE == IsWindow( a_hwnd)))
+    {
+        return;
+    }
+
+    const LONG_PTR style = GetWindowLongPtr( a_hwnd, GWL_STYLE);
+    if ( 0 == ( style & WS_VSCROLL))
+    {
+        SetWindowLongPtr( a_hwnd, GWL_STYLE, style | WS_VSCROLL);
+    }
+
+    SCROLLINFO info{};
+    info.cbSize = sizeof( info);
+    info.fMask = SIF_RANGE | SIF_PAGE | SIF_POS;
+    GetScrollInfo( a_hwnd, SB_VERT, &info);
+    info.fMask = SIF_RANGE | SIF_PAGE | SIF_POS | SIF_DISABLENOSCROLL;
+    SetScrollInfo( a_hwnd, SB_VERT, &info, FALSE);
+    ShowScrollBar( a_hwnd, SB_VERT, TRUE);
+}
+
+static LRESULT CALLBACK RichEditScrollProc(
+    HWND a_hWnd,
+    UINT a_uMsg,
+    WPARAM a_wParam,
+    LPARAM a_lParam,
+    UINT_PTR a_uIdSubclass,
+    DWORD_PTR a_dwRefData)
+{
+    if ( WM_NCDESTROY == a_uMsg)
+    {
+        RemoveWindowSubclass( a_hWnd, RichEditScrollProc, a_uIdSubclass);
+    }
+
+    const LRESULT result = DefSubclassProc( a_hWnd, a_uMsg, a_wParam, a_lParam);
+
+    if (( WM_NCDESTROY != a_uMsg) &&
+        ( WM_PAINT != a_uMsg) &&
+        ( WM_NCPAINT != a_uMsg) &&
+        ( WM_ERASEBKGND != a_uMsg))
+    {
+        keepVerticalScrollBarVisible( a_hWnd);
+    }
+
+    ( void)a_dwRefData;
+    return result;
+}
 
 static const char g_cppKeyWords[] =
 
@@ -126,7 +178,7 @@ thRichEdit::thRichEdit( thWindow * a_pParent, int a_posX, int a_posY)
     this->m_sWindowArgs.dwExStyle = 0;
     this->m_sWindowArgs.lpClassName =   WIN32_CLASS_NAME;
     this->m_sWindowArgs.lpWindowName =  DEFAULT_TEXT;
-    this->m_sWindowArgs.dwStyle =       WS_TABSTOP | WS_VISIBLE | WS_CHILD | WS_CLIPCHILDREN;
+    this->m_sWindowArgs.dwStyle =       WS_TABSTOP | WS_VISIBLE | WS_CHILD | WS_CLIPCHILDREN | WS_VSCROLL;
     this->m_sWindowArgs.nWidth =        DEFAULT_WIDTH;
     this->m_sWindowArgs.nHeight =       DEFAULT_HEIGHT;
     this->m_sWindowArgs.hMenu =         reinterpret_cast< HMENU>( this->m_id);
@@ -136,6 +188,8 @@ thRichEdit::thRichEdit( thWindow * a_pParent, int a_posX, int a_posY)
 
     this->create();
 
+    SetWindowTheme( this->m_hWinHandle, L" ", L" ");
+
     SendMessage( this->m_hWinHandle, SCI_SETSTYLEBITS, 5, 0);
     SendMessage( this->m_hWinHandle, SCI_SETTABWIDTH, 4, 0);
 
@@ -143,14 +197,21 @@ thRichEdit::thRichEdit( thWindow * a_pParent, int a_posX, int a_posY)
     SendMessage( this->m_hWinHandle, SCI_SETCARETFORE, RGB( 255, 255, 255), 0);
     SendMessage( this->m_hWinHandle, SCI_STYLECLEARALL, 0, 0);
     SendMessage( this->m_hWinHandle, SCI_SETSELBACK, TRUE, RGB( 0, 0, 255));
+    SendMessage( this->m_hWinHandle, SCI_SETVSCROLLBAR, TRUE, 0);
 
     this->applyCppLexer();
+    keepVerticalScrollBarVisible( this->m_hWinHandle);
 
     fResult = SetWindowSubclass( this->m_hWinHandle, ChildWindProc, 0, ( DWORD_PTR)this);
 
     if ( FALSE == fResult)
     {
         MSG_ERROR( TEXT( "SetWindowSubclass failed with error = 0x%X"), GetLastError());
+    }
+
+    if ( FALSE == SetWindowSubclass( this->m_hWinHandle, RichEditScrollProc, 1, reinterpret_cast< DWORD_PTR>( this)))
+    {
+        MSG_ERROR( TEXT( "SetWindowSubclass RichEditScrollProc failed with error = 0x%X"), GetLastError());
     }
 
     TH_LEAVE_FUNCTION;

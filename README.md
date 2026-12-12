@@ -3,6 +3,10 @@ This is a fun little project that I created around 2011, while I was learning wi
 Even though it is just a **prove of concept** learning material that was never supposed to reach 1.0, it is still a good source of win32 API usage examples.
 I remember being the most proud about re-sizing of dynamically created objects and working MDI :).
 
+## Warning - AI remake
+I had some grok tokens left, so I tasked it with finishing the wrapper :P.
+If you want to experience hand made version go back to commit 49d380999a233cd4807812848691813f36f095e8
+
 
 ## Goal
 Normally win32 applications are built around sequential message dispatcher.
@@ -46,11 +50,10 @@ form->Show();
 
 ## TODO
 - ~~architecture overview~~
-- documentation
+- ~~documentation~~
 - ~~create examples (calculator)~~
-- implement proper error handling
 - ~~change function pointer to std::function~~
-- change raw pointers to smart pointers
+- ~~change raw pointers to smart pointers~~
 
 ## How to use
 Project is using external components which are built into static libraries. Win32 Gui itself is also built into library.
